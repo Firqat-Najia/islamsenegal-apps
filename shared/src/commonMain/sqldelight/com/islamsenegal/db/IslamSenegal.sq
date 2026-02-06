@@ -1,0 +1,32 @@
+CREATE TABLE FavoriteTrack (
+    id INTEGER NOT NULL PRIMARY KEY,
+    title TEXT,
+    description TEXT,
+    imageUrl TEXT,
+    audioUrl TEXT,
+    duration INTEGER,
+    authorName TEXT,
+    authorPhoto TEXT,
+    categoryName TEXT,
+    createdAt TEXT,
+    savedAt TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+selectAll:
+SELECT * FROM FavoriteTrack ORDER BY savedAt DESC;
+
+selectById:
+SELECT * FROM FavoriteTrack WHERE id = ?;
+
+isFavorite:
+SELECT COUNT(*) > 0 FROM FavoriteTrack WHERE id = ?;
+
+insert:
+INSERT OR REPLACE INTO FavoriteTrack (id, title, description, imageUrl, audioUrl, duration, authorName, authorPhoto, categoryName, createdAt)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+deleteById:
+DELETE FROM FavoriteTrack WHERE id = ?;
+
+deleteAll:
+DELETE FROM FavoriteTrack;

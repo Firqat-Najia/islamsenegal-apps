@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Islam Sénégal</string>
+    <string name="tab_home">Accueil</string>
+    <string name="tab_quran">Coran</string>
+    <string name="tab_fatawa">Fatawa</string>
+    <string name="no_data">Une erreur inconnue est survenue</string>
+    <string name="retry_text">Réessayer</string>
+    <string name="by_author">Par</string>
+    <string name="remaining_vote">votes restants</string>
+    <string name="add_comment">Ajouter un commentaire</string>
+    <string name="your_comment">Votre commentaire</string>
+    <string name="send">Envoyer</string>
+    <string name="add_favorite_success">Ajouté aux favoris</string>
+    <string name="remove_favorite">Supprimé avec succès</string>
+    <string name="error_sharing">Une erreur est survenue lors du partage</string>
+    <string name="favorites">Favoris</string>
+    <string name="settings">Paramètres</string>
+    <string name="about">À propos</string>
+    <string name="share">Partager</string>
+    <string name="search">Rechercher</string>
+    <string name="now_playing">En cours de lecture</string>
+    <string name="no_favorites">Aucun favori pour le moment</string>
+    <string name="loading">Chargement…</string>
+    <string name="error_network">Erreur réseau. Veuillez vérifier votre connexion.</string>
+    <string name="error_server">Erreur serveur. Veuillez réessayer plus tard.</string>
+    <string name="dark_mode">Mode sombre</string>
+    <string name="language">Langue</string>
+    <string name="version">Version</string>
+    <string name="app_description">Islam Sénégal est votre application pour les conférences islamiques, les récitations du Coran et les fatawa.</string>
+    <string name="related_posts">Associés</string>
+    <string name="comments">Commentaires</string>
+    <string name="play">Lecture</string>
+    <string name="pause">Pause</string>
+    <string name="skip_next">Suivant</string>
+    <string name="skip_previous">Précédent</string>
+    <string name="pull_to_refresh">Tirer pour actualiser</string>
+</resources>
