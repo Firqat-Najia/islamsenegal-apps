@@ -1,0 +1,229 @@
+package com.islamsenegal.player
+
+import android.content.Context
+import android.net.Uri
+import androidx.media3.common.AudioAttributes
+import androidx.media3.common.C
+import androidx.media3.common.MediaItem
+import androidx.media3.common.MediaMetadata
+import androidx.media3.common.PlaybackException
+import androidx.media3.common.Player
+import androidx.media3.exoplayer.ExoPlayer
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+
+class AndroidAudioPlayerController(context: Context) : AudioPlayerController {
+
+    private val scope = CoroutineScope(Dispatchers.Main + SupervisorJob())
+    private var progressJob: Job? = null
+
+    private val _currentTrack = MutableStateFlow<PlayerTrack?>(null)
+    override val currentTrack: StateFlow<PlayerTrack?> = _currentTrack.asStateFlow()
+
+    private val _isPlaying = MutableStateFlow(false)
+    override val isPlaying: StateFlow<Boolean> = _isPlaying.asStateFlow()
+
+    private val _progressMs = MutableStateFlow(0L)
+    override val progressMs: StateFlow<Long> = _progressMs.asStateFlow()
+
+    private val _durationMs = MutableStateFlow(0L)
+    override val durationMs: StateFlow<Long> = _durationMs.asStateFlow()
+
+    private val _bufferedPositionMs = MutableStateFlow(0L)
+    override val bufferedPositionMs: StateFlow<Long> = _bufferedPositionMs.asStateFlow()
+
+    private val _repeatMode = MutableStateFlow(RepeatMode.ALL)
+    override val repeatMode: StateFlow<RepeatMode> = _repeatMode.asStateFlow()
+
+    private val _queue = MutableStateFlow<List<PlayerTrack>>(emptyList())
+    override val queue: StateFlow<List<PlayerTrack>> = _queue.asStateFlow()
+
+    private val _currentIndex = MutableStateFlow(0)
+    override val currentIndex: StateFlow<Int> = _currentIndex.asStateFlow()
+
+    private val _playerState = MutableStateFlow(PlayerState.IDLE)
+    override val playerState: StateFlow<PlayerState> = _playerState.asStateFlow()
+
+    private val _error = MutableStateFlow<PlayerError?>(null)
+    override val error: StateFlow<PlayerError?> = _error.asStateFlow()
+
+    val exoPlayer: ExoPlayer = ExoPlayer.Builder(context)
+        .setAudioAttributes(
+            AudioAttributes.Builder()
+                .setUsage(C.USAGE_MEDIA)
+                .setContentType(C.AUDIO_CONTENT_TYPE_MUSIC)
+                .build(),
+            true // handleAudioFocus
+        )
+        .setHandleAudioBecomingNoisy(true)
+        .build()
+        .also { player ->
+            player.repeatMode = Player.REPEAT_MODE_ALL
+            player.addListener(createPlayerListener())
+        }
+
+    private fun createPlayerListener() = object : Player.Listener {
+
+        override fun onPlaybackStateChanged(playbackState: Int) {
+            when (playbackState) {
+                Player.STATE_IDLE -> _playerState.value = PlayerState.IDLE
+                Player.STATE_BUFFERING -> _playerState.value = PlayerState.LOADING
+                Player.STATE_READY -> {
+                    _playerState.value = PlayerState.READY
+                    _durationMs.value = exoPlayer.duration.coerceAtLeast(0)
+                }
+                Player.STATE_ENDED -> _playerState.value = PlayerState.ENDED
+            }
+        }
+
+        override fun onIsPlayingChanged(playing: Boolean) {
+            _isPlaying.value = playing
+            if (playing) startProgressPolling() else stopProgressPolling()
+        }
+
+        override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+            _currentIndex.value = exoPlayer.currentMediaItemIndex
+            updateCurrentTrack()
+        }
+
+        override fun onPlayerError(error: PlaybackException) {
+            _playerState.value = PlayerState.ERROR
+            _error.value = PlayerError(
+                message = error.message ?: "Playback error",
+                code = error.errorCode
+            )
+        }
+    }
+
+    private fun updateCurrentTrack() {
+        val index = exoPlayer.currentMediaItemIndex
+        val queueList = _queue.value
+        if (index in queueList.indices) {
+            _currentTrack.value = queueList[index]
+        }
+    }
+
+    private fun startProgressPolling() {
+        progressJob?.cancel()
+        progressJob = scope.launch {
+            while (isActive) {
+                _progressMs.value = exoPlayer.currentPosition.coerceAtLeast(0)
+                _bufferedPositionMs.value = exoPlayer.bufferedPosition.coerceAtLeast(0)
+                _durationMs.value = exoPlayer.duration.coerceAtLeast(0)
+                delay(250)
+            }
+        }
+    }
+
+    private fun stopProgressPolling() {
+        progressJob?.cancel()
+        progressJob = null
+    }
+
+    override fun loadTrack(track: PlayerTrack, playWhenReady: Boolean) {
+        loadQueue(listOf(track), startIndex = 0, playWhenReady = playWhenReady)
+    }
+
+    override fun loadQueue(tracks: List<PlayerTrack>, startIndex: Int, playWhenReady: Boolean) {
+        _queue.value = tracks
+        _error.value = null
+
+        val mediaItems = tracks.map { track ->
+            MediaItem.Builder()
+                .setUri(track.audioUrl)
+                .setMediaMetadata(
+                    MediaMetadata.Builder()
+                        .setTitle(track.title)
+                        .setArtist(track.artist)
+                        .setArtworkUri(track.artworkUrl?.let { Uri.parse(it) })
+                        .build()
+                )
+                .build()
+        }
+
+        exoPlayer.setMediaItems(mediaItems, startIndex, 0)
+        exoPlayer.playWhenReady = playWhenReady
+        exoPlayer.prepare()
+
+        _currentIndex.value = startIndex
+        if (startIndex in tracks.indices) {
+            _currentTrack.value = tracks[startIndex]
+        }
+    }
+
+    override fun addToQueue(track: PlayerTrack) {
+        val updatedQueue = _queue.value + track
+        _queue.value = updatedQueue
+
+        val mediaItem = MediaItem.Builder()
+            .setUri(track.audioUrl)
+            .setMediaMetadata(
+                MediaMetadata.Builder()
+                    .setTitle(track.title)
+                    .setArtist(track.artist)
+                    .setArtworkUri(track.artworkUrl?.let { Uri.parse(it) })
+                    .build()
+            )
+            .build()
+
+        exoPlayer.addMediaItem(mediaItem)
+    }
+
+    override fun play() {
+        exoPlayer.play()
+    }
+
+    override fun pause() {
+        exoPlayer.pause()
+    }
+
+    override fun togglePlayPause() {
+        if (exoPlayer.isPlaying) pause() else play()
+    }
+
+    override fun skipToNext() {
+        if (exoPlayer.hasNextMediaItem()) {
+            exoPlayer.seekToNextMediaItem()
+        }
+    }
+
+    override fun skipToPrevious() {
+        if (exoPlayer.currentPosition > 3000) {
+            exoPlayer.seekTo(0)
+        } else if (exoPlayer.hasPreviousMediaItem()) {
+            exoPlayer.seekToPreviousMediaItem()
+        }
+    }
+
+    override fun seekTo(positionMs: Long) {
+        exoPlayer.seekTo(positionMs)
+    }
+
+    override fun seekToQueueItem(index: Int) {
+        if (index in _queue.value.indices) {
+            exoPlayer.seekTo(index, 0)
+        }
+    }
+
+    override fun setRepeatMode(mode: RepeatMode) {
+        _repeatMode.value = mode
+        exoPlayer.repeatMode = when (mode) {
+            RepeatMode.OFF -> Player.REPEAT_MODE_OFF
+            RepeatMode.ONE -> Player.REPEAT_MODE_ONE
+            RepeatMode.ALL -> Player.REPEAT_MODE_ALL
+        }
+    }
+
+    override fun release() {
+        stopProgressPolling()
+        exoPlayer.release()
+    }
+}

@@ -1,0 +1,48 @@
+package com.islamsenegal.player
+
+import com.islamsenegal.data.models.AudioTrack
+import com.islamsenegal.data.models.Track
+
+data class PlayerTrack(
+    val id: Int,
+    val title: String,
+    val artist: String,
+    val audioUrl: String,
+    val artworkUrl: String?,
+    val durationMs: Long = 0L
+)
+
+enum class RepeatMode {
+    OFF, ONE, ALL
+}
+
+enum class PlayerState {
+    IDLE, LOADING, READY, ENDED, ERROR
+}
+
+data class PlayerError(
+    val message: String,
+    val code: Int = 0
+)
+
+fun AudioTrack.toPlayerTrack(): PlayerTrack {
+    return PlayerTrack(
+        id = id ?: 0,
+        title = title ?: "",
+        artist = author?.fullname ?: "",
+        audioUrl = audioUrl ?: "",
+        artworkUrl = imageUrl ?: author?.photo,
+        durationMs = (duration ?: 0) * 1000L
+    )
+}
+
+fun Track.toPlayerTrack(fallbackArtwork: String? = null): PlayerTrack {
+    return PlayerTrack(
+        id = id ?: 0,
+        title = title ?: "",
+        artist = "",
+        audioUrl = audioUrl ?: "",
+        artworkUrl = imageUrl ?: fallbackArtwork,
+        durationMs = (duration ?: 0) * 1000L
+    )
+}

@@ -1,13 +1,23 @@
 package com.islamsenegal.player
 
 import android.content.Intent
-import android.os.IBinder
 import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
+import com.islamsenegal.player.AndroidAudioPlayerController
+import com.islamsenegal.player.AudioPlayerController
+import org.koin.android.ext.android.inject
 
 class PlaybackService : MediaSessionService() {
 
     private var mediaSession: MediaSession? = null
+    private val playerController: AudioPlayerController by inject()
+
+    override fun onCreate() {
+        super.onCreate()
+        val androidController = playerController as AndroidAudioPlayerController
+        mediaSession = MediaSession.Builder(this, androidController.exoPlayer)
+            .build()
+    }
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? {
         return mediaSession
@@ -22,7 +32,6 @@ class PlaybackService : MediaSessionService() {
 
     override fun onDestroy() {
         mediaSession?.run {
-            player.release()
             release()
         }
         mediaSession = null

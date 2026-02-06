@@ -1,0 +1,37 @@
+package com.islamsenegal.data.repository
+
+import androidx.paging.Pager
+import androidx.paging.PagingConfig
+import androidx.paging.PagingData
+import com.islamsenegal.data.models.AudioTrack
+import com.islamsenegal.data.paging.FatawaDetailsPagingSource
+import com.islamsenegal.data.paging.TrackPagingSource
+import com.islamsenegal.data.remote.IslamSenegalApi
+import kotlinx.coroutines.flow.Flow
+
+class TrackRepository(private val api: IslamSenegalApi) {
+
+    companion object {
+        private const val PAGE_SIZE = 20
+    }
+
+    fun getLatestTracks(): Flow<PagingData<AudioTrack>> {
+        return Pager(
+            config = PagingConfig(
+                pageSize = PAGE_SIZE,
+                enablePlaceholders = false
+            ),
+            pagingSourceFactory = { TrackPagingSource(api) }
+        ).flow
+    }
+
+    fun getFatawaDetails(tagId: Int): Flow<PagingData<AudioTrack>> {
+        return Pager(
+            config = PagingConfig(
+                pageSize = PAGE_SIZE,
+                enablePlaceholders = false
+            ),
+            pagingSourceFactory = { FatawaDetailsPagingSource(api, tagId) }
+        ).flow
+    }
+}

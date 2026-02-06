@@ -1,0 +1,31 @@
+package com.islamsenegal.player
+
+import kotlinx.coroutines.flow.StateFlow
+
+interface AudioPlayerController {
+    // State (observed by UI)
+    val currentTrack: StateFlow<PlayerTrack?>
+    val isPlaying: StateFlow<Boolean>
+    val progressMs: StateFlow<Long>
+    val durationMs: StateFlow<Long>
+    val bufferedPositionMs: StateFlow<Long>
+    val repeatMode: StateFlow<RepeatMode>
+    val queue: StateFlow<List<PlayerTrack>>
+    val currentIndex: StateFlow<Int>
+    val playerState: StateFlow<PlayerState>
+    val error: StateFlow<PlayerError?>
+
+    // Commands
+    fun loadTrack(track: PlayerTrack, playWhenReady: Boolean = true)
+    fun loadQueue(tracks: List<PlayerTrack>, startIndex: Int = 0, playWhenReady: Boolean = true)
+    fun addToQueue(track: PlayerTrack)
+    fun play()
+    fun pause()
+    fun togglePlayPause()
+    fun skipToNext()
+    fun skipToPrevious()
+    fun seekTo(positionMs: Long)
+    fun seekToQueueItem(index: Int)
+    fun setRepeatMode(mode: RepeatMode)
+    fun release()
+}

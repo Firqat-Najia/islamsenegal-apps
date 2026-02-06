@@ -1,0 +1,319 @@
+package com.islamsenegal.player
+
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+import platform.AVFAudio.AVAudioSession
+import platform.AVFAudio.AVAudioSessionCategoryPlayback
+import platform.AVFAudio.setActive
+import platform.AVFoundation.AVPlayer
+import platform.AVFoundation.AVPlayerItem
+import platform.AVFoundation.AVPlayerItemDidPlayToEndTimeNotification
+import platform.AVFoundation.AVPlayerItemStatusFailed
+import platform.AVFoundation.AVPlayerItemStatusReadyToPlay
+import platform.AVFoundation.AVPlayerItemStatusUnknown
+import platform.AVFoundation.AVPlayerTimeControlStatusPaused
+import platform.AVFoundation.AVPlayerTimeControlStatusPlaying
+import platform.AVFoundation.AVPlayerTimeControlStatusWaitingToPlayAtSpecifiedRate
+import platform.AVFoundation.addPeriodicTimeObserverForInterval
+import platform.AVFoundation.currentItem
+import platform.AVFoundation.currentTime
+import platform.AVFoundation.duration
+import platform.AVFoundation.pause
+import platform.AVFoundation.play
+import platform.AVFoundation.replaceCurrentItemWithPlayerItem
+import platform.AVFoundation.seekToTime
+import platform.AVFoundation.timeControlStatus
+import platform.CoreMedia.CMTimeMake
+import platform.CoreMedia.CMTimeGetSeconds
+import platform.Foundation.NSNotificationCenter
+import platform.Foundation.NSURL
+import platform.MediaPlayer.MPMediaItemPropertyArtist
+import platform.MediaPlayer.MPMediaItemPropertyPlaybackDuration
+import platform.MediaPlayer.MPMediaItemPropertyTitle
+import platform.MediaPlayer.MPNowPlayingInfoCenter
+import platform.MediaPlayer.MPNowPlayingInfoPropertyElapsedPlaybackTime
+import platform.MediaPlayer.MPNowPlayingInfoPropertyPlaybackRate
+import platform.MediaPlayer.MPRemoteCommandCenter
+import platform.darwin.NSObject
+import platform.darwin.sel_registerName
+
+class IosAudioPlayerController : AudioPlayerController {
+
+    private val scope = CoroutineScope(Dispatchers.Main + SupervisorJob())
+    private var progressJob: Job? = null
+    private val avPlayer = AVPlayer()
+
+    private val _currentTrack = MutableStateFlow<PlayerTrack?>(null)
+    override val currentTrack: StateFlow<PlayerTrack?> = _currentTrack.asStateFlow()
+
+    private val _isPlaying = MutableStateFlow(false)
+    override val isPlaying: StateFlow<Boolean> = _isPlaying.asStateFlow()
+
+    private val _progressMs = MutableStateFlow(0L)
+    override val progressMs: StateFlow<Long> = _progressMs.asStateFlow()
+
+    private val _durationMs = MutableStateFlow(0L)
+    override val durationMs: StateFlow<Long> = _durationMs.asStateFlow()
+
+    private val _bufferedPositionMs = MutableStateFlow(0L)
+    override val bufferedPositionMs: StateFlow<Long> = _bufferedPositionMs.asStateFlow()
+
+    private val _repeatMode = MutableStateFlow(RepeatMode.ALL)
+    override val repeatMode: StateFlow<RepeatMode> = _repeatMode.asStateFlow()
+
+    private val _queue = MutableStateFlow<List<PlayerTrack>>(emptyList())
+    override val queue: StateFlow<List<PlayerTrack>> = _queue.asStateFlow()
+
+    private val _currentIndex = MutableStateFlow(0)
+    override val currentIndex: StateFlow<Int> = _currentIndex.asStateFlow()
+
+    private val _playerState = MutableStateFlow(PlayerState.IDLE)
+    override val playerState: StateFlow<PlayerState> = _playerState.asStateFlow()
+
+    private val _error = MutableStateFlow<PlayerError?>(null)
+    override val error: StateFlow<PlayerError?> = _error.asStateFlow()
+
+    private var timeObserver: Any? = null
+
+    init {
+        setupAudioSession()
+        setupRemoteCommandCenter()
+        setupTimeObserver()
+        observeTrackEnd()
+    }
+
+    private fun setupAudioSession() {
+        val session = AVAudioSession.sharedInstance()
+        try {
+            session.setCategory(AVAudioSessionCategoryPlayback, null)
+            session.setActive(true, null)
+        } catch (_: Exception) {
+            // Audio session setup failed
+        }
+    }
+
+    private fun setupRemoteCommandCenter() {
+        val commandCenter = MPRemoteCommandCenter.sharedCommandCenter()
+
+        commandCenter.playCommand.addTargetWithHandler { _ ->
+            play()
+            0 // MPRemoteCommandHandlerStatusSuccess
+        }
+        commandCenter.pauseCommand.addTargetWithHandler { _ ->
+            pause()
+            0
+        }
+        commandCenter.nextTrackCommand.addTargetWithHandler { _ ->
+            skipToNext()
+            0
+        }
+        commandCenter.previousTrackCommand.addTargetWithHandler { _ ->
+            skipToPrevious()
+            0
+        }
+        commandCenter.changePlaybackPositionCommand.addTargetWithHandler { event ->
+            // The event contains the new position
+            0
+        }
+    }
+
+    private fun setupTimeObserver() {
+        val interval = CMTimeMake(value = 250, timescale = 1000) // 250ms
+        timeObserver = avPlayer.addPeriodicTimeObserverForInterval(interval, null) { time ->
+            val currentSeconds = CMTimeGetSeconds(time)
+            if (!currentSeconds.isNaN() && !currentSeconds.isInfinite()) {
+                _progressMs.value = (currentSeconds * 1000).toLong()
+            }
+
+            avPlayer.currentItem?.let { item ->
+                val durationSeconds = CMTimeGetSeconds(item.duration)
+                if (!durationSeconds.isNaN() && !durationSeconds.isInfinite()) {
+                    _durationMs.value = (durationSeconds * 1000).toLong()
+                }
+            }
+
+            _isPlaying.value = avPlayer.timeControlStatus == AVPlayerTimeControlStatusPlaying
+            updateNowPlayingInfo()
+        }
+    }
+
+    private fun observeTrackEnd() {
+        NSNotificationCenter.defaultCenter.addObserverForName(
+            name = AVPlayerItemDidPlayToEndTimeNotification,
+            `object` = null,
+            queue = null
+        ) { _ ->
+            handleTrackEnd()
+        }
+    }
+
+    private fun handleTrackEnd() {
+        val queueList = _queue.value
+        val index = _currentIndex.value
+
+        when (_repeatMode.value) {
+            RepeatMode.ONE -> {
+                avPlayer.seekToTime(CMTimeMake(value = 0, timescale = 1))
+                avPlayer.play()
+            }
+            RepeatMode.ALL -> {
+                val nextIndex = if (index + 1 >= queueList.size) 0 else index + 1
+                loadItemAtIndex(nextIndex)
+            }
+            RepeatMode.OFF -> {
+                if (index + 1 < queueList.size) {
+                    loadItemAtIndex(index + 1)
+                } else {
+                    _playerState.value = PlayerState.ENDED
+                    _isPlaying.value = false
+                }
+            }
+        }
+    }
+
+    private fun loadItemAtIndex(index: Int, playWhenReady: Boolean = true) {
+        val queueList = _queue.value
+        if (index !in queueList.indices) return
+
+        val track = queueList[index]
+        _currentIndex.value = index
+        _currentTrack.value = track
+        _error.value = null
+        _playerState.value = PlayerState.LOADING
+
+        val url = NSURL.URLWithString(track.audioUrl) ?: return
+        val playerItem = AVPlayerItem(uRL = url)
+        avPlayer.replaceCurrentItemWithPlayerItem(playerItem)
+
+        if (playWhenReady) {
+            avPlayer.play()
+        }
+
+        updateNowPlayingInfo()
+        observeItemStatus(playerItem)
+    }
+
+    private fun observeItemStatus(item: AVPlayerItem) {
+        scope.launch {
+            // Poll for item status
+            while (isActive) {
+                when (item.status) {
+                    AVPlayerItemStatusReadyToPlay -> {
+                        _playerState.value = PlayerState.READY
+                        val durationSeconds = CMTimeGetSeconds(item.duration)
+                        if (!durationSeconds.isNaN() && !durationSeconds.isInfinite()) {
+                            _durationMs.value = (durationSeconds * 1000).toLong()
+                        }
+                        break
+                    }
+                    AVPlayerItemStatusFailed -> {
+                        _playerState.value = PlayerState.ERROR
+                        _error.value = PlayerError(
+                            message = item.error?.localizedDescription ?: "Playback failed"
+                        )
+                        break
+                    }
+                    AVPlayerItemStatusUnknown -> {
+                        delay(100)
+                    }
+                }
+            }
+        }
+    }
+
+    private fun updateNowPlayingInfo() {
+        val track = _currentTrack.value ?: return
+        val info = mutableMapOf<Any?, Any?>()
+        info[MPMediaItemPropertyTitle] = track.title
+        info[MPMediaItemPropertyArtist] = track.artist
+        info[MPMediaItemPropertyPlaybackDuration] = _durationMs.value / 1000.0
+        info[MPNowPlayingInfoPropertyElapsedPlaybackTime] = _progressMs.value / 1000.0
+        info[MPNowPlayingInfoPropertyPlaybackRate] = if (_isPlaying.value) 1.0 else 0.0
+        MPNowPlayingInfoCenter.defaultCenter().nowPlayingInfo = info
+    }
+
+    override fun loadTrack(track: PlayerTrack, playWhenReady: Boolean) {
+        loadQueue(listOf(track), startIndex = 0, playWhenReady = playWhenReady)
+    }
+
+    override fun loadQueue(tracks: List<PlayerTrack>, startIndex: Int, playWhenReady: Boolean) {
+        _queue.value = tracks
+        loadItemAtIndex(startIndex, playWhenReady)
+    }
+
+    override fun addToQueue(track: PlayerTrack) {
+        _queue.value = _queue.value + track
+    }
+
+    override fun play() {
+        avPlayer.play()
+        _isPlaying.value = true
+        updateNowPlayingInfo()
+    }
+
+    override fun pause() {
+        avPlayer.pause()
+        _isPlaying.value = false
+        updateNowPlayingInfo()
+    }
+
+    override fun togglePlayPause() {
+        if (_isPlaying.value) pause() else play()
+    }
+
+    override fun skipToNext() {
+        val queueList = _queue.value
+        val index = _currentIndex.value
+        if (queueList.isEmpty()) return
+
+        val nextIndex = if (index + 1 >= queueList.size) {
+            if (_repeatMode.value == RepeatMode.ALL) 0 else return
+        } else {
+            index + 1
+        }
+        loadItemAtIndex(nextIndex)
+    }
+
+    override fun skipToPrevious() {
+        if (_progressMs.value > 3000) {
+            seekTo(0)
+        } else {
+            val index = _currentIndex.value
+            if (index > 0) {
+                loadItemAtIndex(index - 1)
+            } else if (_repeatMode.value == RepeatMode.ALL && _queue.value.isNotEmpty()) {
+                loadItemAtIndex(_queue.value.size - 1)
+            }
+        }
+    }
+
+    override fun seekTo(positionMs: Long) {
+        val time = CMTimeMake(value = positionMs, timescale = 1000)
+        avPlayer.seekToTime(time)
+        _progressMs.value = positionMs
+        updateNowPlayingInfo()
+    }
+
+    override fun seekToQueueItem(index: Int) {
+        loadItemAtIndex(index)
+    }
+
+    override fun setRepeatMode(mode: RepeatMode) {
+        _repeatMode.value = mode
+    }
+
+    override fun release() {
+        progressJob?.cancel()
+        avPlayer.pause()
+        timeObserver?.let { avPlayer.removeTimeObserver(it) }
+        timeObserver = null
+    }
+}

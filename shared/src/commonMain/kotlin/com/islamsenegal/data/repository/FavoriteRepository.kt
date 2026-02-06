@@ -1,0 +1,51 @@
+package com.islamsenegal.data.repository
+
+import app.cash.sqldelight.coroutines.asFlow
+import app.cash.sqldelight.coroutines.mapToList
+import app.cash.sqldelight.coroutines.mapToOneOrNull
+import com.islamsenegal.data.models.AudioTrack
+import com.islamsenegal.db.FavoriteTrack
+import com.islamsenegal.db.IslamSenegalDatabase
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+
+class FavoriteRepository(private val database: IslamSenegalDatabase) {
+
+    private val queries get() = database.islamSenegalQueries
+
+    fun getAllFavorites(): Flow<List<FavoriteTrack>> {
+        return queries.selectAll().asFlow().mapToList(Dispatchers.IO)
+    }
+
+    fun isFavorite(id: Int): Flow<Boolean> {
+        return queries.isFavorite(id.toLong())
+            .asFlow()
+            .mapToOneOrNull(Dispatchers.IO)
+            .map { it ?: false }
+    }
+
+    fun addFavorite(track: AudioTrack) {
+        queries.insert(
+            id = track.id?.toLong() ?: return,
+            title = track.title,
+            description = track.description,
+            imageUrl = track.imageUrl,
+            audioUrl = track.audioUrl,
+            duration = track.duration?.toLong(),
+            authorName = track.author?.fullname,
+            authorPhoto = track.author?.photo,
+            categoryName = track.category?.name,
+            createdAt = track.createdAt
+        )
+    }
+
+    fun removeFavorite(id: Int) {
+        queries.deleteById(id.toLong())
+    }
+
+    fun clearAll() {
+        queries.deleteAll()
+    }
+}

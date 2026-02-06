@@ -1,5 +1,6 @@
 import UIKit
 import ComposeApp
+import Shared
 
 @main
 class AppDelegate: UIResponder, UIApplicationDelegate {
@@ -10,6 +11,8 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         _ application: UIApplication,
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
     ) -> Bool {
+        KoinIosKt.doInitKoin()
+
         window = UIWindow(frame: UIScreen.main.bounds)
         let rootViewController = MainViewControllerKt.MainViewController()
         window?.rootViewController = rootViewController
