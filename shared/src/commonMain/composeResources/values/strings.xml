@@ -1,38 +1,97 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Islam Sénégal</string>
-    <string name="tab_home">Home</string>
-    <string name="tab_quran">Quran</string>
+    <string name="tab_home">Accueil</string>
+    <string name="tab_quran">Coran</string>
     <string name="tab_fatawa">Fatawa</string>
-    <string name="no_data">An unknown error has occurred</string>
-    <string name="retry_text">Retry</string>
-    <string name="by_author">By</string>
-    <string name="remaining_vote">remaining votes</string>
-    <string name="add_comment">Add comment</string>
-    <string name="your_comment">Your comment</string>
-    <string name="send">Send</string>
-    <string name="add_favorite_success">Added to favorites</string>
-    <string name="remove_favorite">Successfully removed</string>
-    <string name="error_sharing">An error occurred while sharing</string>
-    <string name="favorites">Favorites</string>
-    <string name="settings">Settings</string>
-    <string name="about">About</string>
-    <string name="share">Share</string>
-    <string name="search">Search</string>
-    <string name="now_playing">Now playing</string>
-    <string name="no_favorites">No favorites yet</string>
-    <string name="loading">Loading…</string>
-    <string name="error_network">Network error. Please check your connection.</string>
-    <string name="error_server">Server error. Please try again later.</string>
-    <string name="dark_mode">Dark mode</string>
-    <string name="language">Language</string>
+    <string name="tab_favorites">Favoris</string>
+    <string name="no_data">Une erreur inconnue est survenue</string>
+    <string name="retry_text">Réessayer</string>
+    <string name="by_author">Par</string>
+    <string name="remaining_vote">votes restants</string>
+    <string name="add_comment">Ajouter un commentaire</string>
+    <string name="your_comment">Votre commentaire</string>
+    <string name="send">Envoyer</string>
+    <string name="add_favorite_success">Ajouté aux favoris</string>
+    <string name="remove_favorite">Supprimé avec succès</string>
+    <string name="error_sharing">Une erreur est survenue lors du partage</string>
+    <string name="favorites">Favoris</string>
+    <string name="settings">Paramètres</string>
+    <string name="about">À propos</string>
+    <string name="share">Partager</string>
+    <string name="search">Rechercher</string>
+    <string name="search_hint">Rechercher des cours…</string>
+    <string name="search_no_results">Aucun résultat trouvé</string>
+    <string name="search_start_typing">Tapez pour rechercher</string>
+    <string name="now_playing">En cours de lecture</string>
+    <string name="no_favorites">Aucun favori pour le moment</string>
+    <string name="loading">Chargement…</string>
+    <string name="error_network">Erreur réseau. Veuillez vérifier votre connexion.</string>
+    <string name="error_server">Erreur serveur. Veuillez réessayer plus tard.</string>
+    <string name="dark_mode">Mode sombre</string>
+    <string name="language">Langue</string>
     <string name="version">Version</string>
-    <string name="app_description">Islam Sénégal is your app for Islamic lectures, Quran recitations, and fatawa.</string>
-    <string name="related_posts">Related</string>
-    <string name="comments">Comments</string>
-    <string name="play">Play</string>
+    <string name="app_description">Islam Sénégal est votre application pour les conférences islamiques, les récitations du Coran et les fatawa.</string>
+    <string name="related_posts">Associés</string>
+    <string name="comments">Commentaires</string>
+    <string name="play">Lecture</string>
     <string name="pause">Pause</string>
-    <string name="skip_next">Next</string>
-    <string name="skip_previous">Previous</string>
-    <string name="pull_to_refresh">Pull to refresh</string>
+    <string name="skip_next">Suivant</string>
+    <string name="skip_previous">Précédent</string>
+    <string name="pull_to_refresh">Tirer pour actualiser</string>
+    <string name="back">Retour</string>
+    <string name="discover">Découvrir</string>
+    <string name="trending">Tendances</string>
+    <string name="top_chart">Top classement</string>
+    <string name="listen_now">Écouter</string>
+    <string name="recently_added">Ajoutés récemment</string>
+    <string name="see_all">Voir tout</string>
+    <string name="discover_reciters">Découvrir les récitateurs</string>
+    <string name="featured">En vedette</string>
+    <string name="more_options">Plus d\'options</string>
+
+    <!-- Download feature -->
+    <string name="download">Télécharger</string>
+    <string name="downloading">Téléchargement en cours…</string>
+    <string name="downloaded">Téléchargé</string>
+    <string name="download_error">Erreur lors du téléchargement</string>
+    <string name="delete_download">Supprimer le téléchargement</string>
+    <string name="download_progress">%1$d%%</string>
+    <string name="storage_used">Espace utilisé : %1$s</string>
+    <string name="downloads">Téléchargements</string>
+    <string name="offline_mode">Mode hors ligne</string>
+    <string name="no_downloads">Aucun téléchargement pour le moment</string>
+    <string name="delete_download_confirm">Voulez-vous supprimer ce téléchargement ?</string>
+    <string name="cancel">Annuler</string>
+    <string name="confirm">Confirmer</string>
+
+    <!-- Rating -->
+    <string name="rate_title">Aimez-vous Islam Sénégal ?</string>
+    <string name="rate_subtitle">Votre avis nous aide à améliorer l\'application</string>
+    <string name="rate_submit">Envoyer</string>
+    <string name="rate_later">Plus tard</string>
+    <string name="rate_thanks">Merci pour votre avis !</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_title">Bienvenue sur\nIslam Sénégal</string>
+    <string name="onboarding_subtitle">Découvrez les conférences islamiques, les récitations du Coran, les Fatawa et bien plus encore.</string>
+    <string name="onboarding_get_started">Commencer</string>
+
+    <!-- Full-screen player -->
+    <string name="now_playing_full">En cours de lecture</string>
+    <string name="queue">File d\'attente</string>
+    <string name="repeat_off">Répétition désactivée</string>
+    <string name="repeat_one">Répéter un titre</string>
+    <string name="repeat_all">Répéter tout</string>
+    <string name="seek_bar">Barre de progression</string>
+    <string name="collapse_player">Réduire le lecteur</string>
+    <string name="tracks_count">%1$d pistes</string>
+
+    <!-- Share app -->
+    <string name="share_app">Partager l\'application</string>
+    <string name="share_app_message">Découvrez Islam Sénégal, l\'application pour les conférences islamiques, le Coran et les Fatawa.\n\nAndroid : https://play.google.com/store/apps/details?id=islam.senegal\niOS : https://apps.apple.com/app/islam-senegal/id6478439498</string>
+
+    <!-- Favorite labels -->
+    <string name="add_to_favorites">Ajouter aux favoris</string>
+    <string name="remove_from_favorites">Retirer des favoris</string>
 </resources>

@@ -21,6 +21,8 @@ android-minSdk = "24"
 android-targetSdk = "35"
 activity-compose = "1.9.3"
 firebase-bom = "33.7.0"
+google-services = "4.4.2"
+firebase-crashlytics-gradle = "3.0.2"
 admob = "23.6.0"
 
 [libraries]
@@ -92,3 +94,5 @@ kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", versi
 compose-multiplatform = { id = "org.jetbrains.compose", version.ref = "compose-multiplatform" }
 compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 sqldelight = { id = "app.cash.sqldelight", version.ref = "sqldelight" }
+google-services = { id = "com.google.gms.google-services", version.ref = "google-services" }
+firebase-crashlytics = { id = "com.google.firebase.crashlytics", version.ref = "firebase-crashlytics-gradle" }

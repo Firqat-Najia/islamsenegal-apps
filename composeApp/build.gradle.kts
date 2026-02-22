@@ -1,5 +1,6 @@
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import java.util.Properties
 
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
@@ -7,6 +8,12 @@ plugins {
     alias(libs.plugins.compose.multiplatform)
     alias(libs.plugins.compose.compiler)
     alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.google.services)
+    alias(libs.plugins.firebase.crashlytics)
+}
+
+composeCompiler {
+    stabilityConfigurationFile = project.layout.projectDirectory.file("stability-config.txt")
 }
 
 kotlin {
@@ -26,12 +33,13 @@ kotlin {
         iosTarget.binaries.framework {
             baseName = "ComposeApp"
             isStatic = true
+            export(projects.shared)
         }
     }
 
     sourceSets {
         commonMain.dependencies {
-            implementation(projects.shared)
+            api(projects.shared)
 
             // Compose
             implementation(compose.runtime)
@@ -40,6 +48,7 @@ kotlin {
             implementation(compose.ui)
             implementation(compose.components.resources)
             implementation(compose.components.uiToolingPreview)
+            implementation(compose.materialIconsExtended)
 
             // Navigation
             implementation(libs.navigation.compose)
@@ -76,6 +85,7 @@ kotlin {
             implementation(libs.activity.compose)
             implementation(libs.ktor.client.okhttp)
             implementation(libs.kotlinx.coroutines.android)
+            implementation(libs.koin.android)
 
             // Media3
             implementation(libs.media3.exoplayer)
@@ -83,14 +93,12 @@ kotlin {
             implementation(libs.media3.ui)
 
             // Firebase
-            implementation(platform(libs.firebase.bom))
+            implementation(project.dependencies.platform(libs.firebase.bom))
             implementation(libs.firebase.analytics)
             implementation(libs.firebase.crashlytics)
             implementation(libs.firebase.messaging)
             implementation(libs.firebase.config)
 
-            // AdMob
-            implementation(libs.admob)
         }
 
         iosMain.dependencies {
@@ -104,11 +112,22 @@ android {
     compileSdk = libs.versions.android.compileSdk.get().toInt()
 
     defaultConfig {
-        applicationId = "com.islamsenegal.app"
+        applicationId = "com.islam.senegal"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
-        versionCode = 1
-        versionName = "2.0.0"
+        versionCode = 23
+        versionName = "2.1.0"
+    }
+
+    signingConfigs {
+        create("release") {
+            val keystoreProps = Properties()
+            keystoreProps.load(rootProject.file("keystore/keystore.properties").inputStream())
+            storeFile = rootProject.file(keystoreProps.getProperty("storeFile"))
+            storePassword = keystoreProps.getProperty("storePassword")
+            keyAlias = keystoreProps.getProperty("keyAlias")
+            keyPassword = keystoreProps.getProperty("keyPassword")
+        }
     }
 
     buildFeatures {
@@ -125,6 +144,7 @@ android {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
+            signingConfig = signingConfigs.getByName("release")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"

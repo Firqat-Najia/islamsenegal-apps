@@ -6,7 +6,13 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.WifiOff
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -17,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import com.islamsenegal.shared.Res
 import com.islamsenegal.shared.no_data
 import com.islamsenegal.shared.retry_text
+import com.islamsenegal.ui.app.AppTheme
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -25,6 +32,8 @@ fun ErrorView(
     onRetry: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
+    val extended = AppTheme.extendedColors
+
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -32,16 +41,32 @@ fun ErrorView(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
+        Icon(
+            imageVector = Icons.Outlined.WifiOff,
+            contentDescription = null,
+            modifier = Modifier.size(64.dp),
+            tint = extended.textTertiary.copy(alpha = 0.6f)
+        )
+        Spacer(Modifier.height(20.dp))
         Text(
             text = message ?: stringResource(Res.string.no_data),
             style = MaterialTheme.typography.bodyLarge,
             textAlign = TextAlign.Center,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            color = extended.textSecondary
         )
         if (onRetry != null) {
-            Spacer(Modifier.height(16.dp))
-            Button(onClick = onRetry) {
-                Text(stringResource(Res.string.retry_text))
+            Spacer(Modifier.height(24.dp))
+            Button(
+                onClick = onRetry,
+                shape = RoundedCornerShape(24.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.primary
+                )
+            ) {
+                Text(
+                    text = stringResource(Res.string.retry_text),
+                    style = MaterialTheme.typography.labelLarge
+                )
             }
         }
     }

@@ -1,19 +1,27 @@
 package com.islamsenegal.ui.screens.fatawa
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.islamsenegal.shared.Res
+import com.islamsenegal.shared.tab_fatawa
 import com.islamsenegal.ui.components.common.ErrorView
 import com.islamsenegal.ui.components.common.PlaylistGridItem
 import com.islamsenegal.ui.components.shimmer.ShimmerGridItem
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
@@ -24,48 +32,58 @@ fun FatawaListScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
 
-    when {
-        uiState.isLoading -> {
-            LazyVerticalGrid(
-                columns = GridCells.Fixed(2),
-                contentPadding = PaddingValues(8.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = modifier.fillMaxSize()
-            ) {
-                items(6) { ShimmerGridItem() }
+    Column(modifier = modifier.fillMaxSize()) {
+        // Section header
+        Text(
+            text = stringResource(Res.string.tab_fatawa),
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onBackground,
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
+        )
+
+        when {
+            uiState.isLoading -> {
+                LazyVerticalGrid(
+                    columns = GridCells.Fixed(2),
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.fillMaxSize()
+                ) {
+                    items(6) { ShimmerGridItem() }
+                }
             }
-        }
 
-        uiState.error != null -> {
-            ErrorView(
-                message = uiState.error,
-                onRetry = { viewModel.loadCategories() },
-                modifier = modifier
-            )
-        }
+            uiState.error != null -> {
+                ErrorView(
+                    message = uiState.error,
+                    onRetry = { viewModel.loadCategories() }
+                )
+            }
 
-        else -> {
-            LazyVerticalGrid(
-                columns = GridCells.Fixed(2),
-                contentPadding = PaddingValues(8.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = modifier.fillMaxSize()
-            ) {
-                items(
-                    items = uiState.categories,
-                    key = { it.id ?: 0 }
-                ) { category ->
-                    PlaylistGridItem(
-                        playlist = category,
-                        onClick = {
-                            onCategoryClick(
-                                category.id ?: 0,
-                                category.name ?: category.title ?: ""
-                            )
-                        }
-                    )
+            else -> {
+                LazyVerticalGrid(
+                    columns = GridCells.Fixed(2),
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.fillMaxSize()
+                ) {
+                    items(
+                        items = uiState.categories,
+                        key = { it.id ?: 0 }
+                    ) { category ->
+                        PlaylistGridItem(
+                            playlist = category,
+                            onClick = {
+                                onCategoryClick(
+                                    category.id ?: 0,
+                                    category.name ?: category.title ?: ""
+                                )
+                            }
+                        )
+                    }
                 }
             }
         }

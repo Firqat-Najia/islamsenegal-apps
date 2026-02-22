@@ -1,0 +1,115 @@
+name: iosApp
+options:
+  bundleIdPrefix: com.islamsenegal
+  deploymentTarget:
+    iOS: "16.0"
+  xcodeVersion: "16.0"
+
+packages:
+  Firebase:
+    url: https://github.com/firebase/firebase-ios-sdk
+    majorVersion: 11.7.0
+
+settings:
+  base:
+    DEVELOPMENT_TEAM: "FD4Q5PUHPM"
+    ENABLE_USER_SCRIPT_SANDBOXING: "NO"
+
+targets:
+  iosApp:
+    type: application
+    platform: iOS
+    sources:
+      - path: iosApp
+        type: group
+      - path: compose-resources
+        type: folder
+        optional: true
+        buildPhase: resources
+    scheme:
+      gatherCoverageData: false
+    info:
+      path: iosApp/Info.plist
+      properties:
+        CADisableMinimumFrameDurationOnPhone: true
+        UILaunchScreen: {}
+        UIBackgroundModes:
+          - audio
+        CFBundleDisplayName: "Islam Sénégal"
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        CFBundleIconName: AppIcon
+        ITSAppUsesNonExemptEncryption: false
+        CFBundleShortVersionString: "1.2"
+        CFBundleVersion: "1"
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: islam.senegal
+        PRODUCT_NAME: "IslamSenegal"
+        INFOPLIST_FILE: iosApp/Info.plist
+        MARKETING_VERSION: "1.2"
+        CURRENT_PROJECT_VERSION: "1"
+        OTHER_LINKER_FLAGS:
+          - "-ObjC"
+          - "-lsqlite3"
+        SWIFT_VERSION: "5.0"
+        GENERATE_INFOPLIST_FILE: "NO"
+      configs:
+        Debug:
+          FRAMEWORK_SEARCH_PATHS:
+            - "$(SRCROOT)/../composeApp/build/bin/iosSimulatorArm64/debugFramework"
+          CODE_SIGN_STYLE: Automatic
+        Release:
+          FRAMEWORK_SEARCH_PATHS:
+            - "$(SRCROOT)/../composeApp/build/bin/iosArm64/releaseFramework"
+          CODE_SIGN_STYLE: Automatic
+    dependencies:
+      - framework: ComposeApp.framework
+        embed: false
+      - sdk: libsqlite3.tbd
+      - sdk: UIKit.framework
+      - sdk: AVFoundation.framework
+      - sdk: MediaPlayer.framework
+      - sdk: WebKit.framework
+      - sdk: CoreMedia.framework
+      - package: Firebase
+        product: FirebaseAnalytics
+      - package: Firebase
+        product: FirebaseCrashlytics
+    preBuildScripts:
+      - name: "Build Kotlin Frameworks and Stage Resources"
+        script: |
+          cd "$SRCROOT/.."
+          export JAVA_HOME="/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home"
+          export PATH="$JAVA_HOME/bin:$PATH"
+
+          if [ "$CONFIGURATION" = "Release" ]; then
+            ./gradlew :composeApp:linkReleaseFrameworkIosArm64
+          else
+            if [ "$PLATFORM_NAME" = "iphonesimulator" ]; then
+              ./gradlew :composeApp:linkDebugFrameworkIosSimulatorArm64
+            else
+              ./gradlew :composeApp:linkDebugFrameworkIosArm64
+            fi
+          fi
+
+          # Stage compose resources into the iosApp source tree
+          SHARED_RESOURCES="$SRCROOT/../shared/build/generated/compose/resourceGenerator/preparedResources/commonMain/composeResources"
+          COMPOSE_APP_RESOURCES="$SRCROOT/../composeApp/build/generated/compose/resourceGenerator/preparedResources/commonMain/composeResources"
+          DEST="$SRCROOT/compose-resources/composeResources"
+
+          rm -rf "$SRCROOT/compose-resources"
+
+          if [ -d "$SHARED_RESOURCES" ]; then
+            mkdir -p "$DEST/com.islamsenegal.shared"
+            cp -R "$SHARED_RESOURCES/" "$DEST/com.islamsenegal.shared/"
+          fi
+
+          if [ -d "$COMPOSE_APP_RESOURCES" ]; then
+            mkdir -p "$DEST/islamsenegalkmp.composeapp.generated.resources"
+            cp -R "$COMPOSE_APP_RESOURCES/" "$DEST/islamsenegalkmp.composeapp.generated.resources/"
+          fi
+        basedOnDependencyAnalysis: false

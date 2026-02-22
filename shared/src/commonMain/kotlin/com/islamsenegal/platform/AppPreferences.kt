@@ -1,0 +1,15 @@
+package com.islamsenegal.platform
+
+expect class AppPreferences {
+    fun getBoolean(key: String, defaultValue: Boolean): Boolean
+    fun putBoolean(key: String, value: Boolean)
+    fun getInt(key: String, defaultValue: Int): Int
+    fun putInt(key: String, value: Int)
+}
+
+object PrefsKeys {
+    const val ONBOARDING_COMPLETED = "onboarding_completed"
+    const val DARK_MODE = "dark_mode"
+    const val FAVORITE_COUNT = "favorite_count"
+    const val HAS_RATED = "has_rated"
+}

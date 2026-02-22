@@ -8,6 +8,7 @@ data class Playlist(
     val id: Int? = null,
     val title: String? = null,
     val name: String? = null,
+    val slug: String? = null,
     @SerialName("cover_url") val coverUrl: String? = null,
     val description: String? = null,
     val duration: Int? = null,

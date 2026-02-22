@@ -1,6 +1,7 @@
 import UIKit
 import ComposeApp
-import Shared
+import FirebaseCore
+import FirebaseCrashlytics
 
 @main
 class AppDelegate: UIResponder, UIApplicationDelegate {
@@ -11,7 +12,10 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         _ application: UIApplication,
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
     ) -> Bool {
-        KoinIosKt.doInitKoin()
+        // Initialize Firebase
+        FirebaseApp.configure()
+
+        KoinHelperKt.doInitKoinWithViewModels()
 
         window = UIWindow(frame: UIScreen.main.bounds)
         let rootViewController = MainViewControllerKt.MainViewController()

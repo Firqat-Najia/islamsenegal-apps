@@ -25,23 +25,23 @@ data class PlayerError(
     val code: Int = 0
 )
 
-fun AudioTrack.toPlayerTrack(): PlayerTrack {
+fun AudioTrack.toPlayerTrack(localFilePath: String? = null): PlayerTrack {
     return PlayerTrack(
         id = id ?: 0,
         title = title ?: "",
         artist = author?.fullname ?: "",
-        audioUrl = audioUrl ?: "",
+        audioUrl = localFilePath ?: audioUrl ?: "",
         artworkUrl = imageUrl ?: author?.photo,
         durationMs = (duration ?: 0) * 1000L
     )
 }
 
-fun Track.toPlayerTrack(fallbackArtwork: String? = null): PlayerTrack {
+fun Track.toPlayerTrack(fallbackArtwork: String? = null, localFilePath: String? = null): PlayerTrack {
     return PlayerTrack(
         id = id ?: 0,
         title = title ?: "",
         artist = "",
-        audioUrl = audioUrl ?: "",
+        audioUrl = localFilePath ?: audioUrl ?: "",
         artworkUrl = imageUrl ?: fallbackArtwork,
         durationMs = (duration ?: 0) * 1000L
     )

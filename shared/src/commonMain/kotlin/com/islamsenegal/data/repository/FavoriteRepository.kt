@@ -19,6 +19,11 @@ class FavoriteRepository(private val database: IslamSenegalDatabase) {
         return queries.selectAll().asFlow().mapToList(Dispatchers.IO)
     }
 
+    fun getAllFavoriteIds(): Flow<Set<Int>> {
+        return queries.selectAllIds().asFlow().mapToList(Dispatchers.IO)
+            .map { list -> list.map { it.toInt() }.toSet() }
+    }
+
     fun isFavorite(id: Int): Flow<Boolean> {
         return queries.isFavorite(id.toLong())
             .asFlow()
@@ -43,6 +48,16 @@ class FavoriteRepository(private val database: IslamSenegalDatabase) {
 
     fun removeFavorite(id: Int) {
         queries.deleteById(id.toLong())
+    }
+
+    fun toggleFavorite(track: AudioTrack) {
+        val id = track.id?.toLong() ?: return
+        val isFav = queries.isFavorite(id).executeAsOne()
+        if (isFav) {
+            queries.deleteById(id)
+        } else {
+            addFavorite(track)
+        }
     }
 
     fun clearAll() {

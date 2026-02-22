@@ -1,56 +1,105 @@
-# CLAUDE.md — Islam Sénégal KMP
+# CLAUDE.md
 
-This is the Kotlin Multiplatform + Compose Multiplatform rewrite of the Islam Sénégal Android app targeting Android and iOS.
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Project overview
+
+Kotlin Multiplatform + Compose Multiplatform rewrite of the Islam Senegal Android app, targeting Android and iOS. The app serves Islamic audio content (lectures, Quran recitations, fatawa) and WordPress blog posts.
 
 ## Build commands
 
 ```bash
-# Clean build
-./gradlew clean
-
-# Build Android debug APK
-./gradlew :composeApp:assembleDebug
-
-# Build Android release APK
-./gradlew :composeApp:assembleRelease
-
-# Install debug on connected Android device
-./gradlew :composeApp:installDebug
-
-# Build shared iOS framework
-./gradlew :shared:linkDebugFrameworkIosSimulatorArm64
-
-# Run common unit tests
-./gradlew :shared:allTests
-
-# Lint check
-./gradlew :composeApp:lintDebug
+./gradlew clean                                          # Clean build
+./gradlew :composeApp:assembleDebug                      # Android debug APK
+./gradlew :composeApp:assembleRelease                    # Android release APK (ProGuard enabled)
+./gradlew :composeApp:installDebug                       # Install on connected device
+./gradlew :shared:linkDebugFrameworkIosSimulatorArm64    # iOS simulator framework
+./gradlew :shared:allTests                               # Run common unit tests
+./gradlew :composeApp:lintDebug                          # Android lint
 ```
 
-## Architecture
+JVM target is 17. Android minSdk 24, compileSdk/targetSdk 35.
 
-**KMP + Compose Multiplatform** with Koin for dependency injection.
+## Module structure
 
-- **shared/** — KMP module: data models, networking (Ktor), database (SQLDelight), repositories, paging, audio player interface, platform expect/actual declarations
-- **composeApp/** — Compose Multiplatform UI: screens, navigation, theming, Android/iOS entry points
-- **iosApp/** — Xcode wrapper project
+Two Gradle modules (`settings.gradle.kts` uses `TYPESAFE_PROJECT_ACCESSORS`):
 
-### Technology stack
+- **shared/** — KMP library module. Contains all business logic: data models, API client, database, repositories, paging sources, audio player interface, and platform `expect`/`actual` declarations. Produces a static iOS framework named `Shared`.
+- **composeApp/** — Compose Multiplatform application module. Depends on `:shared` via `projects.shared`. Contains all UI (screens, navigation, theming), ViewModels, and platform entry points. Produces a static iOS framework named `ComposeApp`.
+- **iosApp/** — Xcode wrapper project consuming the frameworks.
 
-| Concern | Library |
-|---------|---------|
-| Networking | Ktor 3.x + kotlinx.serialization |
-| Database | SQLDelight 2.x |
-| DI | Koin 4.x |
-| Image loading | Coil 3.x |
-| Navigation | Compose Navigation multiplatform |
-| Paging | cashapp/multiplatform-paging |
-| Audio (Android) | Media3 + MediaSessionService |
-| Audio (iOS) | AVPlayer + AVAudioSession |
-| ViewModel | Jetpack Lifecycle ViewModel KMP |
-| UI | Compose Multiplatform |
-| Strings | Compose Multiplatform resources (EN/FR/ES) |
+## Architecture patterns
+
+### Dependency injection (Koin)
+
+Three Koin module layers assembled in `initKoin()` (`shared/.../di/KoinInit.kt`):
+1. **`commonModule`** (`shared/.../di/CommonModule.kt`) — HttpClient, `IslamSenegalApi`, SQLDelight database, repositories
+2. **`platformModule`** (`expect` in CommonModule, `actual` in `PlatformModule.android.kt`/`PlatformModule.ios.kt`) — `DatabaseDriverFactory`, `AudioPlayerController`, `AnalyticsTracker`, `CrashReporter`, `AdManager`, `ShareHandler`
+3. **`viewModelModule`** (`composeApp/.../ui/app/ViewModelModule.kt`) — all ViewModels, some with `parametersOf()` for constructor args (e.g., `playlistId`, `tagId`)
+
+Android calls `initKoin()` from `MainApplication`; iOS from `KoinIos.kt`.
+
+### Data flow
+
+`IslamSenegalApi` (Ktor) → Repository (wraps in `Pager`/`PagingSource`) → ViewModel (exposes `Flow<PagingData<T>>` cached in `viewModelScope`) → Compose UI (via `collectAsLazyPagingItems()`).
+
+Non-paged results use `AppResult<T>` sealed class (`Success`/`Error`/`Loading`) with typed `AppException` variants.
+
+### Navigation
+
+String-based routes defined in `Screen` sealed class (`composeApp/.../ui/app/Navigation.kt`). NavHost is in `App.kt` with `IslamSenegalApp()` as root composable. The `HomeScreen` contains a bottom `NavigationBar` with three tabs (Posts, Quran, Fatawa).
+
+### Audio player
+
+`AudioPlayerController` interface (`shared/.../player/`) exposes `StateFlow`-based state and playback commands. Platform implementations:
+- **Android**: `AndroidAudioPlayerController` backed by Media3 + `PlaybackService` (MediaSessionService)
+- **iOS**: `IosAudioPlayerController` backed by AVPlayer/AVAudioSession
+
+`MiniPlayerBar` composable sits below the NavHost in `App.kt`, always visible during playback.
+
+Domain models (`AudioTrack`, `Track`) convert to `PlayerTrack` via extension functions in `PlayerModels.kt`.
+
+### Database (SQLDelight)
+
+Single database `IslamSenegalDatabase` with schema in `shared/src/commonMain/sqldelight/com/islamsenegal/db/IslamSenegal.sq`. Currently one table: `FavoriteTrack` for offline favorites. Package: `com.islamsenegal.db`.
+
+### Strings / localization
+
+Compose Multiplatform resources in `shared/src/commonMain/composeResources/`:
+- `values/strings.xml` (English, default)
+- `values-fr/strings.xml` (French)
+- `values-es/strings.xml` (Spanish)
+
+Access via `stringResource(Res.string.key_name)`. The resource class is generated in `com.islamsenegal.shared` package (`publicResClass = true`).
+
+### Platform expect/actual declarations
+
+Located in `shared/src/.../com/islamsenegal/platform/`:
+- `Platform.kt` — platform info
+- `HttpClientFactory.kt` — Ktor engine (OkHttp on Android, Darwin on iOS)
+- `DatabaseDriverFactory.kt` — SQLDelight driver
+- `Analytics.kt`, `AdManager.kt`, `ShareHandler.kt` — platform integrations
 
 ### API
 
 Base URL: `https://app.islamsenegal.com/api/`
+
+Pagination uses a custom `X-IS-TotalPages` response header. The API serves both a custom REST API (tracks, playlists, tags) and WordPress REST endpoints (posts under the same base URL).
+
+## Technology stack
+
+| Concern | Library | Version |
+|---------|---------|---------|
+| Networking | Ktor + kotlinx.serialization | 3.0.3 |
+| Database | SQLDelight | 2.0.2 |
+| DI | Koin | 4.0.1 |
+| Image loading | Coil 3 (with Ktor network) | 3.0.4 |
+| Navigation | Compose Navigation multiplatform | 2.8.0-alpha10 |
+| Paging | cashapp/multiplatform-paging | 3.3.0-alpha02-0.5.1 |
+| Audio (Android) | Media3 ExoPlayer + Session | 1.5.1 |
+| Audio (iOS) | AVPlayer + AVAudioSession | native |
+| ViewModel | Jetbrains Lifecycle ViewModel Compose | 2.8.4 |
+| Logging | Kermit | 2.0.4 |
+| Android-only | Firebase (Analytics, Crashlytics, Messaging, RemoteConfig), AdMob | BOM 33.7.0 |
+
+Version catalog: `gradle/libs.versions.toml`.

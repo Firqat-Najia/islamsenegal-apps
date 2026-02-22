@@ -1,0 +1,13 @@
+// Classes from the shared module that should be treated as stable
+com.islamsenegal.data.models.AudioTrack
+com.islamsenegal.data.models.Track
+com.islamsenegal.data.models.Author
+com.islamsenegal.data.models.Category
+com.islamsenegal.data.models.Playlist
+com.islamsenegal.data.models.PlaylistTracks
+com.islamsenegal.data.models.Post
+com.islamsenegal.data.models.PaginatedResponse
+com.islamsenegal.player.PlayerTrack
+com.islamsenegal.player.PlayerError
+com.islamsenegal.data.download.DownloadState
+com.islamsenegal.data.download.DownloadProgress

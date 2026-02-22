@@ -1,7 +1,9 @@
 package com.islamsenegal.player
 
 import android.content.Context
+import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
@@ -20,7 +22,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
-class AndroidAudioPlayerController(context: Context) : AudioPlayerController {
+class AndroidAudioPlayerController(private val context: Context) : AudioPlayerController {
 
     private val scope = CoroutineScope(Dispatchers.Main + SupervisorJob())
     private var progressJob: Job? = null
@@ -94,12 +96,14 @@ class AndroidAudioPlayerController(context: Context) : AudioPlayerController {
             updateCurrentTrack()
         }
 
-        override fun onPlayerError(error: PlaybackException) {
-            _playerState.value = PlayerState.ERROR
-            _error.value = PlayerError(
-                message = error.message ?: "Playback error",
-                code = error.errorCode
-            )
+        override fun onPlayerErrorChanged(error: PlaybackException?) {
+            if (error != null) {
+                _playerState.value = PlayerState.ERROR
+                _error.value = PlayerError(
+                    message = error.message ?: "Playback error",
+                    code = error.errorCodeName.hashCode()
+                )
+            }
         }
     }
 
@@ -132,9 +136,23 @@ class AndroidAudioPlayerController(context: Context) : AudioPlayerController {
         loadQueue(listOf(track), startIndex = 0, playWhenReady = playWhenReady)
     }
 
+    private fun startPlaybackService() {
+        try {
+            val serviceIntent = Intent(context, Class.forName("com.islamsenegal.player.PlaybackService"))
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                context.startForegroundService(serviceIntent)
+            } else {
+                context.startService(serviceIntent)
+            }
+        } catch (_: Exception) {
+            // Service not available
+        }
+    }
+
     override fun loadQueue(tracks: List<PlayerTrack>, startIndex: Int, playWhenReady: Boolean) {
         _queue.value = tracks
         _error.value = null
+        startPlaybackService()
 
         val mediaItems = tracks.map { track ->
             MediaItem.Builder()

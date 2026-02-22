@@ -1,3 +1,5 @@
+@file:OptIn(kotlinx.cinterop.ExperimentalForeignApi::class)
+
 package com.islamsenegal.player
 
 import kotlinx.coroutines.CoroutineScope
@@ -23,6 +25,7 @@ import platform.AVFoundation.AVPlayerTimeControlStatusPaused
 import platform.AVFoundation.AVPlayerTimeControlStatusPlaying
 import platform.AVFoundation.AVPlayerTimeControlStatusWaitingToPlayAtSpecifiedRate
 import platform.AVFoundation.addPeriodicTimeObserverForInterval
+import platform.AVFoundation.removeTimeObserver
 import platform.AVFoundation.currentItem
 import platform.AVFoundation.currentTime
 import platform.AVFoundation.duration
@@ -35,13 +38,21 @@ import platform.CoreMedia.CMTimeMake
 import platform.CoreMedia.CMTimeGetSeconds
 import platform.Foundation.NSNotificationCenter
 import platform.Foundation.NSURL
+import platform.MediaPlayer.MPMediaItemArtwork
 import platform.MediaPlayer.MPMediaItemPropertyArtist
+import platform.MediaPlayer.MPMediaItemPropertyArtwork
 import platform.MediaPlayer.MPMediaItemPropertyPlaybackDuration
 import platform.MediaPlayer.MPMediaItemPropertyTitle
 import platform.MediaPlayer.MPNowPlayingInfoCenter
 import platform.MediaPlayer.MPNowPlayingInfoPropertyElapsedPlaybackTime
 import platform.MediaPlayer.MPNowPlayingInfoPropertyPlaybackRate
+import platform.MediaPlayer.MPChangePlaybackPositionCommandEvent
 import platform.MediaPlayer.MPRemoteCommandCenter
+import platform.AVFAudio.AVAudioSessionInterruptionNotification
+import platform.AVFAudio.AVAudioSessionInterruptionTypeKey
+import platform.Foundation.NSData
+import platform.Foundation.dataWithContentsOfURL
+import platform.UIKit.UIImage
 import platform.darwin.NSObject
 import platform.darwin.sel_registerName
 
@@ -82,6 +93,8 @@ class IosAudioPlayerController : AudioPlayerController {
     override val error: StateFlow<PlayerError?> = _error.asStateFlow()
 
     private var timeObserver: Any? = null
+    private var cachedArtworkUrl: String? = null
+    private var cachedArtwork: MPMediaItemArtwork? = null
 
     init {
         setupAudioSession()
@@ -97,6 +110,21 @@ class IosAudioPlayerController : AudioPlayerController {
             session.setActive(true, null)
         } catch (_: Exception) {
             // Audio session setup failed
+        }
+
+        // Handle audio interruptions (phone calls, etc.)
+        NSNotificationCenter.defaultCenter.addObserverForName(
+            name = AVAudioSessionInterruptionNotification,
+            `object` = session,
+            queue = null
+        ) { notification ->
+            val userInfo = notification?.userInfo ?: return@addObserverForName
+            val typeValue = userInfo[AVAudioSessionInterruptionTypeKey] as? Long ?: return@addObserverForName
+            if (typeValue == 1L) { // Began
+                pause()
+            } else { // Ended
+                play()
+            }
         }
     }
 
@@ -119,8 +147,13 @@ class IosAudioPlayerController : AudioPlayerController {
             skipToPrevious()
             0
         }
+        commandCenter.changePlaybackPositionCommand.setEnabled(true)
         commandCenter.changePlaybackPositionCommand.addTargetWithHandler { event ->
-            // The event contains the new position
+            val positionEvent = event as? MPChangePlaybackPositionCommandEvent
+            positionEvent?.let {
+                val positionMs = (it.positionTime * 1000).toLong()
+                seekTo(positionMs)
+            }
             0
         }
     }
@@ -189,7 +222,11 @@ class IosAudioPlayerController : AudioPlayerController {
         _error.value = null
         _playerState.value = PlayerState.LOADING
 
-        val url = NSURL.URLWithString(track.audioUrl) ?: return
+        val url = if (track.audioUrl.startsWith("/")) {
+            NSURL.fileURLWithPath(track.audioUrl)
+        } else {
+            NSURL.URLWithString(track.audioUrl)
+        } ?: return
         val playerItem = AVPlayerItem(uRL = url)
         avPlayer.replaceCurrentItemWithPlayerItem(playerItem)
 
@@ -197,6 +234,7 @@ class IosAudioPlayerController : AudioPlayerController {
             avPlayer.play()
         }
 
+        loadArtwork(track.artworkUrl)
         updateNowPlayingInfo()
         observeItemStatus(playerItem)
     }
@@ -237,7 +275,32 @@ class IosAudioPlayerController : AudioPlayerController {
         info[MPMediaItemPropertyPlaybackDuration] = _durationMs.value / 1000.0
         info[MPNowPlayingInfoPropertyElapsedPlaybackTime] = _progressMs.value / 1000.0
         info[MPNowPlayingInfoPropertyPlaybackRate] = if (_isPlaying.value) 1.0 else 0.0
+
+        // Add cached artwork if available
+        cachedArtwork?.let { artwork ->
+            info[MPMediaItemPropertyArtwork] = artwork
+        }
+
         MPNowPlayingInfoCenter.defaultCenter().nowPlayingInfo = info
+    }
+
+    private fun loadArtwork(urlString: String?) {
+        if (urlString == null || urlString == cachedArtworkUrl) return
+        cachedArtworkUrl = urlString
+
+        scope.launch(Dispatchers.Default) {
+            try {
+                val nsUrl = NSURL.URLWithString(urlString) ?: return@launch
+                val data = NSData.dataWithContentsOfURL(nsUrl) ?: return@launch
+                val image = UIImage(data = data) ?: return@launch
+                val artwork = MPMediaItemArtwork(boundsSize = image.size) { _ -> image }
+                cachedArtwork = artwork
+                // Update now playing info with the new artwork
+                launch(Dispatchers.Main) { updateNowPlayingInfo() }
+            } catch (_: Exception) {
+                // Artwork loading failed, skip silently
+            }
+        }
     }
 
     override fun loadTrack(track: PlayerTrack, playWhenReady: Boolean) {
@@ -313,7 +376,10 @@ class IosAudioPlayerController : AudioPlayerController {
     override fun release() {
         progressJob?.cancel()
         avPlayer.pause()
-        timeObserver?.let { avPlayer.removeTimeObserver(it) }
-        timeObserver = null
+        val observer = timeObserver
+        if (observer != null) {
+            avPlayer.removeTimeObserver(observer)
+            timeObserver = null
+        }
     }
 }

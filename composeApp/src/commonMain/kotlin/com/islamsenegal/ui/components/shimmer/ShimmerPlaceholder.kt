@@ -24,14 +24,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import com.islamsenegal.ui.app.AppTheme
 
 @Composable
 fun ShimmerEffect(
     modifier: Modifier = Modifier,
     content: @Composable (Brush) -> Unit
 ) {
+    val extended = AppTheme.extendedColors
     val transition = rememberInfiniteTransition(label = "shimmer")
     val translateAnim by transition.animateFloat(
         initialValue = 0f,
@@ -44,9 +45,9 @@ fun ShimmerEffect(
     )
 
     val shimmerColors = listOf(
-        Color.LightGray.copy(alpha = 0.6f),
-        Color.LightGray.copy(alpha = 0.2f),
-        Color.LightGray.copy(alpha = 0.6f),
+        extended.shimmerBase,
+        extended.shimmerHighlight,
+        extended.shimmerBase,
     )
 
     val brush = Brush.linearGradient(
@@ -64,22 +65,24 @@ fun ShimmerTrackItem(modifier: Modifier = Modifier) {
         Row(
             modifier = modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 8.dp),
+                .padding(horizontal = 16.dp, vertical = 5.dp)
+                .padding(12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
+            // Rounded square avatar shimmer (matches TrackListItem)
             Box(
                 modifier = Modifier
-                    .size(48.dp)
-                    .clip(RoundedCornerShape(6.dp))
+                    .size(50.dp)
+                    .clip(RoundedCornerShape(12.dp))
                     .background(brush)
             )
-            Spacer(Modifier.width(12.dp))
+            Spacer(Modifier.width(14.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Box(
                     modifier = Modifier
                         .fillMaxWidth(0.7f)
                         .height(14.dp)
-                        .clip(RoundedCornerShape(4.dp))
+                        .clip(RoundedCornerShape(7.dp))
                         .background(brush)
                 )
                 Spacer(Modifier.height(8.dp))
@@ -87,7 +90,7 @@ fun ShimmerTrackItem(modifier: Modifier = Modifier) {
                     modifier = Modifier
                         .fillMaxWidth(0.4f)
                         .height(12.dp)
-                        .clip(RoundedCornerShape(4.dp))
+                        .clip(RoundedCornerShape(6.dp))
                         .background(brush)
                 )
             }
@@ -101,9 +104,9 @@ fun ShimmerHeaderItem(modifier: Modifier = Modifier) {
         Box(
             modifier = modifier
                 .fillMaxWidth()
-                .height(200.dp)
-                .padding(16.dp)
-                .clip(RoundedCornerShape(12.dp))
+                .height(240.dp)
+                .padding(horizontal = 16.dp, vertical = 8.dp)
+                .clip(RoundedCornerShape(24.dp))
                 .background(brush)
         )
     }
@@ -112,24 +115,13 @@ fun ShimmerHeaderItem(modifier: Modifier = Modifier) {
 @Composable
 fun ShimmerGridItem(modifier: Modifier = Modifier) {
     ShimmerEffect { brush ->
-        Column(
-            modifier = modifier.padding(8.dp)
-        ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(120.dp)
-                    .clip(RoundedCornerShape(8.dp))
-                    .background(brush)
-            )
-            Spacer(Modifier.height(8.dp))
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth(0.6f)
-                    .height(14.dp)
-                    .clip(RoundedCornerShape(4.dp))
-                    .background(brush)
-            )
-        }
+        Box(
+            modifier = modifier
+                .fillMaxWidth()
+                .height(160.dp)
+                .padding(4.dp)
+                .clip(RoundedCornerShape(20.dp))
+                .background(brush)
+        )
     }
 }

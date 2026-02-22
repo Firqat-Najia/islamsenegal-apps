@@ -1,5 +1,8 @@
 package com.islamsenegal.ui.screens.postdetail
 
+import androidx.compose.foundation.background
+// Dark mode via ThemeController
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -8,36 +11,51 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import com.islamsenegal.shared.Res
 import com.islamsenegal.shared.add_favorite_success
+import com.islamsenegal.shared.back
 import com.islamsenegal.shared.by_author
+import com.islamsenegal.shared.favorites
 import com.islamsenegal.shared.play
 import com.islamsenegal.shared.remove_favorite
 import com.islamsenegal.shared.share
+import com.islamsenegal.ui.app.AppTheme
+import com.islamsenegal.ui.app.appBackgroundGradient
 import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -50,6 +68,7 @@ fun PostDetailScreen(
     val uiState by viewModel.uiState.collectAsState()
     val isFavorite by viewModel.isFavorite.collectAsState()
     val track = uiState.track
+    val extended = AppTheme.extendedColors
 
     Scaffold(
         topBar = {
@@ -58,121 +77,153 @@ fun PostDetailScreen(
                     Text(
                         text = track?.title ?: "",
                         maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
+                        overflow = TextOverflow.Ellipsis,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.primary
                     )
                 },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Text("\u2190", fontSize = 20.sp)
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = stringResource(Res.string.back),
+                            tint = MaterialTheme.colorScheme.primary
+                        )
                     }
                 },
                 actions = {
-                    // Favorite toggle
                     IconButton(onClick = { viewModel.toggleFavorite() }) {
-                        Text(
-                            text = if (isFavorite) "\u2665" else "\u2661",
-                            fontSize = 22.sp,
-                            color = if (isFavorite) {
-                                MaterialTheme.colorScheme.error
+                        Icon(
+                            imageVector = if (isFavorite) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
+                            contentDescription = stringResource(Res.string.favorites),
+                            tint = if (isFavorite) {
+                                extended.accentOrange
                             } else {
-                                MaterialTheme.colorScheme.onSurface
+                                extended.textSecondary
                             }
                         )
                     }
-                    // Share
                     IconButton(onClick = { /* Share via ShareHandler */ }) {
-                        Text("\u2B06", fontSize = 20.sp)
+                        Icon(
+                            imageVector = Icons.Default.Share,
+                            contentDescription = stringResource(Res.string.share),
+                            tint = extended.textSecondary
+                        )
                     }
-                }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = Color.Transparent
+                )
             )
         },
+        containerColor = Color.Transparent,
         modifier = modifier
     ) { padding ->
-        if (track == null) {
-            Box(
-                modifier = Modifier.fillMaxSize().padding(padding),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(stringResource(Res.string.play))
-            }
-        } else {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(padding)
-                    .verticalScroll(rememberScrollState())
-            ) {
-                // Header image
-                AsyncImage(
-                    model = track.imageUrl ?: track.author?.photo,
-                    contentDescription = track.title,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(220.dp)
-                        .clip(RoundedCornerShape(bottomStart = 16.dp, bottomEnd = 16.dp)),
-                    contentScale = ContentScale.Crop
-                )
-
-                Spacer(Modifier.height(16.dp))
-
-                Column(modifier = Modifier.padding(horizontal = 16.dp)) {
-                    // Title
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(brush = appBackgroundGradient())
+                .padding(padding)
+        ) {
+            if (track == null) {
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center
+                ) {
                     Text(
-                        text = track.title ?: "",
-                        style = MaterialTheme.typography.headlineSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface
+                        stringResource(Res.string.play),
+                        color = extended.textSecondary
+                    )
+                }
+            } else {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .verticalScroll(rememberScrollState())
+                ) {
+                    // Header image with rounded bottom
+                    AsyncImage(
+                        model = track.imageUrl ?: track.author?.photo,
+                        contentDescription = track.title,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(240.dp)
+                            .clip(RoundedCornerShape(bottomStart = 24.dp, bottomEnd = 24.dp)),
+                        contentScale = ContentScale.Crop
                     )
 
-                    Spacer(Modifier.height(8.dp))
+                    Spacer(Modifier.height(20.dp))
 
-                    // Author
-                    track.author?.fullname?.let { author ->
+                    Column(modifier = Modifier.padding(horizontal = 20.dp)) {
+                        // Title
                         Text(
-                            text = "${stringResource(Res.string.by_author)} $author",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            text = track.title ?: "",
+                            style = MaterialTheme.typography.headlineSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primary
                         )
-                    }
 
-                    Spacer(Modifier.height(16.dp))
+                        Spacer(Modifier.height(8.dp))
 
-                    // Play button
-                    Row {
-                        Button(
-                            onClick = { viewModel.playTrack() },
-                            modifier = Modifier.weight(1f)
-                        ) {
-                            Text("\u25B6 ${stringResource(Res.string.play)}")
-                        }
-
-                        Spacer(Modifier.width(8.dp))
-
-                        OutlinedButton(
-                            onClick = { viewModel.toggleFavorite() }
-                        ) {
+                        // Author
+                        track.author?.fullname?.let { author ->
                             Text(
-                                if (isFavorite) {
-                                    stringResource(Res.string.remove_favorite)
-                                } else {
-                                    stringResource(Res.string.add_favorite_success)
-                                }
+                                text = "${stringResource(Res.string.by_author)} $author",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = extended.textSecondary
                             )
                         }
+
+                        Spacer(Modifier.height(20.dp))
+
+                        // Action buttons
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            Button(
+                                onClick = { viewModel.playTrack() },
+                                modifier = Modifier.weight(1f),
+                                shape = RoundedCornerShape(16.dp),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = extended.accentOrange
+                                )
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.PlayArrow,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                                Spacer(Modifier.width(4.dp))
+                                Text(stringResource(Res.string.play))
+                            }
+
+                            OutlinedButton(
+                                onClick = { viewModel.toggleFavorite() },
+                                shape = RoundedCornerShape(16.dp)
+                            ) {
+                                Text(
+                                    if (isFavorite) {
+                                        stringResource(Res.string.remove_favorite)
+                                    } else {
+                                        stringResource(Res.string.add_favorite_success)
+                                    }
+                                )
+                            }
+                        }
+
+                        Spacer(Modifier.height(20.dp))
+
+                        // Description
+                        track.description?.let { description ->
+                            Text(
+                                text = description,
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                        }
+
+                        Spacer(Modifier.height(32.dp))
                     }
-
-                    Spacer(Modifier.height(16.dp))
-
-                    // Description
-                    track.description?.let { description ->
-                        Text(
-                            text = description,
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                    }
-
-                    Spacer(Modifier.height(32.dp))
                 }
             }
         }

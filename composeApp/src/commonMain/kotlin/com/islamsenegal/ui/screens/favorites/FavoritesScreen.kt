@@ -1,27 +1,44 @@
 package com.islamsenegal.ui.screens.favorites
 
+import androidx.compose.foundation.background
+// Dark mode via ThemeController
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SwipeToDismissBox
 import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.sp
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import com.islamsenegal.data.download.DownloadState
+import com.islamsenegal.data.repository.DownloadRepository
 import com.islamsenegal.player.AudioPlayerController
 import com.islamsenegal.shared.Res
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
+import kotlinx.coroutines.launch
+import com.islamsenegal.shared.back
 import com.islamsenegal.shared.favorites
 import com.islamsenegal.shared.no_favorites
+import com.islamsenegal.ui.app.appBackgroundGradient
 import com.islamsenegal.ui.components.common.ErrorView
 import com.islamsenegal.ui.components.common.TrackListItem
 import org.jetbrains.compose.resources.stringResource
@@ -34,58 +51,133 @@ fun FavoritesScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: FavoritesViewModel = koinViewModel(),
-    playerController: AudioPlayerController = koinInject()
+    playerController: AudioPlayerController = koinInject(),
+    downloadRepository: DownloadRepository = koinInject()
 ) {
-    val favoritesList by viewModel.favorites.collectAsState()
-
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(Res.string.favorites)) },
+                title = {
+                    Text(
+                        stringResource(Res.string.favorites),
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Text("\u2190", fontSize = 20.sp)
-                    }
-                }
-            )
-        },
-        modifier = modifier
-    ) { padding ->
-        if (favoritesList.isEmpty()) {
-            ErrorView(
-                message = stringResource(Res.string.no_favorites),
-                modifier = Modifier.padding(padding)
-            )
-        } else {
-            LazyColumn(
-                modifier = Modifier.fillMaxSize().padding(padding)
-            ) {
-                itemsIndexed(
-                    items = favoritesList,
-                    key = { _, track -> track.id ?: 0 }
-                ) { index, track ->
-                    val dismissState = rememberSwipeToDismissBoxState()
-
-                    if (dismissState.currentValue == SwipeToDismissBoxValue.EndToStart) {
-                        LaunchedEffect(Unit) {
-                            track.id?.let { viewModel.removeFavorite(it) }
-                        }
-                    }
-
-                    SwipeToDismissBox(
-                        state = dismissState,
-                        backgroundContent = {},
-                        enableDismissFromStartToEnd = false,
-                        enableDismissFromEndToStart = true
-                    ) {
-                        TrackListItem(
-                            track = track,
-                            playerController = playerController,
-                            onClick = {
-                                viewModel.onTrackClicked(track, favoritesList, index)
-                            }
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = stringResource(Res.string.back),
+                            tint = MaterialTheme.colorScheme.primary
                         )
                     }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = Color.Transparent
+                )
+            )
+        },
+        containerColor = Color.Transparent,
+        modifier = modifier
+    ) { padding ->
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(brush = appBackgroundGradient())
+                .padding(padding)
+        ) {
+            FavoritesContent(
+                viewModel = viewModel,
+                playerController = playerController,
+                downloadRepository = downloadRepository
+            )
+        }
+    }
+}
+
+@Composable
+fun FavoritesTabContent(
+    modifier: Modifier = Modifier,
+    viewModel: FavoritesViewModel = koinViewModel(),
+    playerController: AudioPlayerController = koinInject(),
+    downloadRepository: DownloadRepository = koinInject()
+) {
+    FavoritesContent(
+        viewModel = viewModel,
+        playerController = playerController,
+        downloadRepository = downloadRepository,
+        modifier = modifier
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun FavoritesContent(
+    viewModel: FavoritesViewModel,
+    playerController: AudioPlayerController,
+    downloadRepository: DownloadRepository,
+    modifier: Modifier = Modifier
+) {
+    val favoritesList by viewModel.favorites.collectAsState()
+    val currentTrack by playerController.currentTrack.collectAsState()
+    val currentTrackId = currentTrack?.id
+    val isPlaying by playerController.isPlaying.collectAsState()
+    val activeDownloads by downloadRepository.activeDownloads.collectAsState()
+    val downloadedIds by downloadRepository.downloadedIds.collectAsState()
+    val scope = rememberCoroutineScope()
+
+    if (favoritesList.isEmpty()) {
+        ErrorView(
+            message = stringResource(Res.string.no_favorites)
+        )
+    } else {
+        LazyColumn(modifier = modifier.fillMaxSize()) {
+            itemsIndexed(
+                items = favoritesList,
+                key = { _, track -> track.id ?: 0 }
+            ) { index, track ->
+                val dismissState = rememberSwipeToDismissBoxState()
+
+                if (dismissState.currentValue == SwipeToDismissBoxValue.EndToStart) {
+                    LaunchedEffect(Unit) {
+                        track.id?.let { viewModel.removeFavorite(it) }
+                    }
+                }
+
+                val trackDlState = activeDownloads[track.id ?: 0]
+                    ?: if ((track.id ?: 0) in downloadedIds) DownloadState.Completed
+                    else DownloadState.Idle
+
+                SwipeToDismissBox(
+                    state = dismissState,
+                    backgroundContent = {},
+                    enableDismissFromStartToEnd = false,
+                    enableDismissFromEndToStart = true
+                ) {
+                    TrackListItem(
+                        track = track,
+                        isCurrentlyPlaying = currentTrackId == track.id,
+                        onClick = {
+                            viewModel.onTrackClicked(track, favoritesList, index)
+                        },
+                        isPlaying = isPlaying && currentTrackId == track.id,
+                        isFavorite = true,
+                        onFavoriteClick = {
+                            track.id?.let { viewModel.removeFavorite(it) }
+                        },
+                        downloadState = trackDlState,
+                        onDownloadClick = {
+                            scope.launch(Dispatchers.IO) {
+                                downloadRepository.downloadTrack(track)
+                            }
+                        },
+                        onDeleteDownloadClick = {
+                            scope.launch(Dispatchers.IO) {
+                                track.id?.let { downloadRepository.deleteDownload(it) }
+                            }
+                        }
+                    )
                 }
             }
         }

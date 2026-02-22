@@ -20,6 +20,7 @@ class PlaylistRepository(private val api: IslamSenegalApi) {
         return Pager(
             config = PagingConfig(
                 pageSize = PAGE_SIZE,
+                prefetchDistance = PAGE_SIZE / 2,
                 enablePlaceholders = false
             ),
             pagingSourceFactory = { PlaylistPagingSource(api, isQuran = true) }
@@ -34,6 +35,7 @@ class PlaylistRepository(private val api: IslamSenegalApi) {
         return Pager(
             config = PagingConfig(
                 pageSize = PAGE_SIZE,
+                prefetchDistance = PAGE_SIZE / 2,
                 enablePlaceholders = false
             ),
             pagingSourceFactory = { TracklistPagingSource(api, playlistId) }

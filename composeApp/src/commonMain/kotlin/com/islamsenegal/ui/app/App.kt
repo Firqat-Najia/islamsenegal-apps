@@ -1,23 +1,41 @@
 package com.islamsenegal.ui.app
 
+import androidx.compose.foundation.background
+// Dark mode controlled by ThemeController
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavType
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.islamsenegal.player.AudioPlayerController
+import com.islamsenegal.platform.AppPreferences
+import com.islamsenegal.platform.PrefsKeys
+import com.islamsenegal.ui.components.common.LocalRatingController
+import com.islamsenegal.ui.components.common.RatingController
+import com.islamsenegal.ui.components.common.RatingDialog
 import com.islamsenegal.ui.components.player.MiniPlayerBar
 import com.islamsenegal.ui.screens.about.AboutScreen
+import com.islamsenegal.ui.screens.downloads.DownloadsScreen
+import com.islamsenegal.ui.screens.search.SearchScreen
 import com.islamsenegal.ui.screens.fatawa.FatawaDetailsScreen
 import com.islamsenegal.ui.screens.fatawa.FatawaDetailsViewModel
 import com.islamsenegal.ui.screens.favorites.FavoritesScreen
 import com.islamsenegal.ui.screens.home.HomeScreen
+import com.islamsenegal.ui.screens.onboarding.OnboardingScreen
+import com.islamsenegal.ui.screens.player.FullPlayerScreen
 import com.islamsenegal.ui.screens.postdetail.PostDetailScreen
 import com.islamsenegal.ui.screens.postdetail.PostDetailViewModel
 import com.islamsenegal.ui.screens.settings.SettingsScreen
@@ -28,20 +46,53 @@ import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun IslamSenegalApp() {
     val navController = rememberNavController()
     val playerController: AudioPlayerController = koinInject()
+    val appPreferences: AppPreferences = koinInject()
+    val navBackStackEntry by navController.currentBackStackEntryAsState()
+    val currentRoute = navBackStackEntry?.destination?.route
+    val themeController = remember { ThemeController(appPreferences) }
+    val ratingController = remember { RatingController(appPreferences) }
+    var showFullPlayer by remember { mutableStateOf(false) }
+    val fullPlayerSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
-    IslamSenegalTheme {
-        Scaffold { scaffoldPadding ->
-            Column(modifier = Modifier.fillMaxSize().padding(scaffoldPadding)) {
-                // Main content takes remaining space
+    val startDestination = remember {
+        if (appPreferences.getBoolean(PrefsKeys.ONBOARDING_COMPLETED, false)) {
+            Screen.Home.route
+        } else {
+            Screen.Onboarding.route
+        }
+    }
+
+    IslamSenegalTheme(themeController = themeController) {
+        androidx.compose.runtime.CompositionLocalProvider(
+            LocalRatingController provides ratingController
+        ) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(brush = appBackgroundGradient())
+        ) {
+            Column(modifier = Modifier.fillMaxSize()) {
                 NavHost(
                     navController = navController,
-                    startDestination = Screen.Home.route,
+                    startDestination = startDestination,
                     modifier = Modifier.weight(1f)
                 ) {
+                    composable(Screen.Onboarding.route) {
+                        OnboardingScreen(
+                            onGetStarted = {
+                                appPreferences.putBoolean(PrefsKeys.ONBOARDING_COMPLETED, true)
+                                navController.navigate(Screen.Home.route) {
+                                    popUpTo(Screen.Onboarding.route) { inclusive = true }
+                                }
+                            }
+                        )
+                    }
+
                     composable(Screen.Home.route) {
                         HomeScreen(
                             onPlaylistClick = { playlistId, playlistTitle ->
@@ -62,7 +113,18 @@ fun IslamSenegalApp() {
                             },
                             onAboutClick = {
                                 navController.navigate(Screen.About.route)
-                            }
+                            },
+                            onSearchClick = {
+                                navController.navigate(Screen.Search.route)
+                            },
+                            onExpandPlayerClick = { showFullPlayer = true },
+                            playerController = playerController
+                        )
+                    }
+
+                    composable(Screen.Search.route) {
+                        SearchScreen(
+                            onBack = { navController.popBackStack() }
                         )
                     }
 
@@ -74,7 +136,7 @@ fun IslamSenegalApp() {
                         )
                     ) { backStackEntry ->
                         val playlistId = backStackEntry.arguments?.getInt("playlistId") ?: 0
-                        val playlistTitle = backStackEntry.arguments?.getString("playlistTitle") ?: ""
+                        val playlistTitle = backStackEntry.arguments?.getString("playlistTitle")?.replace("|", "/") ?: ""
                         val viewModel: SourateListViewModel = koinViewModel { parametersOf(playlistId) }
 
                         SourateListScreen(
@@ -92,7 +154,7 @@ fun IslamSenegalApp() {
                         )
                     ) { backStackEntry ->
                         val tagId = backStackEntry.arguments?.getInt("tagId") ?: 0
-                        val categoryName = backStackEntry.arguments?.getString("categoryName") ?: ""
+                        val categoryName = backStackEntry.arguments?.getString("categoryName")?.replace("|", "/") ?: ""
                         val viewModel: FatawaDetailsViewModel = koinViewModel { parametersOf(tagId) }
 
                         FatawaDetailsScreen(
@@ -125,7 +187,13 @@ fun IslamSenegalApp() {
 
                     composable(Screen.Settings.route) {
                         SettingsScreen(
-                            onBack = { navController.popBackStack() }
+                            onBack = { navController.popBackStack() },
+                            onDownloadsClick = {
+                                navController.navigate(Screen.Downloads.route)
+                            },
+                            onAboutClick = {
+                                navController.navigate(Screen.About.route)
+                            }
                         )
                     }
 
@@ -147,11 +215,45 @@ fun IslamSenegalApp() {
                             onBack = { navController.popBackStack() }
                         )
                     }
+
+                    composable(Screen.Downloads.route) {
+                        DownloadsScreen(
+                            onBack = { navController.popBackStack() }
+                        )
+                    }
                 }
 
-                // Mini player bar at the bottom, always visible when playing
-                MiniPlayerBar(playerController = playerController)
+                // MiniPlayerBar - shown on non-home, non-onboarding screens
+                if (currentRoute != Screen.Home.route &&
+                    currentRoute != Screen.Onboarding.route
+                ) {
+                    MiniPlayerBar(
+                        playerController = playerController,
+                        onExpandClick = { showFullPlayer = true }
+                    )
+                }
             }
+
+            if (ratingController.showRatingDialog.value) {
+                RatingDialog(
+                    onSubmit = { rating -> ratingController.onRatingSubmitted(rating) },
+                    onDismiss = { ratingController.onRatingDismissed() }
+                )
+            }
+        }
+
+        // Full player modal bottom sheet - accessible from any screen
+        if (showFullPlayer) {
+            ModalBottomSheet(
+                onDismissRequest = { showFullPlayer = false },
+                sheetState = fullPlayerSheetState,
+                dragHandle = null
+            ) {
+                FullPlayerScreen(
+                    onCollapse = { showFullPlayer = false }
+                )
+            }
+        }
         }
     }
 }

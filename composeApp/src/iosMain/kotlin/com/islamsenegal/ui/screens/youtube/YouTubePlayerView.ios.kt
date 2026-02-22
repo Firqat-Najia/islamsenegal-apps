@@ -1,3 +1,5 @@
+@file:OptIn(kotlinx.cinterop.ExperimentalForeignApi::class)
+
 package com.islamsenegal.ui.screens.youtube
 
 import androidx.compose.runtime.Composable

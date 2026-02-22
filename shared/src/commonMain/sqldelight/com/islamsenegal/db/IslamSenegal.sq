@@ -15,6 +15,9 @@ CREATE TABLE FavoriteTrack (
 selectAll:
 SELECT * FROM FavoriteTrack ORDER BY savedAt DESC;
 
+selectAllIds:
+SELECT id FROM FavoriteTrack;
+
 selectById:
 SELECT * FROM FavoriteTrack WHERE id = ?;
 
@@ -30,3 +33,44 @@ DELETE FROM FavoriteTrack WHERE id = ?;
 
 deleteAll:
 DELETE FROM FavoriteTrack;
+
+-- Downloaded tracks for offline playback
+CREATE TABLE DownloadedTrack (
+    id INTEGER NOT NULL PRIMARY KEY,
+    title TEXT,
+    description TEXT,
+    imageUrl TEXT,
+    audioUrl TEXT,
+    localFilePath TEXT NOT NULL,
+    duration INTEGER,
+    authorName TEXT,
+    authorPhoto TEXT,
+    categoryName TEXT,
+    fileSizeBytes INTEGER NOT NULL DEFAULT 0,
+    downloadedAt TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+selectAllDownloads:
+SELECT * FROM DownloadedTrack ORDER BY downloadedAt DESC;
+
+selectDownloadById:
+SELECT * FROM DownloadedTrack WHERE id = ?;
+
+isDownloaded:
+SELECT COUNT(*) > 0 FROM DownloadedTrack WHERE id = ?;
+
+getLocalFilePath:
+SELECT localFilePath FROM DownloadedTrack WHERE id = ?;
+
+insertDownload:
+INSERT OR REPLACE INTO DownloadedTrack (id, title, description, imageUrl, audioUrl, localFilePath, duration, authorName, authorPhoto, categoryName, fileSizeBytes)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+deleteDownloadById:
+DELETE FROM DownloadedTrack WHERE id = ?;
+
+deleteAllDownloads:
+DELETE FROM DownloadedTrack;
+
+getTotalDownloadSize:
+SELECT COALESCE(SUM(fileSizeBytes), 0) FROM DownloadedTrack;

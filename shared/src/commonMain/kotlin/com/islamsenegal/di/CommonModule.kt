@@ -1,8 +1,10 @@
 package com.islamsenegal.di
 
+import com.islamsenegal.data.download.AudioDownloadManager
 import com.islamsenegal.data.local.DatabaseDriverFactory
 import com.islamsenegal.data.remote.IslamSenegalApi
 import com.islamsenegal.data.remote.createPlatformHttpClient
+import com.islamsenegal.data.repository.DownloadRepository
 import com.islamsenegal.data.repository.FavoriteRepository
 import com.islamsenegal.data.repository.PlaylistRepository
 import com.islamsenegal.data.repository.PostRepository
@@ -13,13 +15,15 @@ import org.koin.dsl.module
 
 val commonModule = module {
     single { createPlatformHttpClient() }
-    single { IslamSenegalApi(get()) }
+    single<IslamSenegalApi> { IslamSenegalApi(get()) }
     single { get<DatabaseDriverFactory>().createDriver() }
     single { IslamSenegalDatabase(get()) }
     single { TrackRepository(get()) }
     single { PlaylistRepository(get()) }
     single { PostRepository(get()) }
     single { FavoriteRepository(get()) }
+    single { AudioDownloadManager(get(), get()) }
+    single { DownloadRepository(get(), get(), get()) }
 }
 
 expect val platformModule: Module
