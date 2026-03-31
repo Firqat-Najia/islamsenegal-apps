@@ -38,6 +38,10 @@ class TrackRepository(private val api: IslamSenegalApi) {
         ).flow
     }
 
+    suspend fun getTrack(id: Int): AudioTrack {
+        return api.fetchTrack(id)
+    }
+
     fun getFatawaDetails(tagId: Int): Flow<PagingData<AudioTrack>> {
         return Pager(
             config = PagingConfig(

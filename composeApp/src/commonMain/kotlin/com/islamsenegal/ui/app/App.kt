@@ -28,6 +28,12 @@ import com.islamsenegal.ui.components.common.RatingController
 import com.islamsenegal.ui.components.common.RatingDialog
 import com.islamsenegal.ui.components.player.MiniPlayerBar
 import com.islamsenegal.ui.screens.about.AboutScreen
+import com.islamsenegal.ui.screens.author.AuthorListScreen
+import com.islamsenegal.ui.screens.author.AuthorTracksScreen
+import com.islamsenegal.ui.screens.author.AuthorTracksViewModel
+import com.islamsenegal.ui.screens.category.CategoryListScreen
+import com.islamsenegal.ui.screens.category.CategoryTracksScreen
+import com.islamsenegal.ui.screens.category.CategoryTracksViewModel
 import com.islamsenegal.ui.screens.downloads.DownloadsScreen
 import com.islamsenegal.ui.screens.search.SearchScreen
 import com.islamsenegal.ui.screens.fatawa.FatawaDetailsScreen
@@ -219,6 +225,64 @@ fun IslamSenegalApp() {
                     composable(Screen.Downloads.route) {
                         DownloadsScreen(
                             onBack = { navController.popBackStack() }
+                        )
+                    }
+
+                    composable(Screen.AuthorList.route) {
+                        AuthorListScreen(
+                            onAuthorClick = { authorId, authorName ->
+                                navController.navigate(
+                                    Screen.AuthorTracks.createRoute(authorId, authorName)
+                                )
+                            },
+                            onBack = { navController.popBackStack() }
+                        )
+                    }
+
+                    composable(
+                        route = Screen.AuthorTracks.route,
+                        arguments = listOf(
+                            navArgument("authorId") { type = NavType.IntType },
+                            navArgument("authorName") { type = NavType.StringType }
+                        )
+                    ) { backStackEntry ->
+                        val authorId = backStackEntry.arguments?.getInt("authorId") ?: 0
+                        val authorName = backStackEntry.arguments?.getString("authorName")
+                            ?.replace("|", "/") ?: ""
+                        val viewModel: AuthorTracksViewModel = koinViewModel { parametersOf(authorId) }
+                        AuthorTracksScreen(
+                            authorName = authorName,
+                            onBack = { navController.popBackStack() },
+                            viewModel = viewModel
+                        )
+                    }
+
+                    composable(Screen.CategoryList.route) {
+                        CategoryListScreen(
+                            onCategoryClick = { categoryId, categoryName ->
+                                navController.navigate(
+                                    Screen.CategoryTracks.createRoute(categoryId, categoryName)
+                                )
+                            },
+                            onBack = { navController.popBackStack() }
+                        )
+                    }
+
+                    composable(
+                        route = Screen.CategoryTracks.route,
+                        arguments = listOf(
+                            navArgument("categoryId") { type = NavType.IntType },
+                            navArgument("categoryName") { type = NavType.StringType }
+                        )
+                    ) { backStackEntry ->
+                        val categoryId = backStackEntry.arguments?.getInt("categoryId") ?: 0
+                        val categoryName = backStackEntry.arguments?.getString("categoryName")
+                            ?.replace("|", "/") ?: ""
+                        val viewModel: CategoryTracksViewModel = koinViewModel { parametersOf(categoryId) }
+                        CategoryTracksScreen(
+                            categoryName = categoryName,
+                            onBack = { navController.popBackStack() },
+                            viewModel = viewModel
                         )
                     }
                 }

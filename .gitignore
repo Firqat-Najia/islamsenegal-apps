@@ -21,6 +21,7 @@ google-services.json
 GoogleService-Info.plist
 keystore/
 *.jks
+credentials/
 .claude/
 .playwright-mcp/
 iosApp/build/

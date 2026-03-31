@@ -4,6 +4,8 @@ import com.islamsenegal.data.download.AudioDownloadManager
 import com.islamsenegal.data.local.DatabaseDriverFactory
 import com.islamsenegal.data.remote.IslamSenegalApi
 import com.islamsenegal.data.remote.createPlatformHttpClient
+import com.islamsenegal.data.repository.AuthorRepository
+import com.islamsenegal.data.repository.CategoryRepository
 import com.islamsenegal.data.repository.DownloadRepository
 import com.islamsenegal.data.repository.FavoriteRepository
 import com.islamsenegal.data.repository.PlaylistRepository
@@ -22,6 +24,8 @@ val commonModule = module {
     single { PlaylistRepository(get()) }
     single { PostRepository(get()) }
     single { FavoriteRepository(get()) }
+    single { AuthorRepository(get()) }
+    single { CategoryRepository(get()) }
     single { AudioDownloadManager(get(), get()) }
     single { DownloadRepository(get(), get(), get()) }
 }
