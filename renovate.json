@@ -1,0 +1,77 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended"
+  ],
+  "description": "Schedule daily before 4 AM",
+  "schedule": ["* 0-3 * * *"],
+  "timezone": "Europe/Paris",
+  "dependencyDashboard": true,
+  "labels": [
+    "dependencies"
+  ],
+  "minimumReleaseAge": "3 days",
+  "prCreation": "not-pending",
+  "rebaseWhen": "auto",
+  "reviewers": [
+    "abuhamza"
+  ],
+  "vulnerabilityAlerts": {
+    "description": "Security fixes are handled by Dependabot security updates",
+    "enabled": false
+  },
+  "packageRules": [
+    {
+      "matchUpdateTypes": [
+        "minor",
+        "patch"
+      ],
+      "matchCurrentVersion": "!/^0/",
+      "automerge": true
+    },
+    {
+      "description": "Kotlin, its compiler plugins and Compose Multiplatform must move together",
+      "groupName": "Kotlin and Compose",
+      "matchPackageNames": [
+        "org.jetbrains.kotlin{/,}**",
+        "org.jetbrains.compose{/,}**",
+        "org.jetbrains.androidx{/,}**",
+        "org.jetbrains.kotlinx:kotlinx-serialization{/,}**"
+      ],
+      "automerge": false
+    },
+    {
+      "groupName": "Android Gradle Plugin",
+      "matchPackageNames": [
+        "com.android.application",
+        "com.android.library",
+        "com.android.tools.build:gradle"
+      ],
+      "automerge": false
+    },
+    {
+      "groupName": "Ktor",
+      "matchPackageNames": ["io.ktor:**"]
+    },
+    {
+      "groupName": "Koin",
+      "matchPackageNames": ["io.insert-koin:**"]
+    },
+    {
+      "groupName": "SQLDelight",
+      "matchPackageNames": ["app.cash.sqldelight{/,}**"]
+    },
+    {
+      "groupName": "Media3",
+      "matchPackageNames": ["androidx.media3:**"]
+    },
+    {
+      "groupName": "Coil",
+      "matchPackageNames": ["io.coil-kt.coil3:**"]
+    },
+    {
+      "groupName": "GitHub Actions",
+      "matchManagers": ["github-actions"]
+    }
+  ]
+}
