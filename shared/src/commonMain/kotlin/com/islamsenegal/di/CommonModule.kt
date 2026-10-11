@@ -15,19 +15,20 @@ import com.islamsenegal.db.IslamSenegalDatabase
 import org.koin.core.module.Module
 import org.koin.dsl.module
 
-val commonModule = module {
-    single { createPlatformHttpClient() }
-    single<IslamSenegalApi> { IslamSenegalApi(get()) }
-    single { get<DatabaseDriverFactory>().createDriver() }
-    single { IslamSenegalDatabase(get()) }
-    single { TrackRepository(get()) }
-    single { PlaylistRepository(get()) }
-    single { PostRepository(get()) }
-    single { FavoriteRepository(get()) }
-    single { AuthorRepository(get()) }
-    single { CategoryRepository(get()) }
-    single { AudioDownloadManager(get(), get()) }
-    single { DownloadRepository(get(), get(), get()) }
-}
+val commonModule =
+    module {
+        single { createPlatformHttpClient() }
+        single<IslamSenegalApi> { IslamSenegalApi(get()) }
+        single { get<DatabaseDriverFactory>().createDriver() }
+        single { IslamSenegalDatabase(get()) }
+        single { TrackRepository(get()) }
+        single { PlaylistRepository(get()) }
+        single { PostRepository(get()) }
+        single { FavoriteRepository(get()) }
+        single { AuthorRepository(get()) }
+        single { CategoryRepository(get()) }
+        single { AudioDownloadManager(get(), get()) }
+        single { DownloadRepository(get(), get(), get()) }
+    }
 
 expect val platformModule: Module

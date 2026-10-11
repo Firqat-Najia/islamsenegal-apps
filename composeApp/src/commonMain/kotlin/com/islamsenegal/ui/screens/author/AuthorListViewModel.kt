@@ -9,8 +9,7 @@ import com.islamsenegal.data.repository.AuthorRepository
 import kotlinx.coroutines.flow.Flow
 
 class AuthorListViewModel(
-    private val repository: AuthorRepository
+    private val repository: AuthorRepository,
 ) : ViewModel() {
-
     val authors: Flow<PagingData<Author>> = repository.getAuthors().cachedIn(viewModelScope)
 }

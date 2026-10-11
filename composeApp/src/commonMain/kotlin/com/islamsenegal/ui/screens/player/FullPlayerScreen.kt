@@ -66,8 +66,6 @@ import com.islamsenegal.data.repository.FavoriteRepository
 import com.islamsenegal.platform.ShareHandler
 import com.islamsenegal.player.AudioPlayerController
 import com.islamsenegal.player.RepeatMode
-import com.islamsenegal.ui.components.common.LocalRatingController
-import kotlinx.coroutines.launch
 import com.islamsenegal.shared.Res
 import com.islamsenegal.shared.add_to_favorites
 import com.islamsenegal.shared.collapse_player
@@ -85,11 +83,13 @@ import com.islamsenegal.shared.share
 import com.islamsenegal.shared.skip_next
 import com.islamsenegal.shared.skip_previous
 import com.islamsenegal.ui.app.AppTheme
-import com.islamsenegal.ui.app.GreenPrimary
 import com.islamsenegal.ui.app.GreenDark
+import com.islamsenegal.ui.app.GreenPrimary
+import com.islamsenegal.ui.components.common.LocalRatingController
 import com.islamsenegal.ui.util.formatDuration
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
+import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 
@@ -99,7 +99,7 @@ fun FullPlayerScreen(
     playerController: AudioPlayerController = koinInject(),
     downloadRepository: DownloadRepository = koinInject(),
     favoriteRepository: FavoriteRepository = koinInject(),
-    shareHandler: ShareHandler = koinInject()
+    shareHandler: ShareHandler = koinInject(),
 ) {
     val currentTrack by playerController.currentTrack.collectAsState()
     val isPlaying by playerController.isPlaying.collectAsState()
@@ -115,9 +115,13 @@ fun FullPlayerScreen(
 
     val trackId = currentTrack?.id ?: 0
     val isFavorite = trackId in favoriteIds
-    val currentDownloadState = activeDownloads[trackId]
-        ?: if (trackId in downloadedIds) DownloadState.Completed
-        else DownloadState.Idle
+    val currentDownloadState =
+        activeDownloads[trackId]
+            ?: if (trackId in downloadedIds) {
+                DownloadState.Completed
+            } else {
+                DownloadState.Idle
+            }
 
     var isSeeking by remember { mutableStateOf(false) }
     var seekPosition by remember { mutableFloatStateOf(0f) }
@@ -126,49 +130,53 @@ fun FullPlayerScreen(
     val displayProgress = if (isSeeking) seekPosition else progress.coerceIn(0f, 1f)
 
     Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(
-                Brush.verticalGradient(
-                    colors = listOf(
-                        extended.gradientStart,
-                        MaterialTheme.colorScheme.primary.copy(alpha = 0.06f),
-                        extended.gradientEnd
-                    )
-                )
-            )
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .background(
+                    Brush.verticalGradient(
+                        colors =
+                            listOf(
+                                extended.gradientStart,
+                                MaterialTheme.colorScheme.primary.copy(alpha = 0.06f),
+                                extended.gradientEnd,
+                            ),
+                    ),
+                ),
     ) {
         Column(
             modifier = Modifier.fillMaxSize(),
-            horizontalAlignment = Alignment.CenterHorizontally
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             // Header
             Spacer(Modifier.height(12.dp))
 
             // Drag handle
             Box(
-                modifier = Modifier
-                    .width(36.dp)
-                    .height(4.dp)
-                    .clip(RoundedCornerShape(2.dp))
-                    .background(extended.textTertiary.copy(alpha = 0.3f))
+                modifier =
+                    Modifier
+                        .width(36.dp)
+                        .height(4.dp)
+                        .clip(RoundedCornerShape(2.dp))
+                        .background(extended.textTertiary.copy(alpha = 0.3f)),
             )
 
             Spacer(Modifier.height(4.dp))
 
             // Top bar
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 8.dp),
-                verticalAlignment = Alignment.CenterVertically
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
                 IconButton(onClick = onCollapse) {
                     Icon(
                         imageVector = Icons.Default.KeyboardArrowDown,
                         contentDescription = stringResource(Res.string.collapse_player),
                         modifier = Modifier.size(28.dp),
-                        tint = extended.textSecondary
+                        tint = extended.textSecondary,
                     )
                 }
                 Spacer(Modifier.weight(1f))
@@ -176,7 +184,7 @@ fun FullPlayerScreen(
                     text = stringResource(Res.string.now_playing_full),
                     style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.SemiBold,
-                    color = extended.textSecondary
+                    color = extended.textSecondary,
                 )
                 Spacer(Modifier.weight(1f))
                 Spacer(Modifier.size(48.dp))
@@ -186,32 +194,33 @@ fun FullPlayerScreen(
 
             // Scrollable content
             Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 32.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
+                modifier =
+                    Modifier
+                        .fillMaxSize()
+                        .verticalScroll(rememberScrollState())
+                        .padding(horizontal = 32.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 // Artwork with layered shadow
                 Box(
-                    modifier = Modifier
-                        .fillMaxWidth(0.85f)
-                        .aspectRatio(1f)
-                        .shadow(
-                            elevation = 24.dp,
-                            shape = RoundedCornerShape(24.dp),
-                            ambientColor = GreenDark.copy(alpha = 0.3f),
-                            spotColor = GreenDark.copy(alpha = 0.2f)
-                        )
-                        .clip(RoundedCornerShape(24.dp))
-                        .background(extended.tealSurface)
+                    modifier =
+                        Modifier
+                            .fillMaxWidth(0.85f)
+                            .aspectRatio(1f)
+                            .shadow(
+                                elevation = 24.dp,
+                                shape = RoundedCornerShape(24.dp),
+                                ambientColor = GreenDark.copy(alpha = 0.3f),
+                                spotColor = GreenDark.copy(alpha = 0.2f),
+                            ).clip(RoundedCornerShape(24.dp))
+                            .background(extended.tealSurface),
                 ) {
                     currentTrack?.artworkUrl?.let { url ->
                         AsyncImage(
                             model = url,
                             contentDescription = currentTrack?.title,
                             modifier = Modifier.fillMaxSize(),
-                            contentScale = ContentScale.Crop
+                            contentScale = ContentScale.Crop,
                         )
                     }
                 }
@@ -227,7 +236,7 @@ fun FullPlayerScreen(
                     overflow = TextOverflow.Ellipsis,
                     textAlign = TextAlign.Center,
                     color = MaterialTheme.colorScheme.onBackground,
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth(),
                 )
 
                 Spacer(Modifier.height(6.dp))
@@ -241,7 +250,7 @@ fun FullPlayerScreen(
                     overflow = TextOverflow.Ellipsis,
                     textAlign = TextAlign.Center,
                     fontWeight = FontWeight.Medium,
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth(),
                 )
 
                 Spacer(Modifier.height(32.dp))
@@ -259,30 +268,31 @@ fun FullPlayerScreen(
                             isSeeking = false
                         },
                         modifier = Modifier.fillMaxWidth(),
-                        colors = SliderDefaults.colors(
-                            thumbColor = MaterialTheme.colorScheme.primary,
-                            activeTrackColor = MaterialTheme.colorScheme.primary,
-                            inactiveTrackColor = extended.tealMuted.copy(alpha = 0.25f)
-                        )
+                        colors =
+                            SliderDefaults.colors(
+                                thumbColor = MaterialTheme.colorScheme.primary,
+                                activeTrackColor = MaterialTheme.colorScheme.primary,
+                                inactiveTrackColor = extended.tealMuted.copy(alpha = 0.25f),
+                            ),
                     )
 
                     // Time labels
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween
+                        horizontalArrangement = Arrangement.SpaceBetween,
                     ) {
                         val displayMs = if (isSeeking) (seekPosition * durationMs).toLong() else progressMs
                         Text(
                             text = formatDuration(displayMs),
                             style = MaterialTheme.typography.labelSmall,
                             color = extended.textTertiary,
-                            fontWeight = FontWeight.Medium
+                            fontWeight = FontWeight.Medium,
                         )
                         Text(
                             text = formatDuration(durationMs),
                             style = MaterialTheme.typography.labelSmall,
                             color = extended.textTertiary,
-                            fontWeight = FontWeight.Medium
+                            fontWeight = FontWeight.Medium,
                         )
                     }
                 }
@@ -293,79 +303,85 @@ fun FullPlayerScreen(
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceEvenly,
-                    verticalAlignment = Alignment.CenterVertically
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
                     // Repeat
                     IconButton(
                         onClick = {
-                            val nextMode = when (repeatMode) {
-                                RepeatMode.OFF -> RepeatMode.ALL
-                                RepeatMode.ALL -> RepeatMode.ONE
-                                RepeatMode.ONE -> RepeatMode.OFF
-                            }
+                            val nextMode =
+                                when (repeatMode) {
+                                    RepeatMode.OFF -> RepeatMode.ALL
+                                    RepeatMode.ALL -> RepeatMode.ONE
+                                    RepeatMode.ONE -> RepeatMode.OFF
+                                }
                             playerController.setRepeatMode(nextMode)
                         },
-                        modifier = Modifier.size(48.dp)
+                        modifier = Modifier.size(48.dp),
                     ) {
                         Icon(
-                            imageVector = when (repeatMode) {
-                                RepeatMode.ONE -> Icons.Default.RepeatOne
-                                else -> Icons.Default.Repeat
-                            },
-                            contentDescription = stringResource(
+                            imageVector =
                                 when (repeatMode) {
-                                    RepeatMode.OFF -> Res.string.repeat_off
-                                    RepeatMode.ONE -> Res.string.repeat_one
-                                    RepeatMode.ALL -> Res.string.repeat_all
-                                }
-                            ),
+                                    RepeatMode.ONE -> Icons.Default.RepeatOne
+                                    else -> Icons.Default.Repeat
+                                },
+                            contentDescription =
+                                stringResource(
+                                    when (repeatMode) {
+                                        RepeatMode.OFF -> Res.string.repeat_off
+                                        RepeatMode.ONE -> Res.string.repeat_one
+                                        RepeatMode.ALL -> Res.string.repeat_all
+                                    },
+                                ),
                             modifier = Modifier.size(22.dp),
-                            tint = when (repeatMode) {
-                                RepeatMode.OFF -> extended.textTertiary
-                                else -> MaterialTheme.colorScheme.primary
-                            }
+                            tint =
+                                when (repeatMode) {
+                                    RepeatMode.OFF -> extended.textTertiary
+                                    else -> MaterialTheme.colorScheme.primary
+                                },
                         )
                     }
 
                     // Skip Previous
                     IconButton(
                         onClick = { playerController.skipToPrevious() },
-                        modifier = Modifier.size(56.dp)
+                        modifier = Modifier.size(56.dp),
                     ) {
                         Icon(
                             imageVector = Icons.Default.SkipPrevious,
                             contentDescription = stringResource(Res.string.skip_previous),
                             modifier = Modifier.size(36.dp),
-                            tint = MaterialTheme.colorScheme.onBackground
+                            tint = MaterialTheme.colorScheme.onBackground,
                         )
                     }
 
                     // Play/Pause - primary green circle
                     Box(
-                        modifier = Modifier
-                            .size(72.dp)
-                            .shadow(
-                                elevation = 8.dp,
-                                shape = CircleShape,
-                                ambientColor = GreenPrimary.copy(alpha = 0.3f)
-                            )
-                            .clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.primary),
-                        contentAlignment = Alignment.Center
+                        modifier =
+                            Modifier
+                                .size(72.dp)
+                                .shadow(
+                                    elevation = 8.dp,
+                                    shape = CircleShape,
+                                    ambientColor = GreenPrimary.copy(alpha = 0.3f),
+                                ).clip(CircleShape)
+                                .background(MaterialTheme.colorScheme.primary),
+                        contentAlignment = Alignment.Center,
                     ) {
                         IconButton(
                             onClick = { playerController.togglePlayPause() },
                             modifier = Modifier.size(72.dp),
-                            colors = IconButtonDefaults.iconButtonColors(
-                                contentColor = Color.White
-                            )
+                            colors =
+                                IconButtonDefaults.iconButtonColors(
+                                    contentColor = Color.White,
+                                ),
                         ) {
                             Icon(
                                 imageVector = if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
-                                contentDescription = stringResource(
-                                    if (isPlaying) Res.string.pause else Res.string.play
-                                ),
-                                modifier = Modifier.size(40.dp)
+                                contentDescription =
+                                    stringResource(
+                                        if (isPlaying) Res.string.pause else Res.string.play,
+                                    ),
+                                modifier = Modifier.size(40.dp),
                             )
                         }
                     }
@@ -373,13 +389,13 @@ fun FullPlayerScreen(
                     // Skip Next
                     IconButton(
                         onClick = { playerController.skipToNext() },
-                        modifier = Modifier.size(56.dp)
+                        modifier = Modifier.size(56.dp),
                     ) {
                         Icon(
                             imageVector = Icons.Default.SkipNext,
                             contentDescription = stringResource(Res.string.skip_next),
                             modifier = Modifier.size(36.dp),
-                            tint = MaterialTheme.colorScheme.onBackground
+                            tint = MaterialTheme.colorScheme.onBackground,
                         )
                     }
 
@@ -391,30 +407,33 @@ fun FullPlayerScreen(
 
                 // Action row: Favorite, Download, Share
                 Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(16.dp))
-                        .background(extended.cardBackground.copy(alpha = 0.6f))
-                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(16.dp))
+                            .background(extended.cardBackground.copy(alpha = 0.6f))
+                            .padding(horizontal = 16.dp, vertical = 12.dp),
                     horizontalArrangement = Arrangement.SpaceEvenly,
-                    verticalAlignment = Alignment.CenterVertically
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
                     // Favorite
                     ActionButton(
                         icon = if (isFavorite) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
-                        label = stringResource(
-                            if (isFavorite) Res.string.remove_from_favorites else Res.string.add_to_favorites
-                        ),
+                        label =
+                            stringResource(
+                                if (isFavorite) Res.string.remove_from_favorites else Res.string.add_to_favorites,
+                            ),
                         tint = if (isFavorite) extended.accentOrange else extended.textSecondary,
                         onClick = {
                             currentTrack?.let { track ->
-                                val audioTrack = AudioTrack(
-                                    id = track.id,
-                                    title = track.title,
-                                    audioUrl = track.audioUrl,
-                                    imageUrl = track.artworkUrl,
-                                    duration = (track.durationMs / 1000).toInt()
-                                )
+                                val audioTrack =
+                                    AudioTrack(
+                                        id = track.id,
+                                        title = track.title,
+                                        audioUrl = track.audioUrl,
+                                        imageUrl = track.artworkUrl,
+                                        duration = (track.durationMs / 1000).toInt(),
+                                    )
                                 scope.launch(Dispatchers.IO) {
                                     favoriteRepository.toggleFavorite(audioTrack)
                                 }
@@ -422,7 +441,7 @@ fun FullPlayerScreen(
                                     ratingController.onFavoriteAdded()
                                 }
                             }
-                        }
+                        },
                     )
 
                     // Download
@@ -433,23 +452,29 @@ fun FullPlayerScreen(
                                     progress = { currentDownloadState.progress },
                                     modifier = Modifier.size(28.dp),
                                     strokeWidth = 2.5.dp,
-                                    color = MaterialTheme.colorScheme.primary
+                                    color = MaterialTheme.colorScheme.primary,
                                 )
                             }
                             Text(
                                 text = stringResource(Res.string.downloading),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.primary,
-                                maxLines = 1
+                                maxLines = 1,
                             )
                         }
                     } else {
                         ActionButton(
                             icon = if (currentDownloadState is DownloadState.Completed) Icons.Default.Check else Icons.Default.Download,
-                            label = stringResource(
-                                if (currentDownloadState is DownloadState.Completed) Res.string.downloaded else Res.string.download
-                            ),
-                            tint = if (currentDownloadState is DownloadState.Completed) MaterialTheme.colorScheme.primary else extended.textSecondary,
+                            label =
+                                stringResource(
+                                    if (currentDownloadState is DownloadState.Completed) Res.string.downloaded else Res.string.download,
+                                ),
+                            tint =
+                                if (currentDownloadState is DownloadState.Completed) {
+                                    MaterialTheme.colorScheme.primary
+                                } else {
+                                    extended.textSecondary
+                                },
                             onClick = {
                                 currentTrack?.let { track ->
                                     when (currentDownloadState) {
@@ -457,19 +482,20 @@ fun FullPlayerScreen(
                                             downloadRepository.deleteDownload(trackId)
                                         }
                                         is DownloadState.Idle, is DownloadState.Failed -> {
-                                            val audioTrack = AudioTrack(
-                                                id = track.id,
-                                                title = track.title,
-                                                audioUrl = track.audioUrl.ifEmpty { null },
-                                                imageUrl = track.artworkUrl,
-                                                duration = (track.durationMs / 1000).toInt()
-                                            )
+                                            val audioTrack =
+                                                AudioTrack(
+                                                    id = track.id,
+                                                    title = track.title,
+                                                    audioUrl = track.audioUrl.ifEmpty { null },
+                                                    imageUrl = track.artworkUrl,
+                                                    duration = (track.durationMs / 1000).toInt(),
+                                                )
                                             downloadRepository.downloadTrack(audioTrack)
                                         }
                                         else -> {}
                                     }
                                 }
-                            }
+                            },
                         )
                     }
 
@@ -482,10 +508,10 @@ fun FullPlayerScreen(
                             currentTrack?.let { track ->
                                 shareHandler.share(
                                     track.title,
-                                    track.audioUrl
+                                    track.audioUrl,
                                 )
                             }
-                        }
+                        },
                     )
                 }
 
@@ -500,20 +526,20 @@ private fun ActionButton(
     icon: ImageVector,
     label: String,
     tint: Color,
-    onClick: () -> Unit
+    onClick: () -> Unit,
 ) {
     Column(
-        horizontalAlignment = Alignment.CenterHorizontally
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         IconButton(
             onClick = onClick,
-            modifier = Modifier.size(44.dp)
+            modifier = Modifier.size(44.dp),
         ) {
             Icon(
                 imageVector = icon,
                 contentDescription = label,
                 modifier = Modifier.size(24.dp),
-                tint = tint
+                tint = tint,
             )
         }
         Text(
@@ -521,7 +547,7 @@ private fun ActionButton(
             style = MaterialTheme.typography.labelSmall,
             color = tint,
             maxLines = 1,
-            overflow = TextOverflow.Ellipsis
+            overflow = TextOverflow.Ellipsis,
         )
     }
 }

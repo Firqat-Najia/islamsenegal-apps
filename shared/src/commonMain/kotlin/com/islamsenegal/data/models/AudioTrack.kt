@@ -17,5 +17,5 @@ data class AudioTrack(
     @SerialName("download_count") val downloadCount: Int? = null,
     val category: Category? = null,
     @SerialName("soundcloud_id") val soundcloudId: Int? = null,
-    val author: Author? = null
+    val author: Author? = null,
 )

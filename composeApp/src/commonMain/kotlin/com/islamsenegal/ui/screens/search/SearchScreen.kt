@@ -71,7 +71,7 @@ fun SearchScreen(
     viewModel: SearchViewModel = koinViewModel(),
     playerController: AudioPlayerController = koinInject(),
     downloadRepository: DownloadRepository = koinInject(),
-    favoriteRepository: FavoriteRepository = koinInject()
+    favoriteRepository: FavoriteRepository = koinInject(),
 ) {
     val query by viewModel.query.collectAsState()
     val pagingItems = viewModel.tracks.collectAsLazyPagingItems()
@@ -97,7 +97,7 @@ fun SearchScreen(
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = stringResource(Res.string.back),
-                            tint = MaterialTheme.colorScheme.primary
+                            tint = MaterialTheme.colorScheme.primary,
                         )
                     }
                 },
@@ -107,9 +107,10 @@ fun SearchScreen(
                         onValueChange = viewModel::onQueryChange,
                         placeholder = { Text(stringResource(Res.string.search_hint)) },
                         singleLine = true,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .focusRequester(focusRequester),
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .focusRequester(focusRequester),
                         trailingIcon = {
                             if (query.isNotEmpty()) {
                                 IconButton(onClick = { viewModel.onQueryChange("") }) {
@@ -120,24 +121,26 @@ fun SearchScreen(
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                         keyboardActions = KeyboardActions(onSearch = { keyboardController?.hide() }),
                         shape = RoundedCornerShape(12.dp),
-                        colors = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = MaterialTheme.colorScheme.primary,
-                            unfocusedBorderColor = MaterialTheme.colorScheme.outline
-                        )
+                        colors =
+                            OutlinedTextFieldDefaults.colors(
+                                focusedBorderColor = MaterialTheme.colorScheme.primary,
+                                unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+                            ),
                     )
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
-                modifier = Modifier.padding(end = 8.dp)
+                modifier = Modifier.padding(end = 8.dp),
             )
         },
         containerColor = Color.Transparent,
-        modifier = modifier
+        modifier = modifier,
     ) { padding ->
         Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(brush = appBackgroundGradient())
-                .padding(padding)
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .background(brush = appBackgroundGradient())
+                    .padding(padding),
         ) {
             when {
                 query.length < 2 -> {
@@ -147,13 +150,13 @@ fun SearchScreen(
                                 imageVector = Icons.Default.Search,
                                 contentDescription = null,
                                 modifier = Modifier.size(64.dp),
-                                tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.4f)
+                                tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.4f),
                             )
                             Spacer(Modifier.height(16.dp))
                             Text(
                                 text = stringResource(Res.string.search_start_typing),
                                 style = MaterialTheme.typography.bodyLarge,
-                                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.5f)
+                                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.5f),
                             )
                         }
                     }
@@ -175,7 +178,7 @@ fun SearchScreen(
                         Text(
                             text = stringResource(Res.string.search_no_results),
                             style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.5f)
+                            color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.5f),
                         )
                     }
                 }
@@ -184,20 +187,25 @@ fun SearchScreen(
                     LazyColumn(modifier = Modifier.fillMaxSize()) {
                         items(
                             count = pagingItems.itemCount,
-                            key = { index -> index }
+                            key = { index -> index },
                         ) { index ->
                             val track = pagingItems[index]
                             track?.let {
                                 val trackId = it.id ?: 0
-                                val dlState = activeDownloads[trackId]
-                                    ?: if (trackId in downloadedIds) DownloadState.Completed
-                                    else DownloadState.Idle
+                                val dlState =
+                                    activeDownloads[trackId]
+                                        ?: if (trackId in downloadedIds) {
+                                            DownloadState.Completed
+                                        } else {
+                                            DownloadState.Idle
+                                        }
                                 TrackListItem(
                                     track = it,
                                     isCurrentlyPlaying = currentTrackId == it.id,
                                     onClick = {
-                                        val allTracks = (0 until pagingItems.itemCount)
-                                            .mapNotNull { i -> pagingItems[i] }
+                                        val allTracks =
+                                            (0 until pagingItems.itemCount)
+                                                .mapNotNull { i -> pagingItems[i] }
                                         viewModel.onTrackClicked(it, allTracks, index)
                                     },
                                     isPlaying = isPlaying && currentTrackId == it.id,
@@ -215,7 +223,7 @@ fun SearchScreen(
                                     },
                                     onDeleteDownloadClick = {
                                         downloadRepository.deleteDownload(trackId)
-                                    }
+                                    },
                                 )
                             }
                         }

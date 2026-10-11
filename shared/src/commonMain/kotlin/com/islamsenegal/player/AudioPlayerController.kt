@@ -16,16 +16,34 @@ interface AudioPlayerController {
     val error: StateFlow<PlayerError?>
 
     // Commands
-    fun loadTrack(track: PlayerTrack, playWhenReady: Boolean = true)
-    fun loadQueue(tracks: List<PlayerTrack>, startIndex: Int = 0, playWhenReady: Boolean = true)
+    fun loadTrack(
+        track: PlayerTrack,
+        playWhenReady: Boolean = true,
+    )
+
+    fun loadQueue(
+        tracks: List<PlayerTrack>,
+        startIndex: Int = 0,
+        playWhenReady: Boolean = true,
+    )
+
     fun addToQueue(track: PlayerTrack)
+
     fun play()
+
     fun pause()
+
     fun togglePlayPause()
+
     fun skipToNext()
+
     fun skipToPrevious()
+
     fun seekTo(positionMs: Long)
+
     fun seekToQueueItem(index: Int)
+
     fun setRepeatMode(mode: RepeatMode)
+
     fun release()
 }

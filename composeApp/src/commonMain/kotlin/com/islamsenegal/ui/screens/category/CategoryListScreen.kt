@@ -44,7 +44,7 @@ fun CategoryListScreen(
     onCategoryClick: (categoryId: Int, categoryName: String) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: CategoryListViewModel = koinViewModel()
+    viewModel: CategoryListViewModel = koinViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsState()
 
@@ -55,7 +55,7 @@ fun CategoryListScreen(
                     Text(
                         text = stringResource(Res.string.tab_categories),
                         fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary
+                        color = MaterialTheme.colorScheme.primary,
                     )
                 },
                 navigationIcon = {
@@ -63,21 +63,22 @@ fun CategoryListScreen(
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = stringResource(Res.string.back),
-                            tint = MaterialTheme.colorScheme.primary
+                            tint = MaterialTheme.colorScheme.primary,
                         )
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
             )
         },
         containerColor = Color.Transparent,
-        modifier = modifier
+        modifier = modifier,
     ) { padding ->
         Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(brush = appBackgroundGradient())
-                .padding(padding)
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .background(brush = appBackgroundGradient())
+                    .padding(padding),
         ) {
             when {
                 uiState.isLoading -> {
@@ -86,7 +87,7 @@ fun CategoryListScreen(
                         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
-                        modifier = Modifier.fillMaxSize()
+                        modifier = Modifier.fillMaxSize(),
                     ) {
                         items(6) { ShimmerGridItem() }
                     }
@@ -95,7 +96,7 @@ fun CategoryListScreen(
                 uiState.error != null -> {
                     ErrorView(
                         message = uiState.error,
-                        onRetry = { viewModel.loadCategories() }
+                        onRetry = { viewModel.loadCategories() },
                     )
                 }
 
@@ -105,17 +106,17 @@ fun CategoryListScreen(
                         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
-                        modifier = Modifier.fillMaxSize()
+                        modifier = Modifier.fillMaxSize(),
                     ) {
                         items(
                             items = uiState.categories,
-                            key = { it.id ?: 0 }
+                            key = { it.id ?: 0 },
                         ) { category ->
                             PlaylistGridItem(
                                 playlist = category.toPlaylist(),
                                 onClick = {
                                     onCategoryClick(category.id ?: 0, category.name ?: "")
-                                }
+                                },
                             )
                         }
                     }
@@ -126,10 +127,11 @@ fun CategoryListScreen(
 }
 
 // Map Category to Playlist for reusing PlaylistGridItem
-private fun Category.toPlaylist() = Playlist(
-    id = id,
-    title = name,
-    name = name,
-    coverUrl = cover,
-    description = description
-)
+private fun Category.toPlaylist() =
+    Playlist(
+        id = id,
+        title = name,
+        name = name,
+        coverUrl = cover,
+        description = description,
+    )

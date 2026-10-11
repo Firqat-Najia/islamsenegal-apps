@@ -22,8 +22,9 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
-class AndroidAudioPlayerController(private val context: Context) : AudioPlayerController {
-
+class AndroidAudioPlayerController(
+    private val context: Context,
+) : AudioPlayerController {
     private val scope = CoroutineScope(Dispatchers.Main + SupervisorJob())
     private var progressJob: Job? = null
 
@@ -57,55 +58,61 @@ class AndroidAudioPlayerController(private val context: Context) : AudioPlayerCo
     private val _error = MutableStateFlow<PlayerError?>(null)
     override val error: StateFlow<PlayerError?> = _error.asStateFlow()
 
-    val exoPlayer: ExoPlayer = ExoPlayer.Builder(context)
-        .setAudioAttributes(
-            AudioAttributes.Builder()
-                .setUsage(C.USAGE_MEDIA)
-                .setContentType(C.AUDIO_CONTENT_TYPE_MUSIC)
-                .build(),
-            true // handleAudioFocus
-        )
-        .setHandleAudioBecomingNoisy(true)
-        .build()
-        .also { player ->
-            player.repeatMode = Player.REPEAT_MODE_ALL
-            player.addListener(createPlayerListener())
-        }
+    val exoPlayer: ExoPlayer =
+        ExoPlayer
+            .Builder(context)
+            .setAudioAttributes(
+                AudioAttributes
+                    .Builder()
+                    .setUsage(C.USAGE_MEDIA)
+                    .setContentType(C.AUDIO_CONTENT_TYPE_MUSIC)
+                    .build(),
+                true, // handleAudioFocus
+            ).setHandleAudioBecomingNoisy(true)
+            .build()
+            .also { player ->
+                player.repeatMode = Player.REPEAT_MODE_ALL
+                player.addListener(createPlayerListener())
+            }
 
-    private fun createPlayerListener() = object : Player.Listener {
-
-        override fun onPlaybackStateChanged(playbackState: Int) {
-            when (playbackState) {
-                Player.STATE_IDLE -> _playerState.value = PlayerState.IDLE
-                Player.STATE_BUFFERING -> _playerState.value = PlayerState.LOADING
-                Player.STATE_READY -> {
-                    _playerState.value = PlayerState.READY
-                    _durationMs.value = exoPlayer.duration.coerceAtLeast(0)
+    private fun createPlayerListener() =
+        object : Player.Listener {
+            override fun onPlaybackStateChanged(playbackState: Int) {
+                when (playbackState) {
+                    Player.STATE_IDLE -> _playerState.value = PlayerState.IDLE
+                    Player.STATE_BUFFERING -> _playerState.value = PlayerState.LOADING
+                    Player.STATE_READY -> {
+                        _playerState.value = PlayerState.READY
+                        _durationMs.value = exoPlayer.duration.coerceAtLeast(0)
+                    }
+                    Player.STATE_ENDED -> _playerState.value = PlayerState.ENDED
                 }
-                Player.STATE_ENDED -> _playerState.value = PlayerState.ENDED
+            }
+
+            override fun onIsPlayingChanged(playing: Boolean) {
+                _isPlaying.value = playing
+                if (playing) startProgressPolling() else stopProgressPolling()
+            }
+
+            override fun onMediaItemTransition(
+                mediaItem: MediaItem?,
+                reason: Int,
+            ) {
+                _currentIndex.value = exoPlayer.currentMediaItemIndex
+                updateCurrentTrack()
+            }
+
+            override fun onPlayerErrorChanged(error: PlaybackException?) {
+                if (error != null) {
+                    _playerState.value = PlayerState.ERROR
+                    _error.value =
+                        PlayerError(
+                            message = error.message ?: "Playback error",
+                            code = error.errorCodeName.hashCode(),
+                        )
+                }
             }
         }
-
-        override fun onIsPlayingChanged(playing: Boolean) {
-            _isPlaying.value = playing
-            if (playing) startProgressPolling() else stopProgressPolling()
-        }
-
-        override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
-            _currentIndex.value = exoPlayer.currentMediaItemIndex
-            updateCurrentTrack()
-        }
-
-        override fun onPlayerErrorChanged(error: PlaybackException?) {
-            if (error != null) {
-                _playerState.value = PlayerState.ERROR
-                _error.value = PlayerError(
-                    message = error.message ?: "Playback error",
-                    code = error.errorCodeName.hashCode()
-                )
-            }
-        }
-    }
 
     private fun updateCurrentTrack() {
         val index = exoPlayer.currentMediaItemIndex
@@ -117,14 +124,15 @@ class AndroidAudioPlayerController(private val context: Context) : AudioPlayerCo
 
     private fun startProgressPolling() {
         progressJob?.cancel()
-        progressJob = scope.launch {
-            while (isActive) {
-                _progressMs.value = exoPlayer.currentPosition.coerceAtLeast(0)
-                _bufferedPositionMs.value = exoPlayer.bufferedPosition.coerceAtLeast(0)
-                _durationMs.value = exoPlayer.duration.coerceAtLeast(0)
-                delay(250)
+        progressJob =
+            scope.launch {
+                while (isActive) {
+                    _progressMs.value = exoPlayer.currentPosition.coerceAtLeast(0)
+                    _bufferedPositionMs.value = exoPlayer.bufferedPosition.coerceAtLeast(0)
+                    _durationMs.value = exoPlayer.duration.coerceAtLeast(0)
+                    delay(250)
+                }
             }
-        }
     }
 
     private fun stopProgressPolling() {
@@ -132,7 +140,10 @@ class AndroidAudioPlayerController(private val context: Context) : AudioPlayerCo
         progressJob = null
     }
 
-    override fun loadTrack(track: PlayerTrack, playWhenReady: Boolean) {
+    override fun loadTrack(
+        track: PlayerTrack,
+        playWhenReady: Boolean,
+    ) {
         loadQueue(listOf(track), startIndex = 0, playWhenReady = playWhenReady)
     }
 
@@ -149,23 +160,29 @@ class AndroidAudioPlayerController(private val context: Context) : AudioPlayerCo
         }
     }
 
-    override fun loadQueue(tracks: List<PlayerTrack>, startIndex: Int, playWhenReady: Boolean) {
+    override fun loadQueue(
+        tracks: List<PlayerTrack>,
+        startIndex: Int,
+        playWhenReady: Boolean,
+    ) {
         _queue.value = tracks
         _error.value = null
         startPlaybackService()
 
-        val mediaItems = tracks.map { track ->
-            MediaItem.Builder()
-                .setUri(track.audioUrl)
-                .setMediaMetadata(
-                    MediaMetadata.Builder()
-                        .setTitle(track.title)
-                        .setArtist(track.artist)
-                        .setArtworkUri(track.artworkUrl?.let { Uri.parse(it) })
-                        .build()
-                )
-                .build()
-        }
+        val mediaItems =
+            tracks.map { track ->
+                MediaItem
+                    .Builder()
+                    .setUri(track.audioUrl)
+                    .setMediaMetadata(
+                        MediaMetadata
+                            .Builder()
+                            .setTitle(track.title)
+                            .setArtist(track.artist)
+                            .setArtworkUri(track.artworkUrl?.let { Uri.parse(it) })
+                            .build(),
+                    ).build()
+            }
 
         exoPlayer.setMediaItems(mediaItems, startIndex, 0)
         exoPlayer.playWhenReady = playWhenReady
@@ -181,16 +198,18 @@ class AndroidAudioPlayerController(private val context: Context) : AudioPlayerCo
         val updatedQueue = _queue.value + track
         _queue.value = updatedQueue
 
-        val mediaItem = MediaItem.Builder()
-            .setUri(track.audioUrl)
-            .setMediaMetadata(
-                MediaMetadata.Builder()
-                    .setTitle(track.title)
-                    .setArtist(track.artist)
-                    .setArtworkUri(track.artworkUrl?.let { Uri.parse(it) })
-                    .build()
-            )
-            .build()
+        val mediaItem =
+            MediaItem
+                .Builder()
+                .setUri(track.audioUrl)
+                .setMediaMetadata(
+                    MediaMetadata
+                        .Builder()
+                        .setTitle(track.title)
+                        .setArtist(track.artist)
+                        .setArtworkUri(track.artworkUrl?.let { Uri.parse(it) })
+                        .build(),
+                ).build()
 
         exoPlayer.addMediaItem(mediaItem)
     }
@@ -233,11 +252,12 @@ class AndroidAudioPlayerController(private val context: Context) : AudioPlayerCo
 
     override fun setRepeatMode(mode: RepeatMode) {
         _repeatMode.value = mode
-        exoPlayer.repeatMode = when (mode) {
-            RepeatMode.OFF -> Player.REPEAT_MODE_OFF
-            RepeatMode.ONE -> Player.REPEAT_MODE_ONE
-            RepeatMode.ALL -> Player.REPEAT_MODE_ALL
-        }
+        exoPlayer.repeatMode =
+            when (mode) {
+                RepeatMode.OFF -> Player.REPEAT_MODE_OFF
+                RepeatMode.ONE -> Player.REPEAT_MODE_ONE
+                RepeatMode.ALL -> Player.REPEAT_MODE_ALL
+            }
     }
 
     override fun release() {

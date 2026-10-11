@@ -12,5 +12,5 @@ data class Category(
     val cover: String? = null,
     @SerialName("is_active") val isActive: Boolean? = null,
     @SerialName("is_featured") val isFeatured: Boolean? = null,
-    @SerialName("created_at") val createdAt: String? = null
+    @SerialName("created_at") val createdAt: String? = null,
 )

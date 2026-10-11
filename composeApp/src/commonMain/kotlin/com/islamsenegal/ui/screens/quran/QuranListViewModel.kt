@@ -9,10 +9,10 @@ import com.islamsenegal.data.repository.PlaylistRepository
 import kotlinx.coroutines.flow.Flow
 
 class QuranListViewModel(
-    playlistRepository: PlaylistRepository
+    playlistRepository: PlaylistRepository,
 ) : ViewModel() {
-
-    val quranReciters: Flow<PagingData<Playlist>> = playlistRepository
-        .getQuranReciters()
-        .cachedIn(viewModelScope)
+    val quranReciters: Flow<PagingData<Playlist>> =
+        playlistRepository
+            .getQuranReciters()
+            .cachedIn(viewModelScope)
 }

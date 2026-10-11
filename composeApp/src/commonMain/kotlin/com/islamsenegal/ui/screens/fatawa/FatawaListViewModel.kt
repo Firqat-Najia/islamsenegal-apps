@@ -12,13 +12,12 @@ import kotlinx.coroutines.launch
 data class FatawaListUiState(
     val categories: List<Playlist> = emptyList(),
     val isLoading: Boolean = false,
-    val error: String? = null
+    val error: String? = null,
 )
 
 class FatawaListViewModel(
-    private val playlistRepository: PlaylistRepository
+    private val playlistRepository: PlaylistRepository,
 ) : ViewModel() {
-
     private val _uiState = MutableStateFlow(FatawaListUiState())
     val uiState: StateFlow<FatawaListUiState> = _uiState.asStateFlow()
 
@@ -31,15 +30,17 @@ class FatawaListViewModel(
             _uiState.value = _uiState.value.copy(isLoading = true, error = null)
             try {
                 val categories = playlistRepository.getFatawaCategories()
-                _uiState.value = _uiState.value.copy(
-                    categories = categories,
-                    isLoading = false
-                )
+                _uiState.value =
+                    _uiState.value.copy(
+                        categories = categories,
+                        isLoading = false,
+                    )
             } catch (e: Exception) {
-                _uiState.value = _uiState.value.copy(
-                    isLoading = false,
-                    error = e.message
-                )
+                _uiState.value =
+                    _uiState.value.copy(
+                        isLoading = false,
+                        error = e.message,
+                    )
             }
         }
     }

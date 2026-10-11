@@ -14,5 +14,5 @@ data class Playlist(
     val duration: Int? = null,
     @SerialName("created_at") val createdAt: String? = null,
     @SerialName("updated_at") val updatedAt: String? = null,
-    @SerialName("track_count") val trackCount: Int? = null
+    @SerialName("track_count") val trackCount: Int? = null,
 )

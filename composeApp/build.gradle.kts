@@ -1,5 +1,3 @@
-import org.jetbrains.compose.desktop.application.dsl.TargetFormat
-import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import java.util.Properties
 
 plugins {
@@ -28,7 +26,7 @@ kotlin {
     listOf(
         iosX64(),
         iosArm64(),
-        iosSimulatorArm64()
+        iosSimulatorArm64(),
     ).forEach { iosTarget ->
         iosTarget.binaries.framework {
             baseName = "ComposeApp"
@@ -98,7 +96,6 @@ kotlin {
             implementation(libs.firebase.crashlytics)
             implementation(libs.firebase.messaging)
             implementation(libs.firebase.config)
-
         }
 
         iosMain.dependencies {
@@ -109,12 +106,21 @@ kotlin {
 
 android {
     namespace = "com.islamsenegal.app"
-    compileSdk = libs.versions.android.compileSdk.get().toInt()
+    compileSdk =
+        libs.versions.android.compileSdk
+            .get()
+            .toInt()
 
     defaultConfig {
         applicationId = "com.islam.senegal"
-        minSdk = libs.versions.android.minSdk.get().toInt()
-        targetSdk = libs.versions.android.targetSdk.get().toInt()
+        minSdk =
+            libs.versions.android.minSdk
+                .get()
+                .toInt()
+        targetSdk =
+            libs.versions.android.targetSdk
+                .get()
+                .toInt()
         versionCode = 24
         versionName = "2.1.1"
     }
@@ -123,13 +129,15 @@ android {
     val keystorePropsFile = rootProject.file("keystore/keystore.properties")
 
     signingConfigs {
-        if (keystorePropsFile.exists()) create("release") {
-            val keystoreProps = Properties()
-            keystoreProps.load(keystorePropsFile.inputStream())
-            storeFile = rootProject.file(keystoreProps.getProperty("storeFile"))
-            storePassword = keystoreProps.getProperty("storePassword")
-            keyAlias = keystoreProps.getProperty("keyAlias")
-            keyPassword = keystoreProps.getProperty("keyPassword")
+        if (keystorePropsFile.exists()) {
+            create("release") {
+                val keystoreProps = Properties()
+                keystoreProps.load(keystorePropsFile.inputStream())
+                storeFile = rootProject.file(keystoreProps.getProperty("storeFile"))
+                storePassword = keystoreProps.getProperty("storePassword")
+                keyAlias = keystoreProps.getProperty("keyAlias")
+                keyPassword = keystoreProps.getProperty("keyPassword")
+            }
         }
     }
 
@@ -150,7 +158,7 @@ android {
             signingConfig = signingConfigs.findByName("release")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro"
+                "proguard-rules.pro",
             )
         }
     }

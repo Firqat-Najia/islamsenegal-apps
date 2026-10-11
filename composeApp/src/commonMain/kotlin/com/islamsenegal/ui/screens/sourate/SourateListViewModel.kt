@@ -13,14 +13,17 @@ import kotlinx.coroutines.flow.Flow
 class SourateListViewModel(
     private val playlistId: Int,
     playlistRepository: PlaylistRepository,
-    private val playerController: AudioPlayerController
+    private val playerController: AudioPlayerController,
 ) : ViewModel() {
+    val tracks: Flow<PagingData<Track>> =
+        playlistRepository
+            .getPlaylistTracks(playlistId)
+            .cachedIn(viewModelScope)
 
-    val tracks: Flow<PagingData<Track>> = playlistRepository
-        .getPlaylistTracks(playlistId)
-        .cachedIn(viewModelScope)
-
-    fun onTrackClicked(track: Track, coverUrl: String?) {
+    fun onTrackClicked(
+        track: Track,
+        coverUrl: String?,
+    ) {
         playerController.loadTrack(track.toPlayerTrack(coverUrl))
     }
 }

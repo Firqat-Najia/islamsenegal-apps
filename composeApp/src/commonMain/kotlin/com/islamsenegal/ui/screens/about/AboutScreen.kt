@@ -1,7 +1,6 @@
 package com.islamsenegal.ui.screens.about
 
 import androidx.compose.foundation.background
-// Dark mode via ThemeController
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -40,7 +39,7 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun AboutScreen(
     onBack: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     val extended = AppTheme.extendedColors
 
@@ -51,7 +50,7 @@ fun AboutScreen(
                     Text(
                         stringResource(Res.string.about),
                         fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary
+                        color = MaterialTheme.colorScheme.primary,
                     )
                 },
                 navigationIcon = {
@@ -59,36 +58,39 @@ fun AboutScreen(
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = stringResource(Res.string.back),
-                            tint = MaterialTheme.colorScheme.primary
+                            tint = MaterialTheme.colorScheme.primary,
                         )
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color.Transparent
-                )
+                colors =
+                    TopAppBarDefaults.topAppBarColors(
+                        containerColor = Color.Transparent,
+                    ),
             )
         },
         containerColor = Color.Transparent,
-        modifier = modifier
+        modifier = modifier,
     ) { padding ->
         Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(brush = appBackgroundGradient())
-                .padding(padding)
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .background(brush = appBackgroundGradient())
+                    .padding(padding),
         ) {
             Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(32.dp),
+                modifier =
+                    Modifier
+                        .fillMaxSize()
+                        .padding(32.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center
+                verticalArrangement = Arrangement.Center,
             ) {
                 Text(
                     text = stringResource(Res.string.app_name),
                     style = MaterialTheme.typography.headlineMedium,
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary
+                    color = MaterialTheme.colorScheme.primary,
                 )
 
                 Spacer(Modifier.height(8.dp))
@@ -96,7 +98,7 @@ fun AboutScreen(
                 Text(
                     text = "${stringResource(Res.string.version)} 2.0.0",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = extended.textTertiary
+                    color = extended.textTertiary,
                 )
 
                 Spacer(Modifier.height(24.dp))
@@ -105,7 +107,7 @@ fun AboutScreen(
                     text = stringResource(Res.string.app_description),
                     style = MaterialTheme.typography.bodyLarge,
                     textAlign = TextAlign.Center,
-                    color = extended.textSecondary
+                    color = extended.textSecondary,
                 )
             }
         }

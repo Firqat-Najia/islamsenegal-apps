@@ -11,25 +11,26 @@ import kotlinx.coroutines.IO
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
-class FavoriteRepository(private val database: IslamSenegalDatabase) {
-
+class FavoriteRepository(
+    private val database: IslamSenegalDatabase,
+) {
     private val queries get() = database.islamSenegalQueries
 
-    fun getAllFavorites(): Flow<List<FavoriteTrack>> {
-        return queries.selectAll().asFlow().mapToList(Dispatchers.IO)
-    }
+    fun getAllFavorites(): Flow<List<FavoriteTrack>> = queries.selectAll().asFlow().mapToList(Dispatchers.IO)
 
-    fun getAllFavoriteIds(): Flow<Set<Int>> {
-        return queries.selectAllIds().asFlow().mapToList(Dispatchers.IO)
+    fun getAllFavoriteIds(): Flow<Set<Int>> =
+        queries
+            .selectAllIds()
+            .asFlow()
+            .mapToList(Dispatchers.IO)
             .map { list -> list.map { it.toInt() }.toSet() }
-    }
 
-    fun isFavorite(id: Int): Flow<Boolean> {
-        return queries.isFavorite(id.toLong())
+    fun isFavorite(id: Int): Flow<Boolean> =
+        queries
+            .isFavorite(id.toLong())
             .asFlow()
             .mapToOneOrNull(Dispatchers.IO)
             .map { it ?: false }
-    }
 
     fun addFavorite(track: AudioTrack) {
         queries.insert(
@@ -42,7 +43,7 @@ class FavoriteRepository(private val database: IslamSenegalDatabase) {
             authorName = track.author?.fullname,
             authorPhoto = track.author?.photo,
             categoryName = track.category?.name,
-            createdAt = track.createdAt
+            createdAt = track.createdAt,
         )
     }
 

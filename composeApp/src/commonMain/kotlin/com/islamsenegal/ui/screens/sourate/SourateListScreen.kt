@@ -72,7 +72,7 @@ fun SourateListScreen(
     modifier: Modifier = Modifier,
     favoriteRepository: FavoriteRepository = koinInject(),
     downloadRepository: DownloadRepository = koinInject(),
-    playerController: AudioPlayerController = koinInject()
+    playerController: AudioPlayerController = koinInject(),
 ) {
     val pagingItems = viewModel.tracks.collectAsLazyPagingItems()
     val loadState = pagingItems.loadState
@@ -92,7 +92,7 @@ fun SourateListScreen(
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary
+                        color = MaterialTheme.colorScheme.primary,
                     )
                 },
                 navigationIcon = {
@@ -100,23 +100,25 @@ fun SourateListScreen(
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = stringResource(Res.string.back),
-                            tint = MaterialTheme.colorScheme.primary
+                            tint = MaterialTheme.colorScheme.primary,
                         )
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color.Transparent
-                )
+                colors =
+                    TopAppBarDefaults.topAppBarColors(
+                        containerColor = Color.Transparent,
+                    ),
             )
         },
         containerColor = Color.Transparent,
-        modifier = modifier
+        modifier = modifier,
     ) { padding ->
         Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(brush = appBackgroundGradient())
-                .padding(padding)
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .background(brush = appBackgroundGradient())
+                    .padding(padding),
         ) {
             when {
                 loadState.refresh is androidx.paging.LoadState.Loading && pagingItems.itemCount == 0 -> {
@@ -129,7 +131,7 @@ fun SourateListScreen(
                     val error = (loadState.refresh as androidx.paging.LoadState.Error).error
                     ErrorView(
                         message = error.message,
-                        onRetry = { pagingItems.retry() }
+                        onRetry = { pagingItems.retry() },
                     )
                 }
 
@@ -137,23 +139,28 @@ fun SourateListScreen(
                     LazyColumn(modifier = Modifier.fillMaxSize()) {
                         items(
                             count = pagingItems.itemCount,
-                            key = { index -> index }
+                            key = { index -> index },
                         ) { index ->
                             val track = pagingItems[index]
                             track?.let {
                                 val trackId = it.id ?: 0
                                 val isFav = trackId in favoriteIds
                                 val isCurrentTrack = currentTrack?.id == it.id
-                                val dlState = activeDownloads[trackId]
-                                    ?: if (trackId in downloadedIds) DownloadState.Completed
-                                    else DownloadState.Idle
-                                val audioTrack = AudioTrack(
-                                    id = it.id,
-                                    title = it.title,
-                                    audioUrl = it.audioUrl,
-                                    imageUrl = it.imageUrl,
-                                    duration = it.duration
-                                )
+                                val dlState =
+                                    activeDownloads[trackId]
+                                        ?: if (trackId in downloadedIds) {
+                                            DownloadState.Completed
+                                        } else {
+                                            DownloadState.Idle
+                                        }
+                                val audioTrack =
+                                    AudioTrack(
+                                        id = it.id,
+                                        title = it.title,
+                                        audioUrl = it.audioUrl,
+                                        imageUrl = it.imageUrl,
+                                        duration = it.duration,
+                                    )
                                 SourateItem(
                                     track = it,
                                     index = index + 1,
@@ -173,7 +180,7 @@ fun SourateListScreen(
                                     },
                                     onDeleteDownloadClick = {
                                         downloadRepository.deleteDownload(trackId)
-                                    }
+                                    },
                                 )
                             }
                         }
@@ -200,39 +207,44 @@ private fun SourateItem(
     onClick: () -> Unit,
     onFavoriteClick: () -> Unit,
     onDownloadClick: () -> Unit,
-    onDeleteDownloadClick: () -> Unit
+    onDeleteDownloadClick: () -> Unit,
 ) {
     val extended = AppTheme.extendedColors
 
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .clickable(onClick = onClick)
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         // Number badge - rounded square
         Box(
-            modifier = Modifier
-                .size(40.dp)
-                .clip(RoundedCornerShape(10.dp))
-                .background(
-                    if (isCurrentlyPlaying) MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)
-                    else extended.tealSurface
-                ),
-            contentAlignment = Alignment.Center
+            modifier =
+                Modifier
+                    .size(40.dp)
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(
+                        if (isCurrentlyPlaying) {
+                            MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)
+                        } else {
+                            extended.tealSurface
+                        },
+                    ),
+            contentAlignment = Alignment.Center,
         ) {
             if (isCurrentlyPlaying) {
                 EqualizerAnimation(
                     isPlaying = isPlaying,
-                    modifier = Modifier.size(20.dp)
+                    modifier = Modifier.size(20.dp),
                 )
             } else {
                 Text(
                     text = "$index",
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary
+                    color = MaterialTheme.colorScheme.primary,
                 )
             }
         }
@@ -246,15 +258,19 @@ private fun SourateItem(
                 fontWeight = if (isCurrentlyPlaying) FontWeight.Bold else FontWeight.SemiBold,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
-                color = if (isCurrentlyPlaying) MaterialTheme.colorScheme.primary
-                    else MaterialTheme.colorScheme.onSurface
+                color =
+                    if (isCurrentlyPlaying) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        MaterialTheme.colorScheme.onSurface
+                    },
             )
             track.durationRendered?.let { duration ->
                 Text(
                     text = duration,
                     style = MaterialTheme.typography.bodySmall,
                     color = extended.textTertiary,
-                    fontSize = 12.sp
+                    fontSize = 12.sp,
                 )
             }
         }
@@ -262,15 +278,16 @@ private fun SourateItem(
         // Favorite button
         IconButton(
             onClick = onFavoriteClick,
-            modifier = Modifier.size(36.dp)
+            modifier = Modifier.size(36.dp),
         ) {
             Icon(
                 imageVector = if (isFavorite) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
-                contentDescription = stringResource(
-                    if (isFavorite) Res.string.remove_from_favorites else Res.string.add_to_favorites
-                ),
+                contentDescription =
+                    stringResource(
+                        if (isFavorite) Res.string.remove_from_favorites else Res.string.add_to_favorites,
+                    ),
                 modifier = Modifier.size(20.dp),
-                tint = if (isFavorite) extended.accentOrange else extended.textTertiary
+                tint = if (isFavorite) extended.accentOrange else extended.textTertiary,
             )
         }
 
@@ -279,23 +296,24 @@ private fun SourateItem(
             downloadState = downloadState,
             onDownloadClick = onDownloadClick,
             onDeleteClick = onDeleteDownloadClick,
-            modifier = Modifier.size(36.dp)
+            modifier = Modifier.size(36.dp),
         )
 
         // Play icon (only show when not currently playing — equalizer already shown in number badge)
         if (!isCurrentlyPlaying) {
             Box(
-                modifier = Modifier
-                    .size(32.dp)
-                    .clip(CircleShape)
-                    .background(extended.accentOrange.copy(alpha = 0.1f)),
-                contentAlignment = Alignment.Center
+                modifier =
+                    Modifier
+                        .size(32.dp)
+                        .clip(CircleShape)
+                        .background(extended.accentOrange.copy(alpha = 0.1f)),
+                contentAlignment = Alignment.Center,
             ) {
                 Icon(
                     imageVector = Icons.Default.PlayArrow,
                     contentDescription = null,
                     modifier = Modifier.size(18.dp),
-                    tint = extended.accentOrange
+                    tint = extended.accentOrange,
                 )
             }
         }

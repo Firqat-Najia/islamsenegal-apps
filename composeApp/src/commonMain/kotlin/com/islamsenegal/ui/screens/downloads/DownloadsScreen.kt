@@ -1,7 +1,6 @@
 package com.islamsenegal.ui.screens.downloads
 
 import androidx.compose.foundation.background
-// Dark mode via ThemeController
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -46,7 +45,7 @@ fun DownloadsScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: DownloadsViewModel = koinViewModel(),
-    playerController: AudioPlayerController = koinInject()
+    playerController: AudioPlayerController = koinInject(),
 ) {
     val downloadsList by viewModel.downloads.collectAsState()
     val currentTrack by playerController.currentTrack.collectAsState()
@@ -60,7 +59,7 @@ fun DownloadsScreen(
                     Text(
                         stringResource(Res.string.downloads),
                         fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary
+                        color = MaterialTheme.colorScheme.primary,
                     )
                 },
                 navigationIcon = {
@@ -68,33 +67,35 @@ fun DownloadsScreen(
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = stringResource(Res.string.back),
-                            tint = MaterialTheme.colorScheme.primary
+                            tint = MaterialTheme.colorScheme.primary,
                         )
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color.Transparent
-                )
+                colors =
+                    TopAppBarDefaults.topAppBarColors(
+                        containerColor = Color.Transparent,
+                    ),
             )
         },
         containerColor = Color.Transparent,
-        modifier = modifier
+        modifier = modifier,
     ) { padding ->
         Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(brush = appBackgroundGradient())
-                .padding(padding)
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .background(brush = appBackgroundGradient())
+                    .padding(padding),
         ) {
             if (downloadsList.isEmpty()) {
                 ErrorView(
-                    message = stringResource(Res.string.no_downloads)
+                    message = stringResource(Res.string.no_downloads),
                 )
             } else {
                 LazyColumn(modifier = Modifier.fillMaxSize()) {
                     itemsIndexed(
                         items = downloadsList,
-                        key = { _, item -> item.audioTrack.id ?: 0 }
+                        key = { _, item -> item.audioTrack.id ?: 0 },
                     ) { index, item ->
                         val dismissState = rememberSwipeToDismissBoxState()
 
@@ -108,7 +109,7 @@ fun DownloadsScreen(
                             state = dismissState,
                             backgroundContent = {},
                             enableDismissFromStartToEnd = false,
-                            enableDismissFromEndToStart = true
+                            enableDismissFromEndToStart = true,
                         ) {
                             TrackListItem(
                                 track = item.audioTrack,
@@ -120,7 +121,7 @@ fun DownloadsScreen(
                                 downloadState = DownloadState.Completed,
                                 onDeleteDownloadClick = {
                                     item.audioTrack.id?.let { viewModel.deleteDownload(it) }
-                                }
+                                },
                             )
                         }
                     }

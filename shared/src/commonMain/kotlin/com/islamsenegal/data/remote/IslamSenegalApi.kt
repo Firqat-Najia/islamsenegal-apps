@@ -17,8 +17,9 @@ import io.ktor.client.statement.HttpResponse
 import io.ktor.http.ContentType
 import io.ktor.http.contentType
 
-open class IslamSenegalApi(private val client: HttpClient) {
-
+open class IslamSenegalApi(
+    private val client: HttpClient,
+) {
     companion object {
         private const val BASE_URL = "https://app.islamsenegal.com/api/"
         private const val TOTAL_PAGES_HEADER = "X-IS-TotalPages"
@@ -27,41 +28,49 @@ open class IslamSenegalApi(private val client: HttpClient) {
     // --- Authors ---
 
     open suspend fun fetchAuthors(page: Int): PaginatedResponse<Author> {
-        val response: HttpResponse = client.get("${BASE_URL}author/") {
-            parameter("page", page)
-        }
+        val response: HttpResponse =
+            client.get("${BASE_URL}author/") {
+                parameter("page", page)
+            }
         return paginatedResponse(response, page)
     }
 
-    open suspend fun fetchTracksByAuthor(authorId: Int, page: Int): PaginatedResponse<AudioTrack> {
-        val response: HttpResponse = client.get("${BASE_URL}track/author/$authorId") {
-            parameter("page", page)
-        }
+    open suspend fun fetchTracksByAuthor(
+        authorId: Int,
+        page: Int,
+    ): PaginatedResponse<AudioTrack> {
+        val response: HttpResponse =
+            client.get("${BASE_URL}track/author/$authorId") {
+                parameter("page", page)
+            }
         return paginatedResponse(response, page)
     }
 
     // --- Categories ---
 
-    open suspend fun fetchCategories(): List<Category> {
-        return client.get("${BASE_URL}category").body()
-    }
+    open suspend fun fetchCategories(): List<Category> = client.get("${BASE_URL}category").body()
 
-    open suspend fun fetchTracksByCategory(categoryId: Int, page: Int): PaginatedResponse<AudioTrack> {
-        val response: HttpResponse = client.get("${BASE_URL}track/category/$categoryId") {
-            parameter("page", page)
-        }
+    open suspend fun fetchTracksByCategory(
+        categoryId: Int,
+        page: Int,
+    ): PaginatedResponse<AudioTrack> {
+        val response: HttpResponse =
+            client.get("${BASE_URL}track/category/$categoryId") {
+                parameter("page", page)
+            }
         return paginatedResponse(response, page)
     }
 
     // --- Single track ---
 
-    open suspend fun fetchTrack(id: Int): AudioTrack {
-        return client.get("${BASE_URL}track/$id").body()
-    }
+    open suspend fun fetchTrack(id: Int): AudioTrack = client.get("${BASE_URL}track/$id").body()
 
     // --- Notification token ---
 
-    open suspend fun registerNotificationToken(token: String, platform: String) {
+    open suspend fun registerNotificationToken(
+        token: String,
+        platform: String,
+    ) {
         client.post("${BASE_URL}notification-token/create") {
             contentType(ContentType.Application.Json)
             setBody(mapOf("token" to token, "platform" to platform))
@@ -70,94 +79,112 @@ open class IslamSenegalApi(private val client: HttpClient) {
 
     // --- Audio tracks ---
 
-    open suspend fun searchTracks(query: String, page: Int): PaginatedResponse<AudioTrack> {
-        val response: HttpResponse = client.get("${BASE_URL}track/search") {
-            parameter("term", query)
-            parameter("page", page)
-        }
+    open suspend fun searchTracks(
+        query: String,
+        page: Int,
+    ): PaginatedResponse<AudioTrack> {
+        val response: HttpResponse =
+            client.get("${BASE_URL}track/search") {
+                parameter("term", query)
+                parameter("page", page)
+            }
         return paginatedResponse(response, page)
     }
 
     open suspend fun fetchLatestTracks(page: Int): PaginatedResponse<AudioTrack> {
-        val response: HttpResponse = client.get("${BASE_URL}track/latest") {
-            parameter("page", page)
-        }
+        val response: HttpResponse =
+            client.get("${BASE_URL}track/latest") {
+                parameter("page", page)
+            }
         return paginatedResponse(response, page)
     }
 
     // --- Playlists ---
 
     open suspend fun fetchPlaylists(page: Int): PaginatedResponse<Playlist> {
-        val response: HttpResponse = client.get("${BASE_URL}playlist") {
-            parameter("page", page)
-        }
+        val response: HttpResponse =
+            client.get("${BASE_URL}playlist") {
+                parameter("page", page)
+            }
         return paginatedResponse(response, page)
     }
 
     open suspend fun fetchQuranReciters(page: Int): PaginatedResponse<Playlist> {
-        val response: HttpResponse = client.get("${BASE_URL}playlist/tag/1") {
-            parameter("page", page)
-        }
+        val response: HttpResponse =
+            client.get("${BASE_URL}playlist/tag/1") {
+                parameter("page", page)
+            }
         return paginatedResponse(response, page)
     }
 
-    open suspend fun fetchFatawaCategories(): List<Playlist> {
-        return client.get("${BASE_URL}tag/category/10").body()
-    }
+    open suspend fun fetchFatawaCategories(): List<Playlist> = client.get("${BASE_URL}tag/category/10").body()
 
-    open suspend fun fetchFatawaDetails(tagId: Int, page: Int): PaginatedResponse<AudioTrack> {
-        val response: HttpResponse = client.get("${BASE_URL}track/category/10/tag/$tagId") {
-            parameter("page", page)
-        }
+    open suspend fun fetchFatawaDetails(
+        tagId: Int,
+        page: Int,
+    ): PaginatedResponse<AudioTrack> {
+        val response: HttpResponse =
+            client.get("${BASE_URL}track/category/10/tag/$tagId") {
+                parameter("page", page)
+            }
         return paginatedResponse(response, page)
     }
 
-    open suspend fun fetchPlaylistTracks(playlistId: Int, page: Int): PlaylistTracks {
-        return client.get("${BASE_URL}playlist/$playlistId") {
-            parameter("page", page)
-        }.body()
-    }
+    open suspend fun fetchPlaylistTracks(
+        playlistId: Int,
+        page: Int,
+    ): PlaylistTracks =
+        client
+            .get("${BASE_URL}playlist/$playlistId") {
+                parameter("page", page)
+            }.body()
 
     // --- WordPress posts ---
 
-    open suspend fun fetchPosts(categories: String, page: Int): List<Post> {
-        return client.get("${BASE_URL}wp-json/wp/v2/posts") {
-            parameter("categories", categories)
-            parameter("page", page)
-            parameter("_embed", "1")
-        }.body()
-    }
+    open suspend fun fetchPosts(
+        categories: String,
+        page: Int,
+    ): List<Post> =
+        client
+            .get("${BASE_URL}wp-json/wp/v2/posts") {
+                parameter("categories", categories)
+                parameter("page", page)
+                parameter("_embed", "1")
+            }.body()
 
-    open suspend fun fetchPostBySlug(slug: String): List<Post> {
-        return client.get("${BASE_URL}wp-json/wp/v2/posts") {
-            parameter("slug", slug)
-            parameter("_embed", "1")
-        }.body()
-    }
+    open suspend fun fetchPostBySlug(slug: String): List<Post> =
+        client
+            .get("${BASE_URL}wp-json/wp/v2/posts") {
+                parameter("slug", slug)
+                parameter("_embed", "1")
+            }.body()
 
-    open suspend fun searchPosts(query: String, page: Int): List<Post> {
-        return client.get("${BASE_URL}wp-json/wp/v2/posts") {
-            parameter("search", query)
-            parameter("page", page)
-            parameter("_embed", "1")
-        }.body()
-    }
+    open suspend fun searchPosts(
+        query: String,
+        page: Int,
+    ): List<Post> =
+        client
+            .get("${BASE_URL}wp-json/wp/v2/posts") {
+                parameter("search", query)
+                parameter("page", page)
+                parameter("_embed", "1")
+            }.body()
 
-    open suspend fun fetchFeaturedPost(): List<Post> {
-        return client.get("${BASE_URL}wp-json/wp/v2/posts") {
-            parameter("per_page", "1")
-            parameter("sticky", true)
-            parameter("_embed", "1")
-        }.body()
-    }
+    open suspend fun fetchFeaturedPost(): List<Post> =
+        client
+            .get("${BASE_URL}wp-json/wp/v2/posts") {
+                parameter("per_page", "1")
+                parameter("sticky", true)
+                parameter("_embed", "1")
+            }.body()
 
-    open suspend fun getRelatedPosts(categories: String): List<Post> {
-        return client.get("${BASE_URL}wp-json/wp/v2/posts") {
-            parameter("categories", categories)
-            parameter("per_page", "5")
-            parameter("_embed", "1")
-        }.body()
-    }
+    open suspend fun getRelatedPosts(categories: String): List<Post> =
+        client
+            .get("${BASE_URL}wp-json/wp/v2/posts") {
+                parameter("categories", categories)
+                parameter("per_page", "5")
+                parameter("_embed", "1")
+            }.body()
 
     // --- Post interactions ---
 
@@ -166,46 +193,51 @@ open class IslamSenegalApi(private val client: HttpClient) {
         author: String,
         content: String,
         authorName: String,
-        authorUrl: String
-    ): Post {
-        return client.post("${BASE_URL}wp-json/wp/v2/comments") {
-            contentType(ContentType.Application.Json)
-            setBody(mapOf(
-                "post" to postId.toString(),
-                "author" to author,
-                "content" to content,
-                "author_name" to authorName,
-                "author_url" to authorUrl
-            ))
-        }.body()
-    }
+        authorUrl: String,
+    ): Post =
+        client
+            .post("${BASE_URL}wp-json/wp/v2/comments") {
+                contentType(ContentType.Application.Json)
+                setBody(
+                    mapOf(
+                        "post" to postId.toString(),
+                        "author" to author,
+                        "content" to content,
+                        "author_name" to authorName,
+                        "author_url" to authorUrl,
+                    ),
+                )
+            }.body()
 
-    open suspend fun incrementViewCounter(postId: Int): Post {
-        return client.post("${BASE_URL}wp-json/wp/v2/posts/$postId") {
-            contentType(ContentType.Application.Json)
-            setBody(mapOf("view_counter" to "1"))
-        }.body()
-    }
+    open suspend fun incrementViewCounter(postId: Int): Post =
+        client
+            .post("${BASE_URL}wp-json/wp/v2/posts/$postId") {
+                contentType(ContentType.Application.Json)
+                setBody(mapOf("view_counter" to "1"))
+            }.body()
 
-    open suspend fun makeVote(postId: Int, upVote: Int): Post {
-        return client.post("${BASE_URL}wp-json/wp/v2/posts/$postId") {
-            contentType(ContentType.Application.Json)
-            setBody(mapOf("up_vote" to upVote.toString()))
-        }.body()
-    }
+    open suspend fun makeVote(
+        postId: Int,
+        upVote: Int,
+    ): Post =
+        client
+            .post("${BASE_URL}wp-json/wp/v2/posts/$postId") {
+                contentType(ContentType.Application.Json)
+                setBody(mapOf("up_vote" to upVote.toString()))
+            }.body()
 
     // --- Pagination helper ---
 
     private suspend inline fun <reified T> paginatedResponse(
         response: HttpResponse,
-        currentPage: Int
+        currentPage: Int,
     ): PaginatedResponse<T> {
         val totalPages = response.headers[TOTAL_PAGES_HEADER]?.toIntOrNull() ?: 1
         val items: List<T> = response.body()
         return PaginatedResponse(
             items = items,
             totalPages = totalPages,
-            currentPage = currentPage
+            currentPage = currentPage,
         )
     }
 }

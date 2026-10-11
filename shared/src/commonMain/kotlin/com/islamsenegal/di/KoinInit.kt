@@ -6,11 +6,10 @@ import org.koin.core.module.Module
 
 fun initKoin(
     additionalModules: List<Module> = emptyList(),
-    appDeclaration: KoinApplication.() -> Unit = {}
-): KoinApplication {
-    return startKoin {
+    appDeclaration: KoinApplication.() -> Unit = {},
+): KoinApplication =
+    startKoin {
         appDeclaration()
         modules(commonModule, platformModule)
         modules(additionalModules)
     }
-}

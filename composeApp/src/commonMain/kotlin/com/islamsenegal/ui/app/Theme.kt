@@ -75,180 +75,200 @@ data class AppExtendedColors(
     val shimmerBase: Color,
     val shimmerHighlight: Color,
     val tealSurface: Color,
-    val tealMuted: Color
+    val tealMuted: Color,
 )
 
-val LightExtendedColors = AppExtendedColors(
-    gradientStart = Color(0xFFEAF2E6),
-    gradientEnd = Color(0xFFF6FAF3),
-    accentOrange = GoldAccent,
-    accentOrangeLight = GoldLight,
-    cardBackground = CardWhite,
-    textSecondary = TextMedium,
-    textTertiary = TextLight,
-    shimmerBase = GreenMuted.copy(alpha = 0.3f),
-    shimmerHighlight = GreenMuted.copy(alpha = 0.1f),
-    tealSurface = GreenSurface,
-    tealMuted = GreenMuted
-)
+val LightExtendedColors =
+    AppExtendedColors(
+        gradientStart = Color(0xFFEAF2E6),
+        gradientEnd = Color(0xFFF6FAF3),
+        accentOrange = GoldAccent,
+        accentOrangeLight = GoldLight,
+        cardBackground = CardWhite,
+        textSecondary = TextMedium,
+        textTertiary = TextLight,
+        shimmerBase = GreenMuted.copy(alpha = 0.3f),
+        shimmerHighlight = GreenMuted.copy(alpha = 0.1f),
+        tealSurface = GreenSurface,
+        tealMuted = GreenMuted,
+    )
 
-val DarkExtendedColors = AppExtendedColors(
-    gradientStart = DarkBackground,
-    gradientEnd = Color(0xFF152A18),
-    accentOrange = GoldAccent,
-    accentOrangeLight = GoldLight,
-    cardBackground = DarkCard,
-    textSecondary = Color(0xFFB0C5B5),
-    textTertiary = Color(0xFF789A7C),
-    shimmerBase = Color(0xFF2C4A30),
-    shimmerHighlight = Color(0xFF1E3622),
-    tealSurface = Color(0xFF1A2C1E),
-    tealMuted = Color(0xFF254528)
-)
+val DarkExtendedColors =
+    AppExtendedColors(
+        gradientStart = DarkBackground,
+        gradientEnd = Color(0xFF152A18),
+        accentOrange = GoldAccent,
+        accentOrangeLight = GoldLight,
+        cardBackground = DarkCard,
+        textSecondary = Color(0xFFB0C5B5),
+        textTertiary = Color(0xFF789A7C),
+        shimmerBase = Color(0xFF2C4A30),
+        shimmerHighlight = Color(0xFF1E3622),
+        tealSurface = Color(0xFF1A2C1E),
+        tealMuted = Color(0xFF254528),
+    )
 
 val LocalExtendedColors = staticCompositionLocalOf { LightExtendedColors }
 
-private val LightColorScheme = lightColorScheme(
-    primary = GreenPrimary,
-    onPrimary = Color.White,
-    primaryContainer = GreenLight,
-    onPrimaryContainer = Color(0xFF002200),
-    secondary = GoldAccent,
-    onSecondary = Color.White,
-    secondaryContainer = GoldLight.copy(alpha = 0.2f),
-    background = SageBackground,
-    onBackground = TextDark,
-    surface = CardWhite,
-    onSurface = TextDark,
-    surfaceVariant = GreenSurface,
-    onSurfaceVariant = TextMedium,
-    outline = GreenMuted,
-    error = Color(0xFFD32F2F),
-    onError = Color.White,
-)
+private val LightColorScheme =
+    lightColorScheme(
+        primary = GreenPrimary,
+        onPrimary = Color.White,
+        primaryContainer = GreenLight,
+        onPrimaryContainer = Color(0xFF002200),
+        secondary = GoldAccent,
+        onSecondary = Color.White,
+        secondaryContainer = GoldLight.copy(alpha = 0.2f),
+        background = SageBackground,
+        onBackground = TextDark,
+        surface = CardWhite,
+        onSurface = TextDark,
+        surfaceVariant = GreenSurface,
+        onSurfaceVariant = TextMedium,
+        outline = GreenMuted,
+        error = Color(0xFFD32F2F),
+        onError = Color.White,
+    )
 
-private val DarkColorScheme = darkColorScheme(
-    primary = GreenPrimaryDark,
-    onPrimary = Color(0xFF003720),
-    primaryContainer = GreenDark,
-    onPrimaryContainer = GreenMuted,
-    secondary = GoldAccent,
-    onSecondary = Color.White,
-    secondaryContainer = GoldDark.copy(alpha = 0.3f),
-    background = DarkBackground,
-    onBackground = Color(0xFFE0E8E0),
-    surface = DarkSurface,
-    onSurface = Color(0xFFE0E8E0),
-    surfaceVariant = DarkCard,
-    onSurfaceVariant = Color(0xFFB0C5B5),
-    outline = Color(0xFF3A5A3E),
-    error = Color(0xFFEF5350),
-    onError = Color.White,
-)
+private val DarkColorScheme =
+    darkColorScheme(
+        primary = GreenPrimaryDark,
+        onPrimary = Color(0xFF003720),
+        primaryContainer = GreenDark,
+        onPrimaryContainer = GreenMuted,
+        secondary = GoldAccent,
+        onSecondary = Color.White,
+        secondaryContainer = GoldDark.copy(alpha = 0.3f),
+        background = DarkBackground,
+        onBackground = Color(0xFFE0E8E0),
+        surface = DarkSurface,
+        onSurface = Color(0xFFE0E8E0),
+        surfaceVariant = DarkCard,
+        onSurfaceVariant = Color(0xFFB0C5B5),
+        outline = Color(0xFF3A5A3E),
+        error = Color(0xFFEF5350),
+        onError = Color.White,
+    )
 
 @Composable
-private fun openSansFamily(): FontFamily = FontFamily(
-    Font(Res.font.opensans_regular, FontWeight.Normal),
-    Font(Res.font.opensans_medium, FontWeight.Medium),
-    Font(Res.font.opensans_semibold, FontWeight.SemiBold),
-    Font(Res.font.opensans_bold, FontWeight.Bold),
-)
+private fun openSansFamily(): FontFamily =
+    FontFamily(
+        Font(Res.font.opensans_regular, FontWeight.Normal),
+        Font(Res.font.opensans_medium, FontWeight.Medium),
+        Font(Res.font.opensans_semibold, FontWeight.SemiBold),
+        Font(Res.font.opensans_bold, FontWeight.Bold),
+    )
 
 @Composable
 private fun appTypography(): Typography {
     val fontFamily = openSansFamily()
     return Typography(
-        headlineLarge = TextStyle(
-            fontFamily = fontFamily,
-            fontSize = 32.sp,
-            fontWeight = FontWeight.Bold,
-            letterSpacing = (-0.5).sp,
-            lineHeight = 40.sp
-        ),
-        headlineMedium = TextStyle(
-            fontFamily = fontFamily,
-            fontSize = 26.sp,
-            fontWeight = FontWeight.Bold,
-            letterSpacing = (-0.3).sp,
-            lineHeight = 32.sp
-        ),
-        headlineSmall = TextStyle(
-            fontFamily = fontFamily,
-            fontSize = 22.sp,
-            fontWeight = FontWeight.SemiBold,
-            letterSpacing = (-0.2).sp,
-            lineHeight = 28.sp
-        ),
-        titleLarge = TextStyle(
-            fontFamily = fontFamily,
-            fontSize = 20.sp,
-            fontWeight = FontWeight.SemiBold,
-            letterSpacing = (-0.2).sp,
-            lineHeight = 26.sp
-        ),
-        titleMedium = TextStyle(
-            fontFamily = fontFamily,
-            fontSize = 17.sp,
-            fontWeight = FontWeight.SemiBold,
-            letterSpacing = (-0.3).sp,
-            lineHeight = 22.sp
-        ),
-        titleSmall = TextStyle(
-            fontFamily = fontFamily,
-            fontSize = 15.sp,
-            fontWeight = FontWeight.Medium,
-            letterSpacing = (-0.1).sp,
-            lineHeight = 20.sp
-        ),
-        bodyLarge = TextStyle(
-            fontFamily = fontFamily,
-            fontSize = 17.sp,
-            fontWeight = FontWeight.Normal,
-            letterSpacing = (-0.3).sp,
-            lineHeight = 24.sp
-        ),
-        bodyMedium = TextStyle(
-            fontFamily = fontFamily,
-            fontSize = 15.sp,
-            fontWeight = FontWeight.Normal,
-            letterSpacing = (-0.2).sp,
-            lineHeight = 20.sp
-        ),
-        bodySmall = TextStyle(
-            fontFamily = fontFamily,
-            fontSize = 13.sp,
-            fontWeight = FontWeight.Normal,
-            letterSpacing = 0.sp,
-            lineHeight = 18.sp
-        ),
-        labelLarge = TextStyle(
-            fontFamily = fontFamily,
-            fontSize = 15.sp,
-            fontWeight = FontWeight.Medium,
-            letterSpacing = (-0.1).sp,
-            lineHeight = 20.sp
-        ),
-        labelMedium = TextStyle(
-            fontFamily = fontFamily,
-            fontSize = 12.sp,
-            fontWeight = FontWeight.Medium,
-            letterSpacing = 0.1.sp,
-            lineHeight = 16.sp
-        ),
-        labelSmall = TextStyle(
-            fontFamily = fontFamily,
-            fontSize = 11.sp,
-            fontWeight = FontWeight.Medium,
-            letterSpacing = 0.1.sp,
-            lineHeight = 14.sp
-        )
+        headlineLarge =
+            TextStyle(
+                fontFamily = fontFamily,
+                fontSize = 32.sp,
+                fontWeight = FontWeight.Bold,
+                letterSpacing = (-0.5).sp,
+                lineHeight = 40.sp,
+            ),
+        headlineMedium =
+            TextStyle(
+                fontFamily = fontFamily,
+                fontSize = 26.sp,
+                fontWeight = FontWeight.Bold,
+                letterSpacing = (-0.3).sp,
+                lineHeight = 32.sp,
+            ),
+        headlineSmall =
+            TextStyle(
+                fontFamily = fontFamily,
+                fontSize = 22.sp,
+                fontWeight = FontWeight.SemiBold,
+                letterSpacing = (-0.2).sp,
+                lineHeight = 28.sp,
+            ),
+        titleLarge =
+            TextStyle(
+                fontFamily = fontFamily,
+                fontSize = 20.sp,
+                fontWeight = FontWeight.SemiBold,
+                letterSpacing = (-0.2).sp,
+                lineHeight = 26.sp,
+            ),
+        titleMedium =
+            TextStyle(
+                fontFamily = fontFamily,
+                fontSize = 17.sp,
+                fontWeight = FontWeight.SemiBold,
+                letterSpacing = (-0.3).sp,
+                lineHeight = 22.sp,
+            ),
+        titleSmall =
+            TextStyle(
+                fontFamily = fontFamily,
+                fontSize = 15.sp,
+                fontWeight = FontWeight.Medium,
+                letterSpacing = (-0.1).sp,
+                lineHeight = 20.sp,
+            ),
+        bodyLarge =
+            TextStyle(
+                fontFamily = fontFamily,
+                fontSize = 17.sp,
+                fontWeight = FontWeight.Normal,
+                letterSpacing = (-0.3).sp,
+                lineHeight = 24.sp,
+            ),
+        bodyMedium =
+            TextStyle(
+                fontFamily = fontFamily,
+                fontSize = 15.sp,
+                fontWeight = FontWeight.Normal,
+                letterSpacing = (-0.2).sp,
+                lineHeight = 20.sp,
+            ),
+        bodySmall =
+            TextStyle(
+                fontFamily = fontFamily,
+                fontSize = 13.sp,
+                fontWeight = FontWeight.Normal,
+                letterSpacing = 0.sp,
+                lineHeight = 18.sp,
+            ),
+        labelLarge =
+            TextStyle(
+                fontFamily = fontFamily,
+                fontSize = 15.sp,
+                fontWeight = FontWeight.Medium,
+                letterSpacing = (-0.1).sp,
+                lineHeight = 20.sp,
+            ),
+        labelMedium =
+            TextStyle(
+                fontFamily = fontFamily,
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Medium,
+                letterSpacing = 0.1.sp,
+                lineHeight = 16.sp,
+            ),
+        labelSmall =
+            TextStyle(
+                fontFamily = fontFamily,
+                fontSize = 11.sp,
+                fontWeight = FontWeight.Medium,
+                letterSpacing = 0.1.sp,
+                lineHeight = 14.sp,
+            ),
     )
 }
 
-class ThemeController(private val appPreferences: AppPreferences) {
-    val isDarkMode: MutableState<Boolean> = mutableStateOf(
-        appPreferences.getBoolean(PrefsKeys.DARK_MODE, false)
-    )
+class ThemeController(
+    private val appPreferences: AppPreferences,
+) {
+    val isDarkMode: MutableState<Boolean> =
+        mutableStateOf(
+            appPreferences.getBoolean(PrefsKeys.DARK_MODE, false),
+        )
 
     fun toggleDarkMode() {
         val newValue = !isDarkMode.value
@@ -262,14 +282,15 @@ class ThemeController(private val appPreferences: AppPreferences) {
     }
 }
 
-val LocalThemeController = staticCompositionLocalOf<ThemeController> {
-    error("No ThemeController provided")
-}
+val LocalThemeController =
+    staticCompositionLocalOf<ThemeController> {
+        error("No ThemeController provided")
+    }
 
 @Composable
 fun IslamSenegalTheme(
     themeController: ThemeController? = null,
-    content: @Composable () -> Unit
+    content: @Composable () -> Unit,
 ) {
     val darkTheme = themeController?.isDarkMode?.value ?: isSystemInDarkTheme()
     val colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme
@@ -279,22 +300,22 @@ fun IslamSenegalTheme(
     if (themeController != null) {
         androidx.compose.runtime.CompositionLocalProvider(
             LocalExtendedColors provides extendedColors,
-            LocalThemeController provides themeController
+            LocalThemeController provides themeController,
         ) {
             MaterialTheme(
                 colorScheme = colorScheme,
                 typography = typography,
-                content = content
+                content = content,
             )
         }
     } else {
         androidx.compose.runtime.CompositionLocalProvider(
-            LocalExtendedColors provides extendedColors
+            LocalExtendedColors provides extendedColors,
         ) {
             MaterialTheme(
                 colorScheme = colorScheme,
                 typography = typography,
-                content = content
+                content = content,
             )
         }
     }
@@ -310,7 +331,7 @@ object AppTheme {
 fun backgroundGradient(isDark: Boolean): Brush {
     val colors = if (isDark) DarkExtendedColors else LightExtendedColors
     return Brush.verticalGradient(
-        colors = listOf(colors.gradientStart, colors.gradientEnd)
+        colors = listOf(colors.gradientStart, colors.gradientEnd),
     )
 }
 
@@ -318,6 +339,6 @@ fun backgroundGradient(isDark: Boolean): Brush {
 fun appBackgroundGradient(): Brush {
     val ext = AppTheme.extendedColors
     return Brush.verticalGradient(
-        colors = listOf(ext.gradientStart, ext.gradientEnd)
+        colors = listOf(ext.gradientStart, ext.gradientEnd),
     )
 }

@@ -9,24 +9,23 @@ import com.islamsenegal.data.paging.CategoryTracksPagingSource
 import com.islamsenegal.data.remote.IslamSenegalApi
 import kotlinx.coroutines.flow.Flow
 
-class CategoryRepository(private val api: IslamSenegalApi) {
-
+class CategoryRepository(
+    private val api: IslamSenegalApi,
+) {
     companion object {
         private const val PAGE_SIZE = 20
     }
 
-    suspend fun getCategories(): List<Category> {
-        return api.fetchCategories()
-    }
+    suspend fun getCategories(): List<Category> = api.fetchCategories()
 
-    fun getTracksByCategory(categoryId: Int): Flow<PagingData<AudioTrack>> {
-        return Pager(
-            config = PagingConfig(
-                pageSize = PAGE_SIZE,
-                prefetchDistance = PAGE_SIZE / 2,
-                enablePlaceholders = false
-            ),
-            pagingSourceFactory = { CategoryTracksPagingSource(api, categoryId) }
+    fun getTracksByCategory(categoryId: Int): Flow<PagingData<AudioTrack>> =
+        Pager(
+            config =
+                PagingConfig(
+                    pageSize = PAGE_SIZE,
+                    prefetchDistance = PAGE_SIZE / 2,
+                    enablePlaceholders = false,
+                ),
+            pagingSourceFactory = { CategoryTracksPagingSource(api, categoryId) },
         ).flow
-    }
 }

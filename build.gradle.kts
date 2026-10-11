@@ -8,4 +8,17 @@ plugins {
     alias(libs.plugins.sqldelight) apply false
     alias(libs.plugins.google.services) apply false
     alias(libs.plugins.firebase.crashlytics) apply false
+    alias(libs.plugins.ktlint) apply false
+}
+
+subprojects {
+    apply(plugin = rootProject.libs.plugins.ktlint.get().pluginId)
+
+    configure<org.jlleitschuh.gradle.ktlint.KtlintExtension> {
+        version.set(rootProject.libs.versions.ktlint.cli.get())
+        filter {
+            // Generated sources (Compose resources, SQLDelight, BuildKonfig...)
+            exclude { it.file.path.contains("${File.separator}build${File.separator}") }
+        }
+    }
 }

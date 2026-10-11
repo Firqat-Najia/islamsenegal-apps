@@ -5,7 +5,5 @@ import com.islamsenegal.platform.getPlatform
 class Greeting {
     private val platform = getPlatform()
 
-    fun greet(): String {
-        return "Islam Sénégal — ${platform.name}"
-    }
+    fun greet(): String = "Islam Sénégal — ${platform.name}"
 }

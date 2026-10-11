@@ -13,12 +13,12 @@ import kotlinx.coroutines.flow.Flow
 class FatawaDetailsViewModel(
     private val tagId: Int,
     trackRepository: TrackRepository,
-    private val playerController: AudioPlayerController
+    private val playerController: AudioPlayerController,
 ) : ViewModel() {
-
-    val tracks: Flow<PagingData<AudioTrack>> = trackRepository
-        .getFatawaDetails(tagId)
-        .cachedIn(viewModelScope)
+    val tracks: Flow<PagingData<AudioTrack>> =
+        trackRepository
+            .getFatawaDetails(tagId)
+            .cachedIn(viewModelScope)
 
     fun onTrackClicked(track: AudioTrack) {
         playerController.loadTrack(track.toPlayerTrack())

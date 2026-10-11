@@ -16,7 +16,7 @@ import androidx.compose.ui.unit.sp
 fun YouTubeScreen(
     videoId: String,
     onBack: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     Scaffold(
         topBar = {
@@ -26,18 +26,21 @@ fun YouTubeScreen(
                     IconButton(onClick = onBack) {
                         Text("\u2190", fontSize = 20.sp)
                     }
-                }
+                },
             )
         },
-        modifier = modifier
+        modifier = modifier,
     ) { padding ->
         // Platform-specific YouTube player will be added in Phase 9
         YouTubePlayerView(
             videoId = videoId,
-            modifier = Modifier.fillMaxSize().padding(padding)
+            modifier = Modifier.fillMaxSize().padding(padding),
         )
     }
 }
 
 @Composable
-expect fun YouTubePlayerView(videoId: String, modifier: Modifier = Modifier)
+expect fun YouTubePlayerView(
+    videoId: String,
+    modifier: Modifier = Modifier,
+)

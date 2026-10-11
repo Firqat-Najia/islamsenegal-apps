@@ -26,7 +26,7 @@ import org.koin.compose.viewmodel.koinViewModel
 fun QuranListScreen(
     onPlaylistClick: (playlistId: Int, playlistTitle: String) -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: QuranListViewModel = koinViewModel()
+    viewModel: QuranListViewModel = koinViewModel(),
 ) {
     val pagingItems = viewModel.quranReciters.collectAsLazyPagingItems()
     val loadState = pagingItems.loadState
@@ -38,7 +38,7 @@ fun QuranListScreen(
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.onBackground,
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
         )
 
         when {
@@ -48,7 +48,7 @@ fun QuranListScreen(
                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
-                    modifier = Modifier.fillMaxSize()
+                    modifier = Modifier.fillMaxSize(),
                 ) {
                     items(6) { ShimmerGridItem() }
                 }
@@ -58,7 +58,7 @@ fun QuranListScreen(
                 val error = (loadState.refresh as androidx.paging.LoadState.Error).error
                 ErrorView(
                     message = error.message,
-                    onRetry = { pagingItems.retry() }
+                    onRetry = { pagingItems.retry() },
                 )
             }
 
@@ -68,11 +68,11 @@ fun QuranListScreen(
                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
-                    modifier = Modifier.fillMaxSize()
+                    modifier = Modifier.fillMaxSize(),
                 ) {
                     items(
                         count = pagingItems.itemCount,
-                        key = { index -> index }
+                        key = { index -> index },
                     ) { index ->
                         val playlist = pagingItems[index]
                         playlist?.let {
@@ -81,9 +81,9 @@ fun QuranListScreen(
                                 onClick = {
                                     onPlaylistClick(
                                         it.id ?: 0,
-                                        it.title ?: it.name ?: ""
+                                        it.title ?: it.name ?: "",
                                     )
-                                }
+                                },
                             )
                         }
                     }

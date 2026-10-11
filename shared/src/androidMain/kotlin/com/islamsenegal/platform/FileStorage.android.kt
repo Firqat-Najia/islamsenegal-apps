@@ -3,7 +3,9 @@ package com.islamsenegal.platform
 import android.content.Context
 import java.io.File
 
-actual class FileStorage(private val context: Context) {
+actual class FileStorage(
+    private val context: Context,
+) {
     actual fun getDownloadsDirectory(): String {
         val dir = File(context.filesDir, "audio_downloads")
         if (!dir.exists()) dir.mkdirs()

@@ -28,7 +28,7 @@ import org.koin.compose.viewmodel.koinViewModel
 fun FatawaListScreen(
     onCategoryClick: (tagId: Int, categoryName: String) -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: FatawaListViewModel = koinViewModel()
+    viewModel: FatawaListViewModel = koinViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsState()
 
@@ -39,7 +39,7 @@ fun FatawaListScreen(
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.onBackground,
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
         )
 
         when {
@@ -49,7 +49,7 @@ fun FatawaListScreen(
                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
-                    modifier = Modifier.fillMaxSize()
+                    modifier = Modifier.fillMaxSize(),
                 ) {
                     items(6) { ShimmerGridItem() }
                 }
@@ -58,7 +58,7 @@ fun FatawaListScreen(
             uiState.error != null -> {
                 ErrorView(
                     message = uiState.error,
-                    onRetry = { viewModel.loadCategories() }
+                    onRetry = { viewModel.loadCategories() },
                 )
             }
 
@@ -68,20 +68,20 @@ fun FatawaListScreen(
                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
-                    modifier = Modifier.fillMaxSize()
+                    modifier = Modifier.fillMaxSize(),
                 ) {
                     items(
                         items = uiState.categories,
-                        key = { it.id ?: 0 }
+                        key = { it.id ?: 0 },
                     ) { category ->
                         PlaylistGridItem(
                             playlist = category,
                             onClick = {
                                 onCategoryClick(
                                     category.id ?: 0,
-                                    category.name ?: category.title ?: ""
+                                    category.name ?: category.title ?: "",
                                 )
-                            }
+                            },
                         )
                     }
                 }

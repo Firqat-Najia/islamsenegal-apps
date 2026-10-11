@@ -56,7 +56,7 @@ import org.jetbrains.compose.resources.stringResource
 fun MiniPlayerBar(
     playerController: AudioPlayerController,
     onExpandClick: () -> Unit = {},
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     val currentTrack by playerController.currentTrack.collectAsState()
     val isPlaying by playerController.isPlaying.collectAsState()
@@ -69,74 +69,79 @@ fun MiniPlayerBar(
     val rawProgress = if (durationMs > 0) progressMs.toFloat() / durationMs.toFloat() else 0f
     val animatedProgress by animateFloatAsState(
         targetValue = rawProgress.coerceIn(0f, 1f),
-        animationSpec = tween(durationMillis = 300)
+        animationSpec = tween(durationMillis = 300),
     )
 
     AnimatedVisibility(
         visible = isVisible,
         enter = slideInVertically(initialOffsetY = { it }),
         exit = slideOutVertically(targetOffsetY = { it }),
-        modifier = modifier
+        modifier = modifier,
     ) {
         Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 6.dp)
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 6.dp),
         ) {
             // Floating card — green background
             Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .shadow(
-                        elevation = 8.dp,
-                        shape = RoundedCornerShape(16.dp),
-                        ambientColor = Color.Black.copy(alpha = 0.1f),
-                        spotColor = Color.Black.copy(alpha = 0.08f)
-                    )
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(GreenDark)
-                    .clickable(onClick = onExpandClick)
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .shadow(
+                            elevation = 8.dp,
+                            shape = RoundedCornerShape(16.dp),
+                            ambientColor = Color.Black.copy(alpha = 0.1f),
+                            spotColor = Color.Black.copy(alpha = 0.08f),
+                        ).clip(RoundedCornerShape(16.dp))
+                        .background(GreenDark)
+                        .clickable(onClick = onExpandClick),
             ) {
                 // Progress bar at top — gold on translucent white
                 Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(5.dp)
-                        .background(Color.White.copy(alpha = 0.2f))
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .height(5.dp)
+                            .background(Color.White.copy(alpha = 0.2f)),
                 ) {
                     Box(
-                        modifier = Modifier
-                            .fillMaxWidth(animatedProgress)
-                            .height(5.dp)
-                            .background(
-                                GoldAccent,
-                                RoundedCornerShape(bottomEnd = 3.dp)
-                            )
+                        modifier =
+                            Modifier
+                                .fillMaxWidth(animatedProgress)
+                                .height(5.dp)
+                                .background(
+                                    GoldAccent,
+                                    RoundedCornerShape(bottomEnd = 3.dp),
+                                ),
                     )
                 }
 
                 Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(start = 12.dp, end = 4.dp, top = 10.dp, bottom = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(start = 12.dp, end = 4.dp, top = 10.dp, bottom = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
                     // Artwork — rounded square
                     currentTrack?.artworkUrl?.let { url ->
                         AsyncImage(
                             model = url,
                             contentDescription = null,
-                            modifier = Modifier
-                                .size(46.dp)
-                                .clip(RoundedCornerShape(10.dp)),
-                            contentScale = ContentScale.Crop
+                            modifier =
+                                Modifier
+                                    .size(46.dp)
+                                    .clip(RoundedCornerShape(10.dp)),
+                            contentScale = ContentScale.Crop,
                         )
                         Spacer(Modifier.width(12.dp))
                     }
 
                     // Title and artist
                     Column(
-                        modifier = Modifier.weight(1f)
+                        modifier = Modifier.weight(1f),
                     ) {
                         Text(
                             text = currentTrack?.title ?: "",
@@ -144,12 +149,13 @@ fun MiniPlayerBar(
                             fontWeight = FontWeight.SemiBold,
                             maxLines = 1,
                             color = Color.White,
-                            modifier = Modifier.basicMarquee(
-                                iterations = Int.MAX_VALUE,
-                                repeatDelayMillis = 2000,
-                                initialDelayMillis = 3000,
-                                velocity = 30.dp
-                            )
+                            modifier =
+                                Modifier.basicMarquee(
+                                    iterations = Int.MAX_VALUE,
+                                    repeatDelayMillis = 2000,
+                                    initialDelayMillis = 3000,
+                                    velocity = 30.dp,
+                                ),
                         )
                         if (!currentTrack?.artist.isNullOrBlank()) {
                             Spacer(Modifier.height(2.dp))
@@ -157,7 +163,7 @@ fun MiniPlayerBar(
                                 text = currentTrack?.artist ?: "",
                                 style = MaterialTheme.typography.labelSmall,
                                 maxLines = 1,
-                                color = Color.White.copy(alpha = 0.7f)
+                                color = Color.White.copy(alpha = 0.7f),
                             )
                         }
                     }
@@ -167,33 +173,36 @@ fun MiniPlayerBar(
                     // Play/pause button — white circle with green icon
                     IconButton(
                         onClick = { playerController.togglePlayPause() },
-                        modifier = Modifier
-                            .size(42.dp)
-                            .clip(CircleShape)
-                            .background(Color.White),
-                        colors = IconButtonDefaults.iconButtonColors(
-                            contentColor = GreenDark
-                        )
+                        modifier =
+                            Modifier
+                                .size(42.dp)
+                                .clip(CircleShape)
+                                .background(Color.White),
+                        colors =
+                            IconButtonDefaults.iconButtonColors(
+                                contentColor = GreenDark,
+                            ),
                     ) {
                         Icon(
                             imageVector = if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
-                            contentDescription = stringResource(
-                                if (isPlaying) Res.string.pause else Res.string.play
-                            ),
-                            modifier = Modifier.size(24.dp)
+                            contentDescription =
+                                stringResource(
+                                    if (isPlaying) Res.string.pause else Res.string.play,
+                                ),
+                            modifier = Modifier.size(24.dp),
                         )
                     }
 
                     // Skip next button
                     IconButton(
                         onClick = { playerController.skipToNext() },
-                        modifier = Modifier.size(42.dp)
+                        modifier = Modifier.size(42.dp),
                     ) {
                         Icon(
                             imageVector = Icons.Default.SkipNext,
                             contentDescription = stringResource(Res.string.skip_next),
                             tint = Color.White.copy(alpha = 0.6f),
-                            modifier = Modifier.size(24.dp)
+                            modifier = Modifier.size(24.dp),
                         )
                     }
                 }

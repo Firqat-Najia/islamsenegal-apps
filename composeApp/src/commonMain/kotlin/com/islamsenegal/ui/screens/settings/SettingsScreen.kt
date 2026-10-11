@@ -39,8 +39,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.islamsenegal.shared.Res
 import com.islamsenegal.platform.ShareHandler
+import com.islamsenegal.shared.Res
 import com.islamsenegal.shared.about
 import com.islamsenegal.shared.back
 import com.islamsenegal.shared.dark_mode
@@ -60,7 +60,7 @@ fun SettingsScreen(
     onBack: () -> Unit,
     onDownloadsClick: () -> Unit = {},
     onAboutClick: () -> Unit = {},
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     val themeController = LocalThemeController.current
     val isDark = themeController.isDarkMode.value
@@ -76,7 +76,7 @@ fun SettingsScreen(
                     Text(
                         stringResource(Res.string.settings),
                         fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary
+                        color = MaterialTheme.colorScheme.primary,
                     )
                 },
                 navigationIcon = {
@@ -84,95 +84,101 @@ fun SettingsScreen(
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = stringResource(Res.string.back),
-                            tint = MaterialTheme.colorScheme.primary
+                            tint = MaterialTheme.colorScheme.primary,
                         )
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color.Transparent
-                )
+                colors =
+                    TopAppBarDefaults.topAppBarColors(
+                        containerColor = Color.Transparent,
+                    ),
             )
         },
         containerColor = Color.Transparent,
-        modifier = modifier
+        modifier = modifier,
     ) { padding ->
         Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(brush = appBackgroundGradient())
-                .padding(padding)
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .background(brush = appBackgroundGradient())
+                    .padding(padding),
         ) {
             Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(16.dp)
+                modifier =
+                    Modifier
+                        .fillMaxSize()
+                        .padding(16.dp),
             ) {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(20.dp),
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surface
-                    ),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                    colors =
+                        CardDefaults.cardColors(
+                            containerColor = MaterialTheme.colorScheme.surface,
+                        ),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
                 ) {
                     Column(modifier = Modifier.padding(vertical = 4.dp)) {
                         // Dark mode toggle
                         Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 16.dp, vertical = 14.dp),
-                            verticalAlignment = Alignment.CenterVertically
+                            modifier =
+                                Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                            verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Icon(
                                 imageVector = Icons.Default.DarkMode,
                                 contentDescription = null,
                                 modifier = Modifier.size(22.dp),
-                                tint = extended.textSecondary
+                                tint = extended.textSecondary,
                             )
                             Spacer(Modifier.width(14.dp))
                             Text(
                                 text = stringResource(Res.string.dark_mode),
                                 style = MaterialTheme.typography.bodyLarge,
                                 fontWeight = FontWeight.Medium,
-                                modifier = Modifier.weight(1f)
+                                modifier = Modifier.weight(1f),
                             )
                             Switch(
                                 checked = isDark,
                                 onCheckedChange = { themeController.setDarkMode(it) },
-                                colors = SwitchDefaults.colors(
-                                    checkedTrackColor = MaterialTheme.colorScheme.primary,
-                                    checkedThumbColor = Color.White
-                                )
+                                colors =
+                                    SwitchDefaults.colors(
+                                        checkedTrackColor = MaterialTheme.colorScheme.primary,
+                                        checkedThumbColor = Color.White,
+                                    ),
                             )
                         }
 
                         HorizontalDivider(
                             modifier = Modifier.padding(horizontal = 52.dp),
-                            color = MaterialTheme.colorScheme.outline.copy(alpha = 0.2f)
+                            color = MaterialTheme.colorScheme.outline.copy(alpha = 0.2f),
                         )
 
                         // Downloads
                         SettingsNavRow(
                             icon = Icons.Default.Download,
                             label = stringResource(Res.string.downloads),
-                            onClick = onDownloadsClick
+                            onClick = onDownloadsClick,
                         )
 
                         HorizontalDivider(
                             modifier = Modifier.padding(horizontal = 52.dp),
-                            color = MaterialTheme.colorScheme.outline.copy(alpha = 0.2f)
+                            color = MaterialTheme.colorScheme.outline.copy(alpha = 0.2f),
                         )
 
                         // About
                         SettingsNavRow(
                             icon = Icons.Default.Info,
                             label = stringResource(Res.string.about),
-                            onClick = onAboutClick
+                            onClick = onAboutClick,
                         )
 
                         HorizontalDivider(
                             modifier = Modifier.padding(horizontal = 52.dp),
-                            color = MaterialTheme.colorScheme.outline.copy(alpha = 0.2f)
+                            color = MaterialTheme.colorScheme.outline.copy(alpha = 0.2f),
                         )
 
                         // Share app
@@ -180,7 +186,7 @@ fun SettingsScreen(
                             icon = Icons.Default.Share,
                             label = shareAppTitle,
                             onClick = { shareHandler.share(shareAppTitle, shareAppMessage) },
-                            showArrow = false
+                            showArrow = false,
                         )
                     }
                 }
@@ -194,36 +200,37 @@ private fun SettingsNavRow(
     icon: ImageVector,
     label: String,
     onClick: () -> Unit,
-    showArrow: Boolean = true
+    showArrow: Boolean = true,
 ) {
     val extended = AppTheme.extendedColors
 
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 14.dp),
-        verticalAlignment = Alignment.CenterVertically
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .clickable(onClick = onClick)
+                .padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
             imageVector = icon,
             contentDescription = null,
             modifier = Modifier.size(22.dp),
-            tint = extended.textSecondary
+            tint = extended.textSecondary,
         )
         Spacer(Modifier.width(14.dp))
         Text(
             text = label,
             style = MaterialTheme.typography.bodyLarge,
             fontWeight = FontWeight.Medium,
-            modifier = Modifier.weight(1f)
+            modifier = Modifier.weight(1f),
         )
         if (showArrow) {
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
                 contentDescription = null,
                 modifier = Modifier.size(22.dp),
-                tint = extended.textTertiary
+                tint = extended.textTertiary,
             )
         }
     }

@@ -14,14 +14,15 @@ import org.koin.android.ext.koin.androidLogger
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 
-class MainApplication : Application(), KoinComponent {
-
+class MainApplication :
+    Application(),
+    KoinComponent {
     private val api: IslamSenegalApi by inject()
 
     override fun onCreate() {
         super.onCreate()
         initKoin(
-            additionalModules = listOf(viewModelModule)
+            additionalModules = listOf(viewModelModule),
         ) {
             androidLogger()
             androidContext(this@MainApplication)

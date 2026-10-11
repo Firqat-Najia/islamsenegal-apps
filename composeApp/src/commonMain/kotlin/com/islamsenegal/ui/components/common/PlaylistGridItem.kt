@@ -34,45 +34,49 @@ import org.jetbrains.compose.resources.stringResource
 fun PlaylistGridItem(
     playlist: Playlist,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .aspectRatio(1.1f)
-            .clip(RoundedCornerShape(16.dp))
-            .clickable(onClick = onClick)
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .aspectRatio(1.1f)
+                .clip(RoundedCornerShape(16.dp))
+                .clickable(onClick = onClick),
     ) {
         // Background image
         AsyncImage(
             model = playlist.coverUrl,
             contentDescription = playlist.title ?: playlist.name,
             modifier = Modifier.fillMaxSize(),
-            contentScale = ContentScale.Crop
+            contentScale = ContentScale.Crop,
         )
 
         // Bottom gradient overlay
         Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(
-                    Brush.verticalGradient(
-                        colors = listOf(
-                            Color.Transparent,
-                            Color.Transparent,
-                            TealDark.copy(alpha = 0.85f)
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .background(
+                        Brush.verticalGradient(
+                            colors =
+                                listOf(
+                                    Color.Transparent,
+                                    Color.Transparent,
+                                    TealDark.copy(alpha = 0.85f),
+                                ),
+                            startY = 0f,
+                            endY = Float.POSITIVE_INFINITY,
                         ),
-                        startY = 0f,
-                        endY = Float.POSITIVE_INFINITY
-                    )
-                )
+                    ),
         )
 
         // Title + track count at bottom
         Column(
-            modifier = Modifier
-                .align(Alignment.BottomStart)
-                .padding(10.dp)
+            modifier =
+                Modifier
+                    .align(Alignment.BottomStart)
+                    .padding(10.dp),
         ) {
             Text(
                 text = playlist.title ?: playlist.name ?: "",
@@ -80,7 +84,7 @@ fun PlaylistGridItem(
                 fontWeight = FontWeight.Bold,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
-                color = Color.White
+                color = Color.White,
             )
             playlist.trackCount?.let { count ->
                 if (count > 0) {
@@ -88,7 +92,7 @@ fun PlaylistGridItem(
                     Text(
                         text = stringResource(Res.string.tracks_count, count),
                         style = MaterialTheme.typography.labelSmall,
-                        color = Color.White.copy(alpha = 0.7f)
+                        color = Color.White.copy(alpha = 0.7f),
                     )
                 }
             }

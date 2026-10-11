@@ -1,27 +1,19 @@
 package com.islamsenegal.ui.screens.home
 
 import androidx.compose.foundation.background
-// Dark mode controlled by ThemeController
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.QuestionAnswer
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.QuestionAnswer
@@ -41,7 +33,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
@@ -49,23 +40,23 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.islamsenegal.player.AudioPlayerController
-import com.islamsenegal.ui.components.player.MiniPlayerBar
 import com.islamsenegal.shared.Res
 import com.islamsenegal.shared.app_name
 import com.islamsenegal.shared.search
 import com.islamsenegal.shared.settings
-import org.koin.compose.koinInject
 import com.islamsenegal.shared.tab_fatawa
 import com.islamsenegal.shared.tab_favorites
 import com.islamsenegal.shared.tab_home
 import com.islamsenegal.shared.tab_quran
 import com.islamsenegal.ui.app.AppTheme
 import com.islamsenegal.ui.app.appBackgroundGradient
+import com.islamsenegal.ui.components.player.MiniPlayerBar
 import com.islamsenegal.ui.screens.fatawa.FatawaListScreen
 import com.islamsenegal.ui.screens.favorites.FavoritesTabContent
 import com.islamsenegal.ui.screens.postlist.PostListScreen
 import com.islamsenegal.ui.screens.quran.QuranListScreen
 import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.koinInject
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -78,7 +69,7 @@ fun HomeScreen(
     onSearchClick: () -> Unit = {},
     onExpandPlayerClick: () -> Unit = {},
     modifier: Modifier = Modifier,
-    playerController: AudioPlayerController = koinInject()
+    playerController: AudioPlayerController = koinInject(),
 ) {
     var selectedTab by rememberSaveable { mutableIntStateOf(0) }
     val extended = AppTheme.extendedColors
@@ -90,7 +81,7 @@ fun HomeScreen(
                     Text(
                         text = stringResource(Res.string.app_name),
                         fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary
+                        color = MaterialTheme.colorScheme.primary,
                     )
                 },
                 actions = {
@@ -98,145 +89,158 @@ fun HomeScreen(
                         Icon(
                             imageVector = Icons.Default.Search,
                             contentDescription = stringResource(Res.string.search),
-                            tint = extended.textSecondary
+                            tint = extended.textSecondary,
                         )
                     }
                     IconButton(onClick = onSettingsClick) {
                         Icon(
                             imageVector = Icons.Default.Settings,
                             contentDescription = stringResource(Res.string.settings),
-                            tint = extended.textSecondary
+                            tint = extended.textSecondary,
                         )
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color.Transparent
-                )
+                colors =
+                    TopAppBarDefaults.topAppBarColors(
+                        containerColor = Color.Transparent,
+                    ),
             )
         },
         bottomBar = {
             Column {
                 MiniPlayerBar(
                     playerController = playerController,
-                    onExpandClick = onExpandPlayerClick
+                    onExpandClick = onExpandPlayerClick,
                 )
                 NavigationBar(
-                containerColor = MaterialTheme.colorScheme.surface,
-                tonalElevation = 0.dp,
-                modifier = Modifier
-                    .shadow(
-                        elevation = 8.dp,
-                        shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
+                    containerColor = MaterialTheme.colorScheme.surface,
+                    tonalElevation = 0.dp,
+                    modifier =
+                        Modifier
+                            .shadow(
+                                elevation = 8.dp,
+                                shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
+                            ).clip(RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)),
+                ) {
+                    NavigationBarItem(
+                        selected = selectedTab == 0,
+                        onClick = { selectedTab = 0 },
+                        icon = {
+                            Icon(
+                                imageVector = if (selectedTab == 0) Icons.Filled.Home else Icons.Outlined.Home,
+                                contentDescription = stringResource(Res.string.tab_home),
+                            )
+                        },
+                        label = {
+                            Text(
+                                stringResource(Res.string.tab_home),
+                                fontWeight = if (selectedTab == 0) FontWeight.SemiBold else FontWeight.Normal,
+                            )
+                        },
+                        alwaysShowLabel = true,
+                        colors =
+                            NavigationBarItemDefaults.colors(
+                                selectedIconColor = MaterialTheme.colorScheme.primary,
+                                selectedTextColor = MaterialTheme.colorScheme.primary,
+                                indicatorColor = extended.tealSurface,
+                                unselectedIconColor = extended.textTertiary,
+                                unselectedTextColor = extended.textTertiary,
+                            ),
                     )
-                    .clip(RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp))
-            ) {
-                NavigationBarItem(
-                    selected = selectedTab == 0,
-                    onClick = { selectedTab = 0 },
-                    icon = {
-                        Icon(
-                            imageVector = if (selectedTab == 0) Icons.Filled.Home else Icons.Outlined.Home,
-                            contentDescription = stringResource(Res.string.tab_home)
-                        )
-                    },
-                    label = {
-                        Text(
-                            stringResource(Res.string.tab_home),
-                            fontWeight = if (selectedTab == 0) FontWeight.SemiBold else FontWeight.Normal
-                        )
-                    },
-                    alwaysShowLabel = true,
-                    colors = NavigationBarItemDefaults.colors(
-                        selectedIconColor = MaterialTheme.colorScheme.primary,
-                        selectedTextColor = MaterialTheme.colorScheme.primary,
-                        indicatorColor = extended.tealSurface,
-                        unselectedIconColor = extended.textTertiary,
-                        unselectedTextColor = extended.textTertiary
+                    NavigationBarItem(
+                        selected = selectedTab == 1,
+                        onClick = { selectedTab = 1 },
+                        icon = {
+                            Icon(
+                                imageVector =
+                                    if (selectedTab ==
+                                        1
+                                    ) {
+                                        Icons.AutoMirrored.Filled.MenuBook
+                                    } else {
+                                        Icons.AutoMirrored.Outlined.MenuBook
+                                    },
+                                contentDescription = stringResource(Res.string.tab_quran),
+                            )
+                        },
+                        label = {
+                            Text(
+                                stringResource(Res.string.tab_quran),
+                                fontWeight = if (selectedTab == 1) FontWeight.SemiBold else FontWeight.Normal,
+                            )
+                        },
+                        alwaysShowLabel = true,
+                        colors =
+                            NavigationBarItemDefaults.colors(
+                                selectedIconColor = MaterialTheme.colorScheme.primary,
+                                selectedTextColor = MaterialTheme.colorScheme.primary,
+                                indicatorColor = extended.tealSurface,
+                                unselectedIconColor = extended.textTertiary,
+                                unselectedTextColor = extended.textTertiary,
+                            ),
                     )
-                )
-                NavigationBarItem(
-                    selected = selectedTab == 1,
-                    onClick = { selectedTab = 1 },
-                    icon = {
-                        Icon(
-                            imageVector = if (selectedTab == 1) Icons.AutoMirrored.Filled.MenuBook else Icons.AutoMirrored.Outlined.MenuBook,
-                            contentDescription = stringResource(Res.string.tab_quran)
-                        )
-                    },
-                    label = {
-                        Text(
-                            stringResource(Res.string.tab_quran),
-                            fontWeight = if (selectedTab == 1) FontWeight.SemiBold else FontWeight.Normal
-                        )
-                    },
-                    alwaysShowLabel = true,
-                    colors = NavigationBarItemDefaults.colors(
-                        selectedIconColor = MaterialTheme.colorScheme.primary,
-                        selectedTextColor = MaterialTheme.colorScheme.primary,
-                        indicatorColor = extended.tealSurface,
-                        unselectedIconColor = extended.textTertiary,
-                        unselectedTextColor = extended.textTertiary
+                    NavigationBarItem(
+                        selected = selectedTab == 2,
+                        onClick = { selectedTab = 2 },
+                        icon = {
+                            Icon(
+                                imageVector = if (selectedTab == 2) Icons.Filled.QuestionAnswer else Icons.Outlined.QuestionAnswer,
+                                contentDescription = stringResource(Res.string.tab_fatawa),
+                            )
+                        },
+                        label = {
+                            Text(
+                                stringResource(Res.string.tab_fatawa),
+                                fontWeight = if (selectedTab == 2) FontWeight.SemiBold else FontWeight.Normal,
+                            )
+                        },
+                        alwaysShowLabel = true,
+                        colors =
+                            NavigationBarItemDefaults.colors(
+                                selectedIconColor = MaterialTheme.colorScheme.primary,
+                                selectedTextColor = MaterialTheme.colorScheme.primary,
+                                indicatorColor = extended.tealSurface,
+                                unselectedIconColor = extended.textTertiary,
+                                unselectedTextColor = extended.textTertiary,
+                            ),
                     )
-                )
-                NavigationBarItem(
-                    selected = selectedTab == 2,
-                    onClick = { selectedTab = 2 },
-                    icon = {
-                        Icon(
-                            imageVector = if (selectedTab == 2) Icons.Filled.QuestionAnswer else Icons.Outlined.QuestionAnswer,
-                            contentDescription = stringResource(Res.string.tab_fatawa)
-                        )
-                    },
-                    label = {
-                        Text(
-                            stringResource(Res.string.tab_fatawa),
-                            fontWeight = if (selectedTab == 2) FontWeight.SemiBold else FontWeight.Normal
-                        )
-                    },
-                    alwaysShowLabel = true,
-                    colors = NavigationBarItemDefaults.colors(
-                        selectedIconColor = MaterialTheme.colorScheme.primary,
-                        selectedTextColor = MaterialTheme.colorScheme.primary,
-                        indicatorColor = extended.tealSurface,
-                        unselectedIconColor = extended.textTertiary,
-                        unselectedTextColor = extended.textTertiary
+                    NavigationBarItem(
+                        selected = selectedTab == 3,
+                        onClick = { selectedTab = 3 },
+                        icon = {
+                            Icon(
+                                imageVector = if (selectedTab == 3) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
+                                contentDescription = stringResource(Res.string.tab_favorites),
+                            )
+                        },
+                        label = {
+                            Text(
+                                stringResource(Res.string.tab_favorites),
+                                fontWeight = if (selectedTab == 3) FontWeight.SemiBold else FontWeight.Normal,
+                            )
+                        },
+                        alwaysShowLabel = true,
+                        colors =
+                            NavigationBarItemDefaults.colors(
+                                selectedIconColor = MaterialTheme.colorScheme.primary,
+                                selectedTextColor = MaterialTheme.colorScheme.primary,
+                                indicatorColor = extended.tealSurface,
+                                unselectedIconColor = extended.textTertiary,
+                                unselectedTextColor = extended.textTertiary,
+                            ),
                     )
-                )
-                NavigationBarItem(
-                    selected = selectedTab == 3,
-                    onClick = { selectedTab = 3 },
-                    icon = {
-                        Icon(
-                            imageVector = if (selectedTab == 3) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
-                            contentDescription = stringResource(Res.string.tab_favorites)
-                        )
-                    },
-                    label = {
-                        Text(
-                            stringResource(Res.string.tab_favorites),
-                            fontWeight = if (selectedTab == 3) FontWeight.SemiBold else FontWeight.Normal
-                        )
-                    },
-                    alwaysShowLabel = true,
-                    colors = NavigationBarItemDefaults.colors(
-                        selectedIconColor = MaterialTheme.colorScheme.primary,
-                        selectedTextColor = MaterialTheme.colorScheme.primary,
-                        indicatorColor = extended.tealSurface,
-                        unselectedIconColor = extended.textTertiary,
-                        unselectedTextColor = extended.textTertiary
-                    )
-                )
-            }
+                }
             }
         },
         containerColor = Color.Transparent,
-        modifier = modifier
+        modifier = modifier,
     ) { padding ->
         Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(brush = appBackgroundGradient())
-                .padding(padding)
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .background(brush = appBackgroundGradient())
+                    .padding(padding),
         ) {
             when (selectedTab) {
                 0 -> PostListScreen()

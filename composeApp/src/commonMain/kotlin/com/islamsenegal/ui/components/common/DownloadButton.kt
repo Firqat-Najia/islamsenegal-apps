@@ -27,7 +27,7 @@ fun DownloadButton(
     downloadState: DownloadState,
     onDownloadClick: () -> Unit,
     onDeleteClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     val extended = AppTheme.extendedColors
 
@@ -38,7 +38,7 @@ fun DownloadButton(
                     imageVector = Icons.Default.Download,
                     contentDescription = stringResource(Res.string.download),
                     tint = extended.textSecondary,
-                    modifier = Modifier.size(22.dp)
+                    modifier = Modifier.size(22.dp),
                 )
             }
         }
@@ -48,7 +48,7 @@ fun DownloadButton(
                     progress = { downloadState.progress },
                     modifier = Modifier.size(22.dp),
                     strokeWidth = 2.dp,
-                    color = MaterialTheme.colorScheme.primary
+                    color = MaterialTheme.colorScheme.primary,
                 )
             }
         }
@@ -58,7 +58,7 @@ fun DownloadButton(
                     imageVector = Icons.Default.Check,
                     contentDescription = stringResource(Res.string.downloaded),
                     tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(22.dp)
+                    modifier = Modifier.size(22.dp),
                 )
             }
         }
@@ -68,7 +68,7 @@ fun DownloadButton(
                     imageVector = Icons.Default.ErrorOutline,
                     contentDescription = stringResource(Res.string.download_error),
                     tint = MaterialTheme.colorScheme.error,
-                    modifier = Modifier.size(22.dp)
+                    modifier = Modifier.size(22.dp),
                 )
             }
         }
