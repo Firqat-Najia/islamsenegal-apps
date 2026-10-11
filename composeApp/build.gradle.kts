@@ -119,10 +119,13 @@ android {
         versionName = "2.1.1"
     }
 
+    // Keystore is not committed; skip release signing when it's absent (fresh clones, CI).
+    val keystorePropsFile = rootProject.file("keystore/keystore.properties")
+
     signingConfigs {
-        create("release") {
+        if (keystorePropsFile.exists()) create("release") {
             val keystoreProps = Properties()
-            keystoreProps.load(rootProject.file("keystore/keystore.properties").inputStream())
+            keystoreProps.load(keystorePropsFile.inputStream())
             storeFile = rootProject.file(keystoreProps.getProperty("storeFile"))
             storePassword = keystoreProps.getProperty("storePassword")
             keyAlias = keystoreProps.getProperty("keyAlias")
@@ -144,7 +147,7 @@ android {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
-            signingConfig = signingConfigs.getByName("release")
+            signingConfig = signingConfigs.findByName("release")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
