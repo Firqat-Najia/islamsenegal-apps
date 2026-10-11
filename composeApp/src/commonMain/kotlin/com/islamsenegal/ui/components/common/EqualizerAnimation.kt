@@ -24,49 +24,54 @@ fun EqualizerAnimation(
     isPlaying: Boolean,
     modifier: Modifier = Modifier,
     barColor: Color = GoldAccent,
-    size: Dp = 18.dp
+    size: Dp = 18.dp,
 ) {
     val transition = rememberInfiniteTransition()
 
     val bar1 by transition.animateFloat(
         initialValue = 0.3f,
         targetValue = 1.0f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 340, easing = LinearEasing),
-            repeatMode = RepeatMode.Reverse
-        )
+        animationSpec =
+            infiniteRepeatable(
+                animation = tween(durationMillis = 340, easing = LinearEasing),
+                repeatMode = RepeatMode.Reverse,
+            ),
     )
     val bar2 by transition.animateFloat(
         initialValue = 0.5f,
         targetValue = 0.8f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 420, easing = LinearEasing),
-            repeatMode = RepeatMode.Reverse
-        )
+        animationSpec =
+            infiniteRepeatable(
+                animation = tween(durationMillis = 420, easing = LinearEasing),
+                repeatMode = RepeatMode.Reverse,
+            ),
     )
     val bar3 by transition.animateFloat(
         initialValue = 0.2f,
         targetValue = 0.9f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 500, easing = LinearEasing),
-            repeatMode = RepeatMode.Reverse
-        )
+        animationSpec =
+            infiniteRepeatable(
+                animation = tween(durationMillis = 500, easing = LinearEasing),
+                repeatMode = RepeatMode.Reverse,
+            ),
     )
     val bar4 by transition.animateFloat(
         initialValue = 0.6f,
         targetValue = 1.0f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 560, easing = LinearEasing),
-            repeatMode = RepeatMode.Reverse
-        )
+        animationSpec =
+            infiniteRepeatable(
+                animation = tween(durationMillis = 560, easing = LinearEasing),
+                repeatMode = RepeatMode.Reverse,
+            ),
     )
 
     // When paused, use static heights
-    val heights = if (isPlaying) {
-        listOf(bar1, bar2, bar3, bar4)
-    } else {
-        listOf(0.4f, 0.25f, 0.5f, 0.35f)
-    }
+    val heights =
+        if (isPlaying) {
+            listOf(bar1, bar2, bar3, bar4)
+        } else {
+            listOf(0.4f, 0.25f, 0.5f, 0.35f)
+        }
 
     Canvas(modifier = modifier.size(size)) {
         val barCount = 4
@@ -83,7 +88,7 @@ fun EqualizerAnimation(
                 color = barColor,
                 topLeft = Offset(x, y),
                 size = Size(barWidth, barHeight),
-                cornerRadius = cornerRadius
+                cornerRadius = cornerRadius,
             )
         }
     }

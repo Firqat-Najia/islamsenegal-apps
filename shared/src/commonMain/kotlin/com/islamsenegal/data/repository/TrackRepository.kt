@@ -10,46 +10,45 @@ import com.islamsenegal.data.paging.TrackPagingSource
 import com.islamsenegal.data.remote.IslamSenegalApi
 import kotlinx.coroutines.flow.Flow
 
-class TrackRepository(private val api: IslamSenegalApi) {
-
+class TrackRepository(
+    private val api: IslamSenegalApi,
+) {
     companion object {
         private const val PAGE_SIZE = 20
     }
 
-    fun getLatestTracks(): Flow<PagingData<AudioTrack>> {
-        return Pager(
-            config = PagingConfig(
-                pageSize = PAGE_SIZE,
-                prefetchDistance = PAGE_SIZE / 2,
-                enablePlaceholders = false
-            ),
-            pagingSourceFactory = { TrackPagingSource(api) }
+    fun getLatestTracks(): Flow<PagingData<AudioTrack>> =
+        Pager(
+            config =
+                PagingConfig(
+                    pageSize = PAGE_SIZE,
+                    prefetchDistance = PAGE_SIZE / 2,
+                    enablePlaceholders = false,
+                ),
+            pagingSourceFactory = { TrackPagingSource(api) },
         ).flow
-    }
 
-    fun searchTracks(query: String): Flow<PagingData<AudioTrack>> {
-        return Pager(
-            config = PagingConfig(
-                pageSize = PAGE_SIZE,
-                prefetchDistance = PAGE_SIZE / 2,
-                enablePlaceholders = false
-            ),
-            pagingSourceFactory = { SearchPagingSource(api, query) }
+    fun searchTracks(query: String): Flow<PagingData<AudioTrack>> =
+        Pager(
+            config =
+                PagingConfig(
+                    pageSize = PAGE_SIZE,
+                    prefetchDistance = PAGE_SIZE / 2,
+                    enablePlaceholders = false,
+                ),
+            pagingSourceFactory = { SearchPagingSource(api, query) },
         ).flow
-    }
 
-    suspend fun getTrack(id: Int): AudioTrack {
-        return api.fetchTrack(id)
-    }
+    suspend fun getTrack(id: Int): AudioTrack = api.fetchTrack(id)
 
-    fun getFatawaDetails(tagId: Int): Flow<PagingData<AudioTrack>> {
-        return Pager(
-            config = PagingConfig(
-                pageSize = PAGE_SIZE,
-                prefetchDistance = PAGE_SIZE / 2,
-                enablePlaceholders = false
-            ),
-            pagingSourceFactory = { FatawaDetailsPagingSource(api, tagId) }
+    fun getFatawaDetails(tagId: Int): Flow<PagingData<AudioTrack>> =
+        Pager(
+            config =
+                PagingConfig(
+                    pageSize = PAGE_SIZE,
+                    prefetchDistance = PAGE_SIZE / 2,
+                    enablePlaceholders = false,
+                ),
+            pagingSourceFactory = { FatawaDetailsPagingSource(api, tagId) },
         ).flow
-    }
 }

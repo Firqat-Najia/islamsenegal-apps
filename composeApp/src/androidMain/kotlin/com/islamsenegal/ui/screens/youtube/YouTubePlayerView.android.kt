@@ -7,7 +7,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.AndroidView
 
 @Composable
-actual fun YouTubePlayerView(videoId: String, modifier: Modifier) {
+actual fun YouTubePlayerView(
+    videoId: String,
+    modifier: Modifier,
+) {
     AndroidView(
         modifier = modifier,
         factory = { context ->
@@ -29,9 +32,9 @@ actual fun YouTubePlayerView(videoId: String, modifier: Modifier) {
                     </html>
                     """.trimIndent(),
                     "text/html",
-                    "utf-8"
+                    "utf-8",
                 )
             }
-        }
+        },
     )
 }

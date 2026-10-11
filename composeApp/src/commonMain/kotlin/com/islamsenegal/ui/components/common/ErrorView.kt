@@ -30,42 +30,44 @@ import org.jetbrains.compose.resources.stringResource
 fun ErrorView(
     message: String? = null,
     onRetry: (() -> Unit)? = null,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     val extended = AppTheme.extendedColors
 
     Column(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(32.dp),
+        modifier =
+            modifier
+                .fillMaxSize()
+                .padding(32.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
+        verticalArrangement = Arrangement.Center,
     ) {
         Icon(
             imageVector = Icons.Outlined.WifiOff,
             contentDescription = null,
             modifier = Modifier.size(64.dp),
-            tint = extended.textTertiary.copy(alpha = 0.6f)
+            tint = extended.textTertiary.copy(alpha = 0.6f),
         )
         Spacer(Modifier.height(20.dp))
         Text(
             text = message ?: stringResource(Res.string.no_data),
             style = MaterialTheme.typography.bodyLarge,
             textAlign = TextAlign.Center,
-            color = extended.textSecondary
+            color = extended.textSecondary,
         )
         if (onRetry != null) {
             Spacer(Modifier.height(24.dp))
             Button(
                 onClick = onRetry,
                 shape = RoundedCornerShape(24.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.primary
-                )
+                colors =
+                    ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.primary,
+                    ),
             ) {
                 Text(
                     text = stringResource(Res.string.retry_text),
-                    style = MaterialTheme.typography.labelLarge
+                    style = MaterialTheme.typography.labelLarge,
                 )
             }
         }

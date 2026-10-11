@@ -12,5 +12,5 @@ data class Author(
     @SerialName("cover_url") val cover: String? = null,
     @SerialName("created_at") val createdAt: String? = null,
     val status: Boolean? = null,
-    @SerialName("is_featured") val isFeatured: Boolean? = null
+    @SerialName("is_featured") val isFeatured: Boolean? = null,
 )

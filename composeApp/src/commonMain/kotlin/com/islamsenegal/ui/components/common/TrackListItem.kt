@@ -47,28 +47,30 @@ fun TrackListItem(
     onFavoriteClick: () -> Unit = {},
     downloadState: DownloadState = DownloadState.Idle,
     onDownloadClick: () -> Unit = {},
-    onDeleteDownloadClick: () -> Unit = {}
+    onDeleteDownloadClick: () -> Unit = {},
 ) {
     val extended = AppTheme.extendedColors
 
     Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 5.dp)
-            .clip(RoundedCornerShape(16.dp))
-            .background(MaterialTheme.colorScheme.surface)
-            .clickable(onClick = onClick)
-            .padding(12.dp),
-        verticalAlignment = Alignment.CenterVertically
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 5.dp)
+                .clip(RoundedCornerShape(16.dp))
+                .background(MaterialTheme.colorScheme.surface)
+                .clickable(onClick = onClick)
+                .padding(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         // Rounded square avatar
         AsyncImage(
             model = track.imageUrl ?: track.author?.photo,
             contentDescription = track.title,
-            modifier = Modifier
-                .size(50.dp)
-                .clip(RoundedCornerShape(12.dp)),
-            contentScale = ContentScale.Crop
+            modifier =
+                Modifier
+                    .size(50.dp)
+                    .clip(RoundedCornerShape(12.dp)),
+            contentScale = ContentScale.Crop,
         )
 
         Spacer(Modifier.width(14.dp))
@@ -80,8 +82,12 @@ fun TrackListItem(
                 fontWeight = if (isCurrentlyPlaying) FontWeight.Bold else FontWeight.SemiBold,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
-                color = if (isCurrentlyPlaying) MaterialTheme.colorScheme.primary
-                    else MaterialTheme.colorScheme.onSurface
+                color =
+                    if (isCurrentlyPlaying) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        MaterialTheme.colorScheme.onSurface
+                    },
             )
 
             track.author?.fullname?.let { author ->
@@ -91,7 +97,7 @@ fun TrackListItem(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     color = extended.textSecondary,
-                    fontSize = 12.sp
+                    fontSize = 12.sp,
                 )
             }
 
@@ -100,7 +106,7 @@ fun TrackListItem(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     EqualizerAnimation(
                         isPlaying = isPlaying,
-                        modifier = Modifier.size(14.dp)
+                        modifier = Modifier.size(14.dp),
                     )
                     Spacer(Modifier.width(6.dp))
                     Text(
@@ -108,7 +114,7 @@ fun TrackListItem(
                         style = MaterialTheme.typography.labelSmall,
                         color = extended.accentOrange,
                         fontSize = 11.sp,
-                        fontWeight = FontWeight.Medium
+                        fontWeight = FontWeight.Medium,
                     )
                 }
             }
@@ -117,13 +123,13 @@ fun TrackListItem(
         // Favorite button
         IconButton(
             onClick = onFavoriteClick,
-            modifier = Modifier.size(36.dp)
+            modifier = Modifier.size(36.dp),
         ) {
             Icon(
                 imageVector = if (isFavorite) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
                 contentDescription = stringResource(Res.string.favorites),
                 modifier = Modifier.size(20.dp),
-                tint = if (isFavorite) extended.accentOrange else extended.textTertiary
+                tint = if (isFavorite) extended.accentOrange else extended.textTertiary,
             )
         }
 
@@ -131,7 +137,7 @@ fun TrackListItem(
         DownloadButton(
             downloadState = downloadState,
             onDownloadClick = onDownloadClick,
-            onDeleteClick = onDeleteDownloadClick
+            onDeleteClick = onDeleteDownloadClick,
         )
     }
 }

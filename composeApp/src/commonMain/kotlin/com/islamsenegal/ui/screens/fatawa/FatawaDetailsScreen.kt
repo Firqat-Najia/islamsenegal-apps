@@ -1,7 +1,6 @@
 package com.islamsenegal.ui.screens.fatawa
 
 import androidx.compose.foundation.background
-// Dark mode via ThemeController
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -19,11 +18,11 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.runtime.rememberCoroutineScope
 import app.cash.paging.compose.collectAsLazyPagingItems
 import com.islamsenegal.data.download.DownloadState
 import com.islamsenegal.data.repository.DownloadRepository
@@ -31,14 +30,14 @@ import com.islamsenegal.data.repository.FavoriteRepository
 import com.islamsenegal.player.AudioPlayerController
 import com.islamsenegal.shared.Res
 import com.islamsenegal.shared.back
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.IO
-import kotlinx.coroutines.launch
 import com.islamsenegal.ui.app.appBackgroundGradient
 import com.islamsenegal.ui.components.common.ErrorView
 import com.islamsenegal.ui.components.common.LocalRatingController
 import com.islamsenegal.ui.components.common.TrackListItem
 import com.islamsenegal.ui.components.shimmer.ShimmerTrackItem
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
+import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 
@@ -51,7 +50,7 @@ fun FatawaDetailsScreen(
     modifier: Modifier = Modifier,
     playerController: AudioPlayerController = koinInject(),
     downloadRepository: DownloadRepository = koinInject(),
-    favoriteRepository: FavoriteRepository = koinInject()
+    favoriteRepository: FavoriteRepository = koinInject(),
 ) {
     val pagingItems = viewModel.tracks.collectAsLazyPagingItems()
     val loadState = pagingItems.loadState
@@ -73,7 +72,7 @@ fun FatawaDetailsScreen(
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary
+                        color = MaterialTheme.colorScheme.primary,
                     )
                 },
                 navigationIcon = {
@@ -81,23 +80,25 @@ fun FatawaDetailsScreen(
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = stringResource(Res.string.back),
-                            tint = MaterialTheme.colorScheme.primary
+                            tint = MaterialTheme.colorScheme.primary,
                         )
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color.Transparent
-                )
+                colors =
+                    TopAppBarDefaults.topAppBarColors(
+                        containerColor = Color.Transparent,
+                    ),
             )
         },
         containerColor = Color.Transparent,
-        modifier = modifier
+        modifier = modifier,
     ) { padding ->
         Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(brush = appBackgroundGradient())
-                .padding(padding)
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .background(brush = appBackgroundGradient())
+                    .padding(padding),
         ) {
             when {
                 loadState.refresh is androidx.paging.LoadState.Loading && pagingItems.itemCount == 0 -> {
@@ -110,7 +111,7 @@ fun FatawaDetailsScreen(
                     val error = (loadState.refresh as androidx.paging.LoadState.Error).error
                     ErrorView(
                         message = error.message,
-                        onRetry = { pagingItems.retry() }
+                        onRetry = { pagingItems.retry() },
                     )
                 }
 
@@ -118,13 +119,17 @@ fun FatawaDetailsScreen(
                     LazyColumn(modifier = Modifier.fillMaxSize()) {
                         items(
                             count = pagingItems.itemCount,
-                            key = { index -> index }
+                            key = { index -> index },
                         ) { index ->
                             val track = pagingItems[index]
                             track?.let {
-                                val trackDlState = activeDownloads[it.id ?: 0]
-                                    ?: if ((it.id ?: 0) in downloadedIds) DownloadState.Completed
-                                    else DownloadState.Idle
+                                val trackDlState =
+                                    activeDownloads[it.id ?: 0]
+                                        ?: if ((it.id ?: 0) in downloadedIds) {
+                                            DownloadState.Completed
+                                        } else {
+                                            DownloadState.Idle
+                                        }
                                 TrackListItem(
                                     track = it,
                                     isCurrentlyPlaying = currentTrackId == it.id,
@@ -144,7 +149,7 @@ fun FatawaDetailsScreen(
                                     },
                                     onDeleteDownloadClick = {
                                         it.id?.let { id -> downloadRepository.deleteDownload(id) }
-                                    }
+                                    },
                                 )
                             }
                         }

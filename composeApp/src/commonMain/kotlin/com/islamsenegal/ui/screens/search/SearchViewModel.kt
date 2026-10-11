@@ -22,26 +22,32 @@ import kotlinx.coroutines.flow.flowOf
 @OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
 class SearchViewModel(
     private val trackRepository: TrackRepository,
-    private val playerController: AudioPlayerController
+    private val playerController: AudioPlayerController,
 ) : ViewModel() {
-
     private val _query = MutableStateFlow("")
     val query: StateFlow<String> = _query.asStateFlow()
 
-    val tracks: Flow<PagingData<AudioTrack>> = _query
-        .debounce(400L)
-        .distinctUntilChanged()
-        .flatMapLatest { q ->
-            if (q.length < 2) flowOf(PagingData.empty())
-            else trackRepository.searchTracks(q)
-        }
-        .cachedIn(viewModelScope)
+    val tracks: Flow<PagingData<AudioTrack>> =
+        _query
+            .debounce(400L)
+            .distinctUntilChanged()
+            .flatMapLatest { q ->
+                if (q.length < 2) {
+                    flowOf(PagingData.empty())
+                } else {
+                    trackRepository.searchTracks(q)
+                }
+            }.cachedIn(viewModelScope)
 
     fun onQueryChange(query: String) {
         _query.value = query
     }
 
-    fun onTrackClicked(track: AudioTrack, allVisibleTracks: List<AudioTrack>, index: Int) {
+    fun onTrackClicked(
+        track: AudioTrack,
+        allVisibleTracks: List<AudioTrack>,
+        index: Int,
+    ) {
         val playerTracks = allVisibleTracks.map { it.toPlayerTrack() }
         playerController.loadQueue(playerTracks, startIndex = index)
     }

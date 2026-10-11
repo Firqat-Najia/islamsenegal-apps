@@ -13,9 +13,8 @@ import kotlinx.coroutines.flow.Flow
 class CategoryTracksViewModel(
     private val categoryId: Int,
     private val repository: CategoryRepository,
-    private val playerController: AudioPlayerController
+    private val playerController: AudioPlayerController,
 ) : ViewModel() {
-
     val tracks: Flow<PagingData<AudioTrack>> =
         repository.getTracksByCategory(categoryId).cachedIn(viewModelScope)
 

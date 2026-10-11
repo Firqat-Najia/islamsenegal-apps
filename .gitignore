@@ -18,6 +18,7 @@
 *.xcworkspace
 *.xcuserdata
 google-services.json
+!.github/ci/google-services.json
 GoogleService-Info.plist
 keystore/
 *.jks

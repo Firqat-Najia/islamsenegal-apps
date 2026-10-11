@@ -48,10 +48,8 @@ import com.islamsenegal.data.repository.FavoriteRepository
 import com.islamsenegal.player.AudioPlayerController
 import com.islamsenegal.shared.Res
 import com.islamsenegal.shared.recently_added
-import com.islamsenegal.ui.app.AppTheme
 import com.islamsenegal.ui.app.OrangeAccent
 import com.islamsenegal.ui.app.TealDark
-import com.islamsenegal.ui.app.TealPrimary
 import com.islamsenegal.ui.components.common.ErrorView
 import com.islamsenegal.ui.components.common.LocalRatingController
 import com.islamsenegal.ui.components.common.TrackListItem
@@ -71,7 +69,7 @@ fun PostListScreen(
     viewModel: PostListViewModel = koinViewModel(),
     playerController: AudioPlayerController = koinInject(),
     downloadRepository: DownloadRepository = koinInject(),
-    favoriteRepository: FavoriteRepository = koinInject()
+    favoriteRepository: FavoriteRepository = koinInject(),
 ) {
     val pagingItems: LazyPagingItems<AudioTrack> = viewModel.tracks.collectAsLazyPagingItems()
     val listState = rememberLazyListState()
@@ -89,7 +87,7 @@ fun PostListScreen(
     PullToRefreshBox(
         isRefreshing = isRefreshing,
         onRefresh = { pagingItems.refresh() },
-        modifier = modifier.fillMaxSize()
+        modifier = modifier.fillMaxSize(),
     ) {
         when {
             loadState.refresh is androidx.paging.LoadState.Loading && pagingItems.itemCount == 0 -> {
@@ -103,14 +101,14 @@ fun PostListScreen(
                 val error = (loadState.refresh as androidx.paging.LoadState.Error).error
                 ErrorView(
                     message = error.message,
-                    onRetry = { pagingItems.retry() }
+                    onRetry = { pagingItems.retry() },
                 )
             }
 
             else -> {
                 LazyColumn(
                     state = listState,
-                    modifier = Modifier.fillMaxSize()
+                    modifier = Modifier.fillMaxSize(),
                 ) {
                     // Featured header card
                     if (pagingItems.itemCount > 0) {
@@ -121,10 +119,11 @@ fun PostListScreen(
                                     track = it,
                                     index = 1,
                                     onClick = {
-                                        val allTracks = (0 until pagingItems.itemCount)
-                                            .mapNotNull { i -> pagingItems[i] }
+                                        val allTracks =
+                                            (0 until pagingItems.itemCount)
+                                                .mapNotNull { i -> pagingItems[i] }
                                         viewModel.onTrackClicked(it, allTracks, 0)
-                                    }
+                                    },
                                 )
                             }
                         }
@@ -138,7 +137,7 @@ fun PostListScreen(
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onBackground,
-                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
+                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
                             )
                         }
                     }
@@ -147,21 +146,26 @@ fun PostListScreen(
                     val startIndex = if (pagingItems.itemCount > 0) 1 else 0
                     items(
                         count = (pagingItems.itemCount - startIndex).coerceAtLeast(0),
-                        key = { index -> index }
+                        key = { index -> index },
                     ) { index ->
                         val actualIndex = index + startIndex
                         val track = pagingItems[actualIndex]
                         track?.let {
                             val trackId = it.id ?: 0
-                            val dlState = activeDownloads[trackId]
-                                ?: if (trackId in downloadedIds) DownloadState.Completed
-                                else DownloadState.Idle
+                            val dlState =
+                                activeDownloads[trackId]
+                                    ?: if (trackId in downloadedIds) {
+                                        DownloadState.Completed
+                                    } else {
+                                        DownloadState.Idle
+                                    }
                             TrackListItem(
                                 track = it,
                                 isCurrentlyPlaying = currentTrackId == it.id,
                                 onClick = {
-                                    val allTracks = (0 until pagingItems.itemCount)
-                                        .mapNotNull { i -> pagingItems[i] }
+                                    val allTracks =
+                                        (0 until pagingItems.itemCount)
+                                            .mapNotNull { i -> pagingItems[i] }
                                     viewModel.onTrackClicked(it, allTracks, actualIndex)
                                 },
                                 isFavorite = trackId in favoriteIds,
@@ -178,7 +182,7 @@ fun PostListScreen(
                                 },
                                 onDeleteDownloadClick = {
                                     downloadRepository.deleteDownload(trackId)
-                                }
+                                },
                             )
                         }
                     }
@@ -197,47 +201,51 @@ fun PostListScreen(
 private fun FeaturedHeaderItem(
     track: AudioTrack,
     index: Int,
-    onClick: () -> Unit
+    onClick: () -> Unit,
 ) {
     Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(240.dp)
-            .padding(horizontal = 16.dp, vertical = 8.dp)
-            .clip(RoundedCornerShape(24.dp))
-            .clickable(onClick = onClick)
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .height(240.dp)
+                .padding(horizontal = 16.dp, vertical = 8.dp)
+                .clip(RoundedCornerShape(24.dp))
+                .clickable(onClick = onClick),
     ) {
         // Background image
         AsyncImage(
             model = track.imageUrl ?: track.author?.photo,
             contentDescription = track.title,
             modifier = Modifier.fillMaxSize(),
-            contentScale = ContentScale.Crop
+            contentScale = ContentScale.Crop,
         )
 
         // Dual gradient overlay - bottom heavy for text readability
         Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(
-                    Brush.verticalGradient(
-                        colors = listOf(
-                            TealDark.copy(alpha = 0.3f),
-                            Color.Transparent,
-                            TealDark.copy(alpha = 0.9f)
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .background(
+                        Brush.verticalGradient(
+                            colors =
+                                listOf(
+                                    TealDark.copy(alpha = 0.3f),
+                                    Color.Transparent,
+                                    TealDark.copy(alpha = 0.9f),
+                                ),
+                            startY = 0f,
+                            endY = Float.POSITIVE_INFINITY,
                         ),
-                        startY = 0f,
-                        endY = Float.POSITIVE_INFINITY
-                    )
-                )
+                    ),
         )
 
         // Content overlay
         Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(20.dp),
-            verticalArrangement = Arrangement.SpaceBetween
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .padding(20.dp),
+            verticalArrangement = Arrangement.SpaceBetween,
         ) {
             // Top: featured label
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -246,14 +254,14 @@ private fun FeaturedHeaderItem(
                     style = MaterialTheme.typography.headlineLarge,
                     fontWeight = FontWeight.Bold,
                     color = Color.White.copy(alpha = 0.4f),
-                    fontSize = 36.sp
+                    fontSize = 36.sp,
                 )
             }
 
             // Bottom: title, author, play button
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.Bottom
+                verticalAlignment = Alignment.Bottom,
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
@@ -262,7 +270,7 @@ private fun FeaturedHeaderItem(
                         fontWeight = FontWeight.Bold,
                         color = Color.White,
                         maxLines = 2,
-                        overflow = TextOverflow.Ellipsis
+                        overflow = TextOverflow.Ellipsis,
                     )
 
                     track.author?.fullname?.let { author ->
@@ -271,7 +279,7 @@ private fun FeaturedHeaderItem(
                             text = author,
                             style = MaterialTheme.typography.bodySmall,
                             color = Color.White.copy(alpha = 0.75f),
-                            maxLines = 1
+                            maxLines = 1,
                         )
                     }
                 }
@@ -280,17 +288,18 @@ private fun FeaturedHeaderItem(
 
                 // Play button - larger and more prominent
                 Box(
-                    modifier = Modifier
-                        .size(44.dp)
-                        .clip(CircleShape)
-                        .background(OrangeAccent),
-                    contentAlignment = Alignment.Center
+                    modifier =
+                        Modifier
+                            .size(44.dp)
+                            .clip(CircleShape)
+                            .background(OrangeAccent),
+                    contentAlignment = Alignment.Center,
                 ) {
                     Icon(
                         imageVector = Icons.Default.PlayArrow,
                         contentDescription = null,
                         tint = Color.White,
-                        modifier = Modifier.size(24.dp)
+                        modifier = Modifier.size(24.dp),
                     )
                 }
             }

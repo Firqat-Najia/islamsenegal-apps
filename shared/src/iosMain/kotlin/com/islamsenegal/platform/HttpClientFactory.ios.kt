@@ -11,12 +11,13 @@ import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.json.Json
 
 actual fun createPlatformHttpClient(): HttpClient {
-    val jsonConfig = Json {
-        ignoreUnknownKeys = true
-        isLenient = true
-        coerceInputValues = true
-        prettyPrint = false
-    }
+    val jsonConfig =
+        Json {
+            ignoreUnknownKeys = true
+            isLenient = true
+            coerceInputValues = true
+            prettyPrint = false
+        }
     return HttpClient(Darwin) {
         install(ContentNegotiation) {
             json(jsonConfig)

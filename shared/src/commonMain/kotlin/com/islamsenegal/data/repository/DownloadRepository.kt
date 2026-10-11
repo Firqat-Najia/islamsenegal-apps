@@ -16,12 +16,11 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 class DownloadRepository(
     private val database: IslamSenegalDatabase,
     private val downloadManager: AudioDownloadManager,
-    private val fileStorage: FileStorage
+    private val fileStorage: FileStorage,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val queries get() = database.islamSenegalQueries
@@ -37,8 +36,12 @@ class DownloadRepository(
     }
 
     private fun refreshDownloadedIds() {
-        _downloadedIds.value = queries.selectAllDownloads().executeAsList()
-            .map { it.id.toInt() }.toSet()
+        _downloadedIds.value =
+            queries
+                .selectAllDownloads()
+                .executeAsList()
+                .map { it.id.toInt() }
+                .toSet()
     }
 
     fun getDownloadState(trackId: Int): DownloadState {
@@ -47,20 +50,19 @@ class DownloadRepository(
         return if (trackId in _downloadedIds.value) DownloadState.Completed else DownloadState.Idle
     }
 
-    fun getAllDownloads(): Flow<List<com.islamsenegal.db.DownloadedTrack>> = flow {
-        emit(queries.selectAllDownloads().executeAsList())
-    }.flowOn(Dispatchers.IO)
+    fun getAllDownloads(): Flow<List<com.islamsenegal.db.DownloadedTrack>> =
+        flow {
+            emit(queries.selectAllDownloads().executeAsList())
+        }.flowOn(Dispatchers.IO)
 
-    fun isDownloaded(id: Int): Boolean =
-        queries.isDownloaded(id.toLong()).executeAsOne()
+    fun isDownloaded(id: Int): Boolean = queries.isDownloaded(id.toLong()).executeAsOne()
 
-    fun getLocalFilePath(id: Int): String? =
-        queries.getLocalFilePath(id.toLong()).executeAsOneOrNull()
+    fun getLocalFilePath(id: Int): String? = queries.getLocalFilePath(id.toLong()).executeAsOneOrNull()
 
     fun downloadTrack(track: AudioTrack) {
         val trackId = track.id ?: return
         val audioUrl = track.audioUrl ?: return
-        val fileName = "track_${trackId}.mp3"
+        val fileName = "track_$trackId.mp3"
 
         _activeDownloads.value = _activeDownloads.value + (trackId to DownloadState.Downloading(0f))
 
@@ -85,7 +87,7 @@ class DownloadRepository(
                     authorName = track.author?.fullname,
                     authorPhoto = track.author?.photo,
                     categoryName = track.category?.name,
-                    fileSizeBytes = fileSize
+                    fileSizeBytes = fileSize,
                 )
 
                 refreshDownloadedIds()

@@ -15,8 +15,15 @@ Kotlin Multiplatform + Compose Multiplatform rewrite of the Islam Senegal Androi
 ./gradlew :composeApp:installDebug                       # Install on connected device
 ./gradlew :shared:linkDebugFrameworkIosSimulatorArm64    # iOS simulator framework
 ./gradlew :shared:allTests                               # Run common unit tests
+./gradlew :shared:testDebugUnitTest                      # Common unit tests on JVM only (what CI runs on Linux)
 ./gradlew :composeApp:lintDebug                          # Android lint
+./gradlew ktlintCheck                                    # Kotlin style check (config in .editorconfig)
+./gradlew ktlintFormat                                   # Auto-fix Kotlin style
 ```
+
+Release signing is only configured when `keystore/keystore.properties` exists. Android builds need `composeApp/google-services.json` (not committed); CI copies the placeholder from `.github/ci/`.
+
+CI (`.github/workflows/ci.yml`) runs ktlint, Android lint, JVM and iOS simulator unit tests. Dependency updates come from Renovate (`renovate.json`); security fixes from Dependabot security updates.
 
 JVM target is 17. Android minSdk 24, compileSdk/targetSdk 35.
 

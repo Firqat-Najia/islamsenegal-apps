@@ -50,7 +50,7 @@ fun AuthorTracksScreen(
     modifier: Modifier = Modifier,
     playerController: AudioPlayerController = koinInject(),
     downloadRepository: DownloadRepository = koinInject(),
-    favoriteRepository: FavoriteRepository = koinInject()
+    favoriteRepository: FavoriteRepository = koinInject(),
 ) {
     val pagingItems = viewModel.tracks.collectAsLazyPagingItems()
     val loadState = pagingItems.loadState
@@ -71,7 +71,7 @@ fun AuthorTracksScreen(
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary
+                        color = MaterialTheme.colorScheme.primary,
                     )
                 },
                 navigationIcon = {
@@ -79,21 +79,22 @@ fun AuthorTracksScreen(
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = stringResource(Res.string.back),
-                            tint = MaterialTheme.colorScheme.primary
+                            tint = MaterialTheme.colorScheme.primary,
                         )
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
             )
         },
         containerColor = Color.Transparent,
-        modifier = modifier
+        modifier = modifier,
     ) { padding ->
         Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(brush = appBackgroundGradient())
-                .padding(padding)
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .background(brush = appBackgroundGradient())
+                    .padding(padding),
         ) {
             when {
                 loadState.refresh is androidx.paging.LoadState.Loading && pagingItems.itemCount == 0 -> {
@@ -112,9 +113,13 @@ fun AuthorTracksScreen(
                         items(count = pagingItems.itemCount, key = { it }) { index ->
                             val track = pagingItems[index]
                             track?.let {
-                                val trackDlState = activeDownloads[it.id ?: 0]
-                                    ?: if ((it.id ?: 0) in downloadedIds) DownloadState.Completed
-                                    else DownloadState.Idle
+                                val trackDlState =
+                                    activeDownloads[it.id ?: 0]
+                                        ?: if ((it.id ?: 0) in downloadedIds) {
+                                            DownloadState.Completed
+                                        } else {
+                                            DownloadState.Idle
+                                        }
                                 TrackListItem(
                                     track = it,
                                     isCurrentlyPlaying = currentTrack?.id == it.id,
@@ -138,7 +143,7 @@ fun AuthorTracksScreen(
                                         scope.launch(Dispatchers.IO) {
                                             it.id?.let { id -> downloadRepository.deleteDownload(id) }
                                         }
-                                    }
+                                    },
                                 )
                             }
                         }

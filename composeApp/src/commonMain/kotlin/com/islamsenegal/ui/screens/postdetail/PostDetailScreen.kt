@@ -1,7 +1,6 @@
 package com.islamsenegal.ui.screens.postdetail
 
 import androidx.compose.foundation.background
-// Dark mode via ThemeController
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,7 +13,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -63,7 +61,7 @@ import org.jetbrains.compose.resources.stringResource
 fun PostDetailScreen(
     onBack: () -> Unit,
     viewModel: PostDetailViewModel,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val isFavorite by viewModel.isFavorite.collectAsState()
@@ -79,7 +77,7 @@ fun PostDetailScreen(
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary
+                        color = MaterialTheme.colorScheme.primary,
                     )
                 },
                 navigationIcon = {
@@ -87,7 +85,7 @@ fun PostDetailScreen(
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = stringResource(Res.string.back),
-                            tint = MaterialTheme.colorScheme.primary
+                            tint = MaterialTheme.colorScheme.primary,
                         )
                     }
                 },
@@ -96,60 +94,65 @@ fun PostDetailScreen(
                         Icon(
                             imageVector = if (isFavorite) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
                             contentDescription = stringResource(Res.string.favorites),
-                            tint = if (isFavorite) {
-                                extended.accentOrange
-                            } else {
-                                extended.textSecondary
-                            }
+                            tint =
+                                if (isFavorite) {
+                                    extended.accentOrange
+                                } else {
+                                    extended.textSecondary
+                                },
                         )
                     }
                     IconButton(onClick = { /* Share via ShareHandler */ }) {
                         Icon(
                             imageVector = Icons.Default.Share,
                             contentDescription = stringResource(Res.string.share),
-                            tint = extended.textSecondary
+                            tint = extended.textSecondary,
                         )
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color.Transparent
-                )
+                colors =
+                    TopAppBarDefaults.topAppBarColors(
+                        containerColor = Color.Transparent,
+                    ),
             )
         },
         containerColor = Color.Transparent,
-        modifier = modifier
+        modifier = modifier,
     ) { padding ->
         Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(brush = appBackgroundGradient())
-                .padding(padding)
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .background(brush = appBackgroundGradient())
+                    .padding(padding),
         ) {
             if (track == null) {
                 Box(
                     modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center
+                    contentAlignment = Alignment.Center,
                 ) {
                     Text(
                         stringResource(Res.string.play),
-                        color = extended.textSecondary
+                        color = extended.textSecondary,
                     )
                 }
             } else {
                 Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .verticalScroll(rememberScrollState())
+                    modifier =
+                        Modifier
+                            .fillMaxSize()
+                            .verticalScroll(rememberScrollState()),
                 ) {
                     // Header image with rounded bottom
                     AsyncImage(
                         model = track.imageUrl ?: track.author?.photo,
                         contentDescription = track.title,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(240.dp)
-                            .clip(RoundedCornerShape(bottomStart = 24.dp, bottomEnd = 24.dp)),
-                        contentScale = ContentScale.Crop
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .height(240.dp)
+                                .clip(RoundedCornerShape(bottomStart = 24.dp, bottomEnd = 24.dp)),
+                        contentScale = ContentScale.Crop,
                     )
 
                     Spacer(Modifier.height(20.dp))
@@ -160,7 +163,7 @@ fun PostDetailScreen(
                             text = track.title ?: "",
                             style = MaterialTheme.typography.headlineSmall,
                             fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.primary
+                            color = MaterialTheme.colorScheme.primary,
                         )
 
                         Spacer(Modifier.height(8.dp))
@@ -170,7 +173,7 @@ fun PostDetailScreen(
                             Text(
                                 text = "${stringResource(Res.string.by_author)} $author",
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = extended.textSecondary
+                                color = extended.textSecondary,
                             )
                         }
 
@@ -178,20 +181,21 @@ fun PostDetailScreen(
 
                         // Action buttons
                         Row(
-                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
                             Button(
                                 onClick = { viewModel.playTrack() },
                                 modifier = Modifier.weight(1f),
                                 shape = RoundedCornerShape(16.dp),
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = extended.accentOrange
-                                )
+                                colors =
+                                    ButtonDefaults.buttonColors(
+                                        containerColor = extended.accentOrange,
+                                    ),
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.PlayArrow,
                                     contentDescription = null,
-                                    modifier = Modifier.size(18.dp)
+                                    modifier = Modifier.size(18.dp),
                                 )
                                 Spacer(Modifier.width(4.dp))
                                 Text(stringResource(Res.string.play))
@@ -199,14 +203,14 @@ fun PostDetailScreen(
 
                             OutlinedButton(
                                 onClick = { viewModel.toggleFavorite() },
-                                shape = RoundedCornerShape(16.dp)
+                                shape = RoundedCornerShape(16.dp),
                             ) {
                                 Text(
                                     if (isFavorite) {
                                         stringResource(Res.string.remove_favorite)
                                     } else {
                                         stringResource(Res.string.add_favorite_success)
-                                    }
+                                    },
                                 )
                             }
                         }
@@ -218,7 +222,7 @@ fun PostDetailScreen(
                             Text(
                                 text = description,
                                 style = MaterialTheme.typography.bodyLarge,
-                                color = MaterialTheme.colorScheme.onSurface
+                                color = MaterialTheme.colorScheme.onSurface,
                             )
                         }
 

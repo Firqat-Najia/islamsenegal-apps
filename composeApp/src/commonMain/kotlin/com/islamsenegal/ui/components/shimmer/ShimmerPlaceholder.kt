@@ -30,31 +30,34 @@ import com.islamsenegal.ui.app.AppTheme
 @Composable
 fun ShimmerEffect(
     modifier: Modifier = Modifier,
-    content: @Composable (Brush) -> Unit
+    content: @Composable (Brush) -> Unit,
 ) {
     val extended = AppTheme.extendedColors
     val transition = rememberInfiniteTransition(label = "shimmer")
     val translateAnim by transition.animateFloat(
         initialValue = 0f,
         targetValue = 1000f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 1200, easing = LinearEasing),
-            repeatMode = RepeatMode.Restart
-        ),
-        label = "shimmerTranslate"
+        animationSpec =
+            infiniteRepeatable(
+                animation = tween(durationMillis = 1200, easing = LinearEasing),
+                repeatMode = RepeatMode.Restart,
+            ),
+        label = "shimmerTranslate",
     )
 
-    val shimmerColors = listOf(
-        extended.shimmerBase,
-        extended.shimmerHighlight,
-        extended.shimmerBase,
-    )
+    val shimmerColors =
+        listOf(
+            extended.shimmerBase,
+            extended.shimmerHighlight,
+            extended.shimmerBase,
+        )
 
-    val brush = Brush.linearGradient(
-        colors = shimmerColors,
-        start = Offset(translateAnim - 200f, translateAnim - 200f),
-        end = Offset(translateAnim, translateAnim)
-    )
+    val brush =
+        Brush.linearGradient(
+            colors = shimmerColors,
+            start = Offset(translateAnim - 200f, translateAnim - 200f),
+            end = Offset(translateAnim, translateAnim),
+        )
 
     content(brush)
 }
@@ -63,35 +66,39 @@ fun ShimmerEffect(
 fun ShimmerTrackItem(modifier: Modifier = Modifier) {
     ShimmerEffect { brush ->
         Row(
-            modifier = modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 5.dp)
-                .padding(12.dp),
-            verticalAlignment = Alignment.CenterVertically
+            modifier =
+                modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 5.dp)
+                    .padding(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             // Rounded square avatar shimmer (matches TrackListItem)
             Box(
-                modifier = Modifier
-                    .size(50.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(brush)
+                modifier =
+                    Modifier
+                        .size(50.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(brush),
             )
             Spacer(Modifier.width(14.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Box(
-                    modifier = Modifier
-                        .fillMaxWidth(0.7f)
-                        .height(14.dp)
-                        .clip(RoundedCornerShape(7.dp))
-                        .background(brush)
+                    modifier =
+                        Modifier
+                            .fillMaxWidth(0.7f)
+                            .height(14.dp)
+                            .clip(RoundedCornerShape(7.dp))
+                            .background(brush),
                 )
                 Spacer(Modifier.height(8.dp))
                 Box(
-                    modifier = Modifier
-                        .fillMaxWidth(0.4f)
-                        .height(12.dp)
-                        .clip(RoundedCornerShape(6.dp))
-                        .background(brush)
+                    modifier =
+                        Modifier
+                            .fillMaxWidth(0.4f)
+                            .height(12.dp)
+                            .clip(RoundedCornerShape(6.dp))
+                            .background(brush),
                 )
             }
         }
@@ -102,12 +109,13 @@ fun ShimmerTrackItem(modifier: Modifier = Modifier) {
 fun ShimmerHeaderItem(modifier: Modifier = Modifier) {
     ShimmerEffect { brush ->
         Box(
-            modifier = modifier
-                .fillMaxWidth()
-                .height(240.dp)
-                .padding(horizontal = 16.dp, vertical = 8.dp)
-                .clip(RoundedCornerShape(24.dp))
-                .background(brush)
+            modifier =
+                modifier
+                    .fillMaxWidth()
+                    .height(240.dp)
+                    .padding(horizontal = 16.dp, vertical = 8.dp)
+                    .clip(RoundedCornerShape(24.dp))
+                    .background(brush),
         )
     }
 }
@@ -116,12 +124,13 @@ fun ShimmerHeaderItem(modifier: Modifier = Modifier) {
 fun ShimmerGridItem(modifier: Modifier = Modifier) {
     ShimmerEffect { brush ->
         Box(
-            modifier = modifier
-                .fillMaxWidth()
-                .height(160.dp)
-                .padding(4.dp)
-                .clip(RoundedCornerShape(20.dp))
-                .background(brush)
+            modifier =
+                modifier
+                    .fillMaxWidth()
+                    .height(160.dp)
+                    .padding(4.dp)
+                    .clip(RoundedCornerShape(20.dp))
+                    .background(brush),
         )
     }
 }

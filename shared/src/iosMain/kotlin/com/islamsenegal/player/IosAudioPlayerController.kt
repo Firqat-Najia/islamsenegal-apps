@@ -14,6 +14,8 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import platform.AVFAudio.AVAudioSession
 import platform.AVFAudio.AVAudioSessionCategoryPlayback
+import platform.AVFAudio.AVAudioSessionInterruptionNotification
+import platform.AVFAudio.AVAudioSessionInterruptionTypeKey
 import platform.AVFAudio.setActive
 import platform.AVFoundation.AVPlayer
 import platform.AVFoundation.AVPlayerItem
@@ -21,23 +23,23 @@ import platform.AVFoundation.AVPlayerItemDidPlayToEndTimeNotification
 import platform.AVFoundation.AVPlayerItemStatusFailed
 import platform.AVFoundation.AVPlayerItemStatusReadyToPlay
 import platform.AVFoundation.AVPlayerItemStatusUnknown
-import platform.AVFoundation.AVPlayerTimeControlStatusPaused
 import platform.AVFoundation.AVPlayerTimeControlStatusPlaying
-import platform.AVFoundation.AVPlayerTimeControlStatusWaitingToPlayAtSpecifiedRate
 import platform.AVFoundation.addPeriodicTimeObserverForInterval
-import platform.AVFoundation.removeTimeObserver
 import platform.AVFoundation.currentItem
-import platform.AVFoundation.currentTime
 import platform.AVFoundation.duration
 import platform.AVFoundation.pause
 import platform.AVFoundation.play
+import platform.AVFoundation.removeTimeObserver
 import platform.AVFoundation.replaceCurrentItemWithPlayerItem
 import platform.AVFoundation.seekToTime
 import platform.AVFoundation.timeControlStatus
-import platform.CoreMedia.CMTimeMake
 import platform.CoreMedia.CMTimeGetSeconds
+import platform.CoreMedia.CMTimeMake
+import platform.Foundation.NSData
 import platform.Foundation.NSNotificationCenter
 import platform.Foundation.NSURL
+import platform.Foundation.dataWithContentsOfURL
+import platform.MediaPlayer.MPChangePlaybackPositionCommandEvent
 import platform.MediaPlayer.MPMediaItemArtwork
 import platform.MediaPlayer.MPMediaItemPropertyArtist
 import platform.MediaPlayer.MPMediaItemPropertyArtwork
@@ -46,18 +48,10 @@ import platform.MediaPlayer.MPMediaItemPropertyTitle
 import platform.MediaPlayer.MPNowPlayingInfoCenter
 import platform.MediaPlayer.MPNowPlayingInfoPropertyElapsedPlaybackTime
 import platform.MediaPlayer.MPNowPlayingInfoPropertyPlaybackRate
-import platform.MediaPlayer.MPChangePlaybackPositionCommandEvent
 import platform.MediaPlayer.MPRemoteCommandCenter
-import platform.AVFAudio.AVAudioSessionInterruptionNotification
-import platform.AVFAudio.AVAudioSessionInterruptionTypeKey
-import platform.Foundation.NSData
-import platform.Foundation.dataWithContentsOfURL
 import platform.UIKit.UIImage
-import platform.darwin.NSObject
-import platform.darwin.sel_registerName
 
 class IosAudioPlayerController : AudioPlayerController {
-
     private val scope = CoroutineScope(Dispatchers.Main + SupervisorJob())
     private var progressJob: Job? = null
     private val avPlayer = AVPlayer()
@@ -116,7 +110,7 @@ class IosAudioPlayerController : AudioPlayerController {
         NSNotificationCenter.defaultCenter.addObserverForName(
             name = AVAudioSessionInterruptionNotification,
             `object` = session,
-            queue = null
+            queue = null,
         ) { notification ->
             val userInfo = notification?.userInfo ?: return@addObserverForName
             val typeValue = userInfo[AVAudioSessionInterruptionTypeKey] as? Long ?: return@addObserverForName
@@ -160,29 +154,30 @@ class IosAudioPlayerController : AudioPlayerController {
 
     private fun setupTimeObserver() {
         val interval = CMTimeMake(value = 250, timescale = 1000) // 250ms
-        timeObserver = avPlayer.addPeriodicTimeObserverForInterval(interval, null) { time ->
-            val currentSeconds = CMTimeGetSeconds(time)
-            if (!currentSeconds.isNaN() && !currentSeconds.isInfinite()) {
-                _progressMs.value = (currentSeconds * 1000).toLong()
-            }
-
-            avPlayer.currentItem?.let { item ->
-                val durationSeconds = CMTimeGetSeconds(item.duration)
-                if (!durationSeconds.isNaN() && !durationSeconds.isInfinite()) {
-                    _durationMs.value = (durationSeconds * 1000).toLong()
+        timeObserver =
+            avPlayer.addPeriodicTimeObserverForInterval(interval, null) { time ->
+                val currentSeconds = CMTimeGetSeconds(time)
+                if (!currentSeconds.isNaN() && !currentSeconds.isInfinite()) {
+                    _progressMs.value = (currentSeconds * 1000).toLong()
                 }
-            }
 
-            _isPlaying.value = avPlayer.timeControlStatus == AVPlayerTimeControlStatusPlaying
-            updateNowPlayingInfo()
-        }
+                avPlayer.currentItem?.let { item ->
+                    val durationSeconds = CMTimeGetSeconds(item.duration)
+                    if (!durationSeconds.isNaN() && !durationSeconds.isInfinite()) {
+                        _durationMs.value = (durationSeconds * 1000).toLong()
+                    }
+                }
+
+                _isPlaying.value = avPlayer.timeControlStatus == AVPlayerTimeControlStatusPlaying
+                updateNowPlayingInfo()
+            }
     }
 
     private fun observeTrackEnd() {
         NSNotificationCenter.defaultCenter.addObserverForName(
             name = AVPlayerItemDidPlayToEndTimeNotification,
             `object` = null,
-            queue = null
+            queue = null,
         ) { _ ->
             handleTrackEnd()
         }
@@ -212,7 +207,10 @@ class IosAudioPlayerController : AudioPlayerController {
         }
     }
 
-    private fun loadItemAtIndex(index: Int, playWhenReady: Boolean = true) {
+    private fun loadItemAtIndex(
+        index: Int,
+        playWhenReady: Boolean = true,
+    ) {
         val queueList = _queue.value
         if (index !in queueList.indices) return
 
@@ -222,11 +220,12 @@ class IosAudioPlayerController : AudioPlayerController {
         _error.value = null
         _playerState.value = PlayerState.LOADING
 
-        val url = if (track.audioUrl.startsWith("/")) {
-            NSURL.fileURLWithPath(track.audioUrl)
-        } else {
-            NSURL.URLWithString(track.audioUrl)
-        } ?: return
+        val url =
+            if (track.audioUrl.startsWith("/")) {
+                NSURL.fileURLWithPath(track.audioUrl)
+            } else {
+                NSURL.URLWithString(track.audioUrl)
+            } ?: return
         val playerItem = AVPlayerItem(uRL = url)
         avPlayer.replaceCurrentItemWithPlayerItem(playerItem)
 
@@ -254,9 +253,10 @@ class IosAudioPlayerController : AudioPlayerController {
                     }
                     AVPlayerItemStatusFailed -> {
                         _playerState.value = PlayerState.ERROR
-                        _error.value = PlayerError(
-                            message = item.error?.localizedDescription ?: "Playback failed"
-                        )
+                        _error.value =
+                            PlayerError(
+                                message = item.error?.localizedDescription ?: "Playback failed",
+                            )
                         break
                     }
                     AVPlayerItemStatusUnknown -> {
@@ -303,11 +303,18 @@ class IosAudioPlayerController : AudioPlayerController {
         }
     }
 
-    override fun loadTrack(track: PlayerTrack, playWhenReady: Boolean) {
+    override fun loadTrack(
+        track: PlayerTrack,
+        playWhenReady: Boolean,
+    ) {
         loadQueue(listOf(track), startIndex = 0, playWhenReady = playWhenReady)
     }
 
-    override fun loadQueue(tracks: List<PlayerTrack>, startIndex: Int, playWhenReady: Boolean) {
+    override fun loadQueue(
+        tracks: List<PlayerTrack>,
+        startIndex: Int,
+        playWhenReady: Boolean,
+    ) {
         _queue.value = tracks
         loadItemAtIndex(startIndex, playWhenReady)
     }
@@ -337,11 +344,12 @@ class IosAudioPlayerController : AudioPlayerController {
         val index = _currentIndex.value
         if (queueList.isEmpty()) return
 
-        val nextIndex = if (index + 1 >= queueList.size) {
-            if (_repeatMode.value == RepeatMode.ALL) 0 else return
-        } else {
-            index + 1
-        }
+        val nextIndex =
+            if (index + 1 >= queueList.size) {
+                if (_repeatMode.value == RepeatMode.ALL) 0 else return
+            } else {
+                index + 1
+            }
         loadItemAtIndex(nextIndex)
     }
 

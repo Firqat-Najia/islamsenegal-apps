@@ -4,7 +4,10 @@ package com.islamsenegal.platform
 // For now, stub implementations that can be connected to Firebase iOS SDK
 
 actual class AnalyticsTracker {
-    actual fun logEvent(name: String, params: Map<String, String>) {
+    actual fun logEvent(
+        name: String,
+        params: Map<String, String>,
+    ) {
         // TODO: Connect to Firebase Analytics iOS SDK
         // FIRAnalytics.logEvent(withName: name, parameters: params)
     }

@@ -17,15 +17,19 @@ import kotlinx.coroutines.launch
 
 class FavoritesViewModel(
     private val favoriteRepository: FavoriteRepository,
-    private val playerController: AudioPlayerController
+    private val playerController: AudioPlayerController,
 ) : ViewModel() {
+    val favorites: StateFlow<List<AudioTrack>> =
+        favoriteRepository
+            .getAllFavorites()
+            .map { list -> list.map { it.toAudioTrack() } }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
-    val favorites: StateFlow<List<AudioTrack>> = favoriteRepository
-        .getAllFavorites()
-        .map { list -> list.map { it.toAudioTrack() } }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
-
-    fun onTrackClicked(track: AudioTrack, allTracks: List<AudioTrack>, index: Int) {
+    fun onTrackClicked(
+        track: AudioTrack,
+        allTracks: List<AudioTrack>,
+        index: Int,
+    ) {
         val playerTracks = allTracks.map { it.toPlayerTrack() }
         playerController.loadQueue(playerTracks, startIndex = index)
     }
@@ -37,8 +41,8 @@ class FavoritesViewModel(
     }
 }
 
-private fun FavoriteTrack.toAudioTrack(): AudioTrack {
-    return AudioTrack(
+private fun FavoriteTrack.toAudioTrack(): AudioTrack =
+    AudioTrack(
         id = id.toInt(),
         title = title,
         description = description,
@@ -47,6 +51,5 @@ private fun FavoriteTrack.toAudioTrack(): AudioTrack {
         duration = duration?.toInt(),
         author = Author(fullname = authorName, photo = authorPhoto),
         category = Category(name = categoryName),
-        createdAt = createdAt
+        createdAt = createdAt,
     )
-}

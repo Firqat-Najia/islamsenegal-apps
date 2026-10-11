@@ -11,5 +11,5 @@ data class PlaylistTracks(
     val id: Int? = null,
     val title: String? = null,
     val duration: Int? = null,
-    @SerialName("created_at") val createdAt: String? = null
+    @SerialName("created_at") val createdAt: String? = null,
 )

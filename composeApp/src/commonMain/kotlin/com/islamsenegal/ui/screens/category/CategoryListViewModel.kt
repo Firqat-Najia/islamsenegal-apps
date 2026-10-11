@@ -12,13 +12,12 @@ import kotlinx.coroutines.launch
 data class CategoryListUiState(
     val categories: List<Category> = emptyList(),
     val isLoading: Boolean = false,
-    val error: String? = null
+    val error: String? = null,
 )
 
 class CategoryListViewModel(
-    private val repository: CategoryRepository
+    private val repository: CategoryRepository,
 ) : ViewModel() {
-
     private val _uiState = MutableStateFlow(CategoryListUiState(isLoading = true))
     val uiState: StateFlow<CategoryListUiState> = _uiState.asStateFlow()
 

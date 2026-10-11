@@ -12,14 +12,18 @@ import kotlinx.coroutines.flow.Flow
 
 class PostListViewModel(
     trackRepository: TrackRepository,
-    private val playerController: AudioPlayerController
+    private val playerController: AudioPlayerController,
 ) : ViewModel() {
+    val tracks: Flow<PagingData<AudioTrack>> =
+        trackRepository
+            .getLatestTracks()
+            .cachedIn(viewModelScope)
 
-    val tracks: Flow<PagingData<AudioTrack>> = trackRepository
-        .getLatestTracks()
-        .cachedIn(viewModelScope)
-
-    fun onTrackClicked(track: AudioTrack, allVisibleTracks: List<AudioTrack>, index: Int) {
+    fun onTrackClicked(
+        track: AudioTrack,
+        allVisibleTracks: List<AudioTrack>,
+        index: Int,
+    ) {
         val playerTracks = allVisibleTracks.map { it.toPlayerTrack() }
         playerController.loadQueue(playerTracks, startIndex = index)
     }

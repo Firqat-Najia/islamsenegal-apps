@@ -16,21 +16,21 @@ import kotlinx.coroutines.launch
 data class PostDetailUiState(
     val track: AudioTrack? = null,
     val isLoading: Boolean = false,
-    val error: String? = null
+    val error: String? = null,
 )
 
 class PostDetailViewModel(
     private val trackId: Int,
     private val favoriteRepository: FavoriteRepository,
-    private val playerController: AudioPlayerController
+    private val playerController: AudioPlayerController,
 ) : ViewModel() {
-
     private val _uiState = MutableStateFlow(PostDetailUiState())
     val uiState: StateFlow<PostDetailUiState> = _uiState.asStateFlow()
 
-    val isFavorite: StateFlow<Boolean> = favoriteRepository
-        .isFavorite(trackId)
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
+    val isFavorite: StateFlow<Boolean> =
+        favoriteRepository
+            .isFavorite(trackId)
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
 
     fun setTrack(track: AudioTrack) {
         _uiState.value = _uiState.value.copy(track = track)

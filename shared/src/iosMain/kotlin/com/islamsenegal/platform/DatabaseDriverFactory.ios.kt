@@ -5,10 +5,9 @@ import app.cash.sqldelight.driver.native.NativeSqliteDriver
 import com.islamsenegal.db.IslamSenegalDatabase
 
 actual class DatabaseDriverFactory {
-    actual fun createDriver(): SqlDriver {
-        return NativeSqliteDriver(
+    actual fun createDriver(): SqlDriver =
+        NativeSqliteDriver(
             schema = IslamSenegalDatabase.Schema,
-            name = "islamsenegal.db"
+            name = "islamsenegal.db",
         )
-    }
 }

@@ -1,7 +1,6 @@
 package com.islamsenegal.ui.screens.favorites
 
 import androidx.compose.foundation.background
-// Dark mode via ThemeController
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -32,15 +31,15 @@ import com.islamsenegal.data.download.DownloadState
 import com.islamsenegal.data.repository.DownloadRepository
 import com.islamsenegal.player.AudioPlayerController
 import com.islamsenegal.shared.Res
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.IO
-import kotlinx.coroutines.launch
 import com.islamsenegal.shared.back
 import com.islamsenegal.shared.favorites
 import com.islamsenegal.shared.no_favorites
 import com.islamsenegal.ui.app.appBackgroundGradient
 import com.islamsenegal.ui.components.common.ErrorView
 import com.islamsenegal.ui.components.common.TrackListItem
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
+import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
@@ -52,7 +51,7 @@ fun FavoritesScreen(
     modifier: Modifier = Modifier,
     viewModel: FavoritesViewModel = koinViewModel(),
     playerController: AudioPlayerController = koinInject(),
-    downloadRepository: DownloadRepository = koinInject()
+    downloadRepository: DownloadRepository = koinInject(),
 ) {
     Scaffold(
         topBar = {
@@ -61,7 +60,7 @@ fun FavoritesScreen(
                     Text(
                         stringResource(Res.string.favorites),
                         fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary
+                        color = MaterialTheme.colorScheme.primary,
                     )
                 },
                 navigationIcon = {
@@ -69,28 +68,30 @@ fun FavoritesScreen(
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = stringResource(Res.string.back),
-                            tint = MaterialTheme.colorScheme.primary
+                            tint = MaterialTheme.colorScheme.primary,
                         )
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color.Transparent
-                )
+                colors =
+                    TopAppBarDefaults.topAppBarColors(
+                        containerColor = Color.Transparent,
+                    ),
             )
         },
         containerColor = Color.Transparent,
-        modifier = modifier
+        modifier = modifier,
     ) { padding ->
         Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(brush = appBackgroundGradient())
-                .padding(padding)
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .background(brush = appBackgroundGradient())
+                    .padding(padding),
         ) {
             FavoritesContent(
                 viewModel = viewModel,
                 playerController = playerController,
-                downloadRepository = downloadRepository
+                downloadRepository = downloadRepository,
             )
         }
     }
@@ -101,13 +102,13 @@ fun FavoritesTabContent(
     modifier: Modifier = Modifier,
     viewModel: FavoritesViewModel = koinViewModel(),
     playerController: AudioPlayerController = koinInject(),
-    downloadRepository: DownloadRepository = koinInject()
+    downloadRepository: DownloadRepository = koinInject(),
 ) {
     FavoritesContent(
         viewModel = viewModel,
         playerController = playerController,
         downloadRepository = downloadRepository,
-        modifier = modifier
+        modifier = modifier,
     )
 }
 
@@ -117,7 +118,7 @@ private fun FavoritesContent(
     viewModel: FavoritesViewModel,
     playerController: AudioPlayerController,
     downloadRepository: DownloadRepository,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     val favoritesList by viewModel.favorites.collectAsState()
     val currentTrack by playerController.currentTrack.collectAsState()
@@ -129,13 +130,13 @@ private fun FavoritesContent(
 
     if (favoritesList.isEmpty()) {
         ErrorView(
-            message = stringResource(Res.string.no_favorites)
+            message = stringResource(Res.string.no_favorites),
         )
     } else {
         LazyColumn(modifier = modifier.fillMaxSize()) {
             itemsIndexed(
                 items = favoritesList,
-                key = { _, track -> track.id ?: 0 }
+                key = { _, track -> track.id ?: 0 },
             ) { index, track ->
                 val dismissState = rememberSwipeToDismissBoxState()
 
@@ -145,15 +146,19 @@ private fun FavoritesContent(
                     }
                 }
 
-                val trackDlState = activeDownloads[track.id ?: 0]
-                    ?: if ((track.id ?: 0) in downloadedIds) DownloadState.Completed
-                    else DownloadState.Idle
+                val trackDlState =
+                    activeDownloads[track.id ?: 0]
+                        ?: if ((track.id ?: 0) in downloadedIds) {
+                            DownloadState.Completed
+                        } else {
+                            DownloadState.Idle
+                        }
 
                 SwipeToDismissBox(
                     state = dismissState,
                     backgroundContent = {},
                     enableDismissFromStartToEnd = false,
-                    enableDismissFromEndToStart = true
+                    enableDismissFromEndToStart = true,
                 ) {
                     TrackListItem(
                         track = track,
@@ -176,7 +181,7 @@ private fun FavoritesContent(
                             scope.launch(Dispatchers.IO) {
                                 track.id?.let { downloadRepository.deleteDownload(it) }
                             }
-                        }
+                        },
                     )
                 }
             }

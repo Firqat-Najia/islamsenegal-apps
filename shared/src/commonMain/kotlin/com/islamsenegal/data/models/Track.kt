@@ -10,5 +10,5 @@ data class Track(
     val id: Int? = null,
     val title: String? = null,
     val duration: Int? = null,
-    @SerialName("duration_rendered") val durationRendered: String? = null
+    @SerialName("duration_rendered") val durationRendered: String? = null,
 )

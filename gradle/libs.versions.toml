@@ -14,6 +14,8 @@ coroutines = "1.9.0"
 serialization = "1.7.3"
 datetime = "0.6.1"
 kermit = "2.0.4"
+ktlint-plugin = "12.1.2"
+ktlint-cli = "1.5.0"
 
 # Android-specific
 android-compileSdk = "35"
@@ -85,6 +87,7 @@ admob = { module = "com.google.android.gms:play-services-ads", version.ref = "ad
 
 # Testing
 kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
+kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "coroutines" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
@@ -96,3 +99,4 @@ compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "
 sqldelight = { id = "app.cash.sqldelight", version.ref = "sqldelight" }
 google-services = { id = "com.google.gms.google-services", version.ref = "google-services" }
 firebase-crashlytics = { id = "com.google.firebase.crashlytics", version.ref = "firebase-crashlytics-gradle" }
+ktlint = { id = "org.jlleitschuh.gradle.ktlint", version.ref = "ktlint-plugin" }

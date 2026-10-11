@@ -10,31 +10,32 @@ import com.islamsenegal.data.paging.AuthorTracksPagingSource
 import com.islamsenegal.data.remote.IslamSenegalApi
 import kotlinx.coroutines.flow.Flow
 
-class AuthorRepository(private val api: IslamSenegalApi) {
-
+class AuthorRepository(
+    private val api: IslamSenegalApi,
+) {
     companion object {
         private const val PAGE_SIZE = 20
     }
 
-    fun getAuthors(): Flow<PagingData<Author>> {
-        return Pager(
-            config = PagingConfig(
-                pageSize = PAGE_SIZE,
-                prefetchDistance = PAGE_SIZE / 2,
-                enablePlaceholders = false
-            ),
-            pagingSourceFactory = { AuthorPagingSource(api) }
+    fun getAuthors(): Flow<PagingData<Author>> =
+        Pager(
+            config =
+                PagingConfig(
+                    pageSize = PAGE_SIZE,
+                    prefetchDistance = PAGE_SIZE / 2,
+                    enablePlaceholders = false,
+                ),
+            pagingSourceFactory = { AuthorPagingSource(api) },
         ).flow
-    }
 
-    fun getTracksByAuthor(authorId: Int): Flow<PagingData<AudioTrack>> {
-        return Pager(
-            config = PagingConfig(
-                pageSize = PAGE_SIZE,
-                prefetchDistance = PAGE_SIZE / 2,
-                enablePlaceholders = false
-            ),
-            pagingSourceFactory = { AuthorTracksPagingSource(api, authorId) }
+    fun getTracksByAuthor(authorId: Int): Flow<PagingData<AudioTrack>> =
+        Pager(
+            config =
+                PagingConfig(
+                    pageSize = PAGE_SIZE,
+                    prefetchDistance = PAGE_SIZE / 2,
+                    enablePlaceholders = false,
+                ),
+            pagingSourceFactory = { AuthorTracksPagingSource(api, authorId) },
         ).flow
-    }
 }

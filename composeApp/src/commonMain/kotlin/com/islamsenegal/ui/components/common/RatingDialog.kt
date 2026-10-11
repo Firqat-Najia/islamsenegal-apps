@@ -45,7 +45,9 @@ import com.islamsenegal.shared.rate_title
 import com.islamsenegal.ui.app.GoldAccent
 import org.jetbrains.compose.resources.stringResource
 
-class RatingController(private val appPreferences: AppPreferences) {
+class RatingController(
+    private val appPreferences: AppPreferences,
+) {
     private val _showRatingDialog = mutableStateOf(false)
     val showRatingDialog: State<Boolean> = _showRatingDialog
 
@@ -71,37 +73,40 @@ class RatingController(private val appPreferences: AppPreferences) {
     }
 }
 
-val LocalRatingController = staticCompositionLocalOf<RatingController> {
-    error("No RatingController provided")
-}
+val LocalRatingController =
+    staticCompositionLocalOf<RatingController> {
+        error("No RatingController provided")
+    }
 
 @Composable
 fun RatingDialog(
     onSubmit: (rating: Int) -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
 ) {
     var selectedRating by remember { mutableIntStateOf(0) }
 
     Dialog(onDismissRequest = onDismiss) {
         Card(
             shape = RoundedCornerShape(24.dp),
-            colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surface
-            ),
-            elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
+            colors =
+                CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surface,
+                ),
+            elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
         ) {
             Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(24.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Text(
                     text = stringResource(Res.string.rate_title),
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
                     textAlign = TextAlign.Center,
-                    color = MaterialTheme.colorScheme.onSurface
+                    color = MaterialTheme.colorScheme.onSurface,
                 )
 
                 Spacer(Modifier.height(8.dp))
@@ -110,7 +115,7 @@ fun RatingDialog(
                     text = stringResource(Res.string.rate_subtitle),
                     style = MaterialTheme.typography.bodyMedium,
                     textAlign = TextAlign.Center,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
 
                 Spacer(Modifier.height(24.dp))
@@ -118,17 +123,18 @@ fun RatingDialog(
                 // Star rating row
                 Row(
                     horizontalArrangement = Arrangement.Center,
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth(),
                 ) {
                     for (i in 1..5) {
                         Icon(
                             imageVector = if (i <= selectedRating) Icons.Filled.Star else Icons.Outlined.StarBorder,
                             contentDescription = "$i stars",
-                            modifier = Modifier
-                                .size(44.dp)
-                                .clickable { selectedRating = i }
-                                .padding(4.dp),
-                            tint = if (i <= selectedRating) GoldAccent else MaterialTheme.colorScheme.outline
+                            modifier =
+                                Modifier
+                                    .size(44.dp)
+                                    .clickable { selectedRating = i }
+                                    .padding(4.dp),
+                            tint = if (i <= selectedRating) GoldAccent else MaterialTheme.colorScheme.outline,
                         )
                     }
                 }
@@ -139,28 +145,30 @@ fun RatingDialog(
                 Button(
                     onClick = { onSubmit(selectedRating) },
                     enabled = selectedRating > 0,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(48.dp),
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .height(48.dp),
                     shape = RoundedCornerShape(14.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.primary
-                    )
+                    colors =
+                        ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.primary,
+                        ),
                 ) {
                     Text(
                         text = stringResource(Res.string.rate_submit),
-                        fontWeight = FontWeight.SemiBold
+                        fontWeight = FontWeight.SemiBold,
                     )
                 }
 
                 // Later button
                 TextButton(
                     onClick = onDismiss,
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth(),
                 ) {
                     Text(
                         text = stringResource(Res.string.rate_later),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }

@@ -32,27 +32,28 @@ import com.islamsenegal.shared.Res
 import com.islamsenegal.shared.onboarding_get_started
 import com.islamsenegal.shared.onboarding_subtitle
 import com.islamsenegal.shared.onboarding_title
+import com.islamsenegal.ui.app.GoldAccent
 import com.islamsenegal.ui.app.GreenDark
 import com.islamsenegal.ui.app.GreenPrimary
-import com.islamsenegal.ui.app.GoldAccent
+import org.jetbrains.compose.resources.stringResource
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
-import org.jetbrains.compose.resources.stringResource
 
 private fun degreesToRadians(degrees: Double): Double = degrees * PI / 180.0
 
 @Composable
 fun OnboardingScreen(
     onGetStarted: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     Column(
-        modifier = modifier
-            .fillMaxSize()
-            .background(Color(0xFFF6FAF3))
-            .padding(24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
+        modifier =
+            modifier
+                .fillMaxSize()
+                .background(Color(0xFFF6FAF3))
+                .padding(24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Spacer(Modifier.height(48.dp))
 
@@ -63,7 +64,7 @@ fun OnboardingScreen(
             fontWeight = FontWeight.Bold,
             color = Color(0xFF1E2D1F),
             textAlign = TextAlign.Center,
-            lineHeight = 36.sp
+            lineHeight = 36.sp,
         )
 
         Spacer(Modifier.height(12.dp))
@@ -74,23 +75,24 @@ fun OnboardingScreen(
             style = MaterialTheme.typography.bodyLarge,
             color = Color(0xFF5A6B5C),
             textAlign = TextAlign.Center,
-            modifier = Modifier.padding(horizontal = 16.dp)
+            modifier = Modifier.padding(horizontal = 16.dp),
         )
 
         Spacer(Modifier.height(40.dp))
 
         // Green card with Islamic pattern
         Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .weight(1f)
-                .clip(RoundedCornerShape(28.dp))
-                .background(GreenPrimary),
-            contentAlignment = Alignment.Center
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+                    .clip(RoundedCornerShape(28.dp))
+                    .background(GreenPrimary),
+            contentAlignment = Alignment.Center,
         ) {
             // Decorative Islamic geometric pattern
             Canvas(
-                modifier = Modifier.fillMaxSize()
+                modifier = Modifier.fillMaxSize(),
             ) {
                 val w = size.width
                 val h = size.height
@@ -99,7 +101,9 @@ fun OnboardingScreen(
                 drawRect(
                     color = GreenDark.copy(alpha = 0.3f),
                     topLeft = Offset(0f, h * 0.6f),
-                    size = androidx.compose.ui.geometry.Size(w, h * 0.4f)
+                    size =
+                        androidx.compose.ui.geometry
+                            .Size(w, h * 0.4f),
                 )
 
                 // Decorative star pattern (simplified 8-pointed star)
@@ -108,47 +112,55 @@ fun OnboardingScreen(
                 val radius = w * 0.22f
 
                 // Draw an 8-pointed star
-                val starPath = Path().apply {
-                    for (i in 0 until 8) {
-                        val angle = degreesToRadians((i * 45.0) - 90.0)
-                        val outerX = centerX + (radius * cos(angle)).toFloat()
-                        val outerY = centerY + (radius * sin(angle)).toFloat()
-                        val innerAngle = degreesToRadians((i * 45.0 + 22.5) - 90.0)
-                        val innerRadius = radius * 0.55f
-                        val innerX = centerX + (innerRadius * cos(innerAngle)).toFloat()
-                        val innerY = centerY + (innerRadius * sin(innerAngle)).toFloat()
-                        if (i == 0) moveTo(outerX, outerY)
-                        else lineTo(outerX, outerY)
-                        lineTo(innerX, innerY)
+                val starPath =
+                    Path().apply {
+                        for (i in 0 until 8) {
+                            val angle = degreesToRadians((i * 45.0) - 90.0)
+                            val outerX = centerX + (radius * cos(angle)).toFloat()
+                            val outerY = centerY + (radius * sin(angle)).toFloat()
+                            val innerAngle = degreesToRadians((i * 45.0 + 22.5) - 90.0)
+                            val innerRadius = radius * 0.55f
+                            val innerX = centerX + (innerRadius * cos(innerAngle)).toFloat()
+                            val innerY = centerY + (innerRadius * sin(innerAngle)).toFloat()
+                            if (i == 0) {
+                                moveTo(outerX, outerY)
+                            } else {
+                                lineTo(outerX, outerY)
+                            }
+                            lineTo(innerX, innerY)
+                        }
+                        close()
                     }
-                    close()
-                }
                 drawPath(starPath, Color.White.copy(alpha = 0.12f), style = Fill)
 
                 // Second smaller star
                 val smallRadius = radius * 0.65f
-                val smallStarPath = Path().apply {
-                    for (i in 0 until 8) {
-                        val angle = degreesToRadians((i * 45.0 + 22.5) - 90.0)
-                        val outerX = centerX + (smallRadius * cos(angle)).toFloat()
-                        val outerY = centerY + (smallRadius * sin(angle)).toFloat()
-                        val innerAngle = degreesToRadians((i * 45.0 + 45.0) - 90.0)
-                        val innerRadius2 = smallRadius * 0.55f
-                        val innerX = centerX + (innerRadius2 * cos(innerAngle)).toFloat()
-                        val innerY = centerY + (innerRadius2 * sin(innerAngle)).toFloat()
-                        if (i == 0) moveTo(outerX, outerY)
-                        else lineTo(outerX, outerY)
-                        lineTo(innerX, innerY)
+                val smallStarPath =
+                    Path().apply {
+                        for (i in 0 until 8) {
+                            val angle = degreesToRadians((i * 45.0 + 22.5) - 90.0)
+                            val outerX = centerX + (smallRadius * cos(angle)).toFloat()
+                            val outerY = centerY + (smallRadius * sin(angle)).toFloat()
+                            val innerAngle = degreesToRadians((i * 45.0 + 45.0) - 90.0)
+                            val innerRadius2 = smallRadius * 0.55f
+                            val innerX = centerX + (innerRadius2 * cos(innerAngle)).toFloat()
+                            val innerY = centerY + (innerRadius2 * sin(innerAngle)).toFloat()
+                            if (i == 0) {
+                                moveTo(outerX, outerY)
+                            } else {
+                                lineTo(outerX, outerY)
+                            }
+                            lineTo(innerX, innerY)
+                        }
+                        close()
                     }
-                    close()
-                }
                 drawPath(smallStarPath, Color.White.copy(alpha = 0.1f), style = Fill)
 
                 // Center circle
                 drawCircle(
                     color = Color.White.copy(alpha = 0.08f),
                     radius = radius * 0.3f,
-                    center = Offset(centerX, centerY)
+                    center = Offset(centerX, centerY),
                 )
 
                 // Decorative corner arcs
@@ -156,35 +168,35 @@ fun OnboardingScreen(
                 drawCircle(
                     color = Color.White.copy(alpha = 0.06f),
                     radius = arcRadius,
-                    center = Offset(0f, 0f)
+                    center = Offset(0f, 0f),
                 )
                 drawCircle(
                     color = Color.White.copy(alpha = 0.06f),
                     radius = arcRadius,
-                    center = Offset(w, 0f)
+                    center = Offset(w, 0f),
                 )
                 drawCircle(
                     color = Color.White.copy(alpha = 0.06f),
                     radius = arcRadius,
-                    center = Offset(0f, h)
+                    center = Offset(0f, h),
                 )
                 drawCircle(
                     color = Color.White.copy(alpha = 0.06f),
                     radius = arcRadius,
-                    center = Offset(w, h)
+                    center = Offset(w, h),
                 )
             }
 
             // Quran symbol / Bismillah text
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center
+                verticalArrangement = Arrangement.Center,
             ) {
                 Text(
                     text = "\uFDFD", // Bismillah Unicode
                     fontSize = 48.sp,
                     color = Color.White,
-                    textAlign = TextAlign.Center
+                    textAlign = TextAlign.Center,
                 )
                 Spacer(Modifier.height(16.dp))
                 Text(
@@ -192,7 +204,7 @@ fun OnboardingScreen(
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Bold,
                     color = Color.White,
-                    textAlign = TextAlign.Center
+                    textAlign = TextAlign.Center,
                 )
             }
         }
@@ -202,24 +214,27 @@ fun OnboardingScreen(
         // Get Started button
         Button(
             onClick = onGetStarted,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(56.dp),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .height(56.dp),
             shape = RoundedCornerShape(16.dp),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = GoldAccent,
-                contentColor = Color.White
-            ),
-            elevation = ButtonDefaults.buttonElevation(
-                defaultElevation = 4.dp,
-                pressedElevation = 8.dp
-            )
+            colors =
+                ButtonDefaults.buttonColors(
+                    containerColor = GoldAccent,
+                    contentColor = Color.White,
+                ),
+            elevation =
+                ButtonDefaults.buttonElevation(
+                    defaultElevation = 4.dp,
+                    pressedElevation = 8.dp,
+                ),
         ) {
             Text(
                 text = stringResource(Res.string.onboarding_get_started),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
-                fontSize = 17.sp
+                fontSize = 17.sp,
             )
         }
 
