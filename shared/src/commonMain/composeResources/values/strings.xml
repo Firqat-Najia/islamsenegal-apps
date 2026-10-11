@@ -48,7 +48,7 @@
     <string name="see_all">Voir tout</string>
     <string name="discover_reciters">Découvrir les récitateurs</string>
     <string name="featured">En vedette</string>
-    <string name="more_options">Plus d\'options</string>
+    <string name="more_options">Plus d'options</string>
 
     <!-- Download feature -->
     <string name="download">Télécharger</string>
@@ -67,7 +67,7 @@
 
     <!-- Rating -->
     <string name="rate_title">Aimez-vous Islam Sénégal ?</string>
-    <string name="rate_subtitle">Votre avis nous aide à améliorer l\'application</string>
+    <string name="rate_subtitle">Votre avis nous aide à améliorer l'application</string>
     <string name="rate_submit">Envoyer</string>
     <string name="rate_later">Plus tard</string>
     <string name="rate_thanks">Merci pour votre avis !</string>
@@ -79,7 +79,7 @@
 
     <!-- Full-screen player -->
     <string name="now_playing_full">En cours de lecture</string>
-    <string name="queue">File d\'attente</string>
+    <string name="queue">File d'attente</string>
     <string name="repeat_off">Répétition désactivée</string>
     <string name="repeat_one">Répéter un titre</string>
     <string name="repeat_all">Répéter tout</string>
@@ -88,8 +88,8 @@
     <string name="tracks_count">%1$d pistes</string>
 
     <!-- Share app -->
-    <string name="share_app">Partager l\'application</string>
-    <string name="share_app_message">Découvrez Islam Sénégal, l\'application pour les conférences islamiques, le Coran et les Fatawa.\n\nAndroid : https://play.google.com/store/apps/details?id=islam.senegal\niOS : https://apps.apple.com/app/islam-senegal/id6478439498</string>
+    <string name="share_app">Partager l'application</string>
+    <string name="share_app_message">Découvrez Islam Sénégal, l'application pour les conférences islamiques, le Coran et les Fatawa.\n\nAndroid : https://play.google.com/store/apps/details?id=islam.senegal\niOS : https://apps.apple.com/app/islam-senegal/id6478439498</string>
 
     <!-- Authors & Categories -->
     <string name="tab_authors">Conférenciers</string>
