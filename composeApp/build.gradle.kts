@@ -11,20 +11,17 @@ plugins {
 }
 
 composeCompiler {
-    stabilityConfigurationFile = project.layout.projectDirectory.file("stability-config.txt")
+    stabilityConfigurationFiles.add(project.layout.projectDirectory.file("stability-config.txt"))
 }
 
 kotlin {
     androidTarget {
-        compilations.all {
-            kotlinOptions {
-                jvmTarget = "17"
-            }
+        compilerOptions {
+            jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
         }
     }
 
     listOf(
-        iosX64(),
         iosArm64(),
         iosSimulatorArm64(),
     ).forEach { iosTarget ->
