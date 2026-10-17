@@ -45,7 +45,7 @@ val patchedVersions =
         "org.jdom:jdom2" to "2.0.6.1",
     )
 
-fun versionParts(version: String) = version.split(Regex("\\D+")).filter { it.isNotEmpty() }.map { it.toInt() }
+fun versionParts(version: String) = version.split(Regex("\\D+")).filter { it.isNotEmpty() }.map { it.toBigInteger() }
 
 // Only raises versions within the same major line, so unrelated artifacts in the
 // same group (e.g. netty-tcnative 2.x) are left alone.
@@ -57,7 +57,7 @@ fun needsPatch(
     val b = versionParts(patched)
     if (a.firstOrNull() != b.firstOrNull()) return false
     for (i in 0 until maxOf(a.size, b.size)) {
-        val diff = a.getOrElse(i) { 0 } - b.getOrElse(i) { 0 }
+        val diff = a.getOrElse(i) { java.math.BigInteger.ZERO }.compareTo(b.getOrElse(i) { java.math.BigInteger.ZERO })
         if (diff != 0) return diff < 0
     }
     return false
