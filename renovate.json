@@ -3,9 +3,6 @@
   "extends": [
     "config:recommended"
   ],
-  "description": "Schedule daily before 4 AM",
-  "schedule": ["* 0-3 * * *"],
-  "timezone": "Europe/Paris",
   "dependencyDashboard": true,
   "labels": [
     "dependencies"
