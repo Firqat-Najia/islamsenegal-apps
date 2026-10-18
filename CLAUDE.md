@@ -23,7 +23,9 @@ Kotlin Multiplatform + Compose Multiplatform rewrite of the Islam Senegal Androi
 
 Release signing is only configured when `keystore/keystore.properties` exists. Android builds need `composeApp/google-services.json` (not committed); CI copies the placeholder from `.github/ci/`.
 
-CI (`.github/workflows/ci.yml`) runs ktlint, Android lint, JVM and iOS simulator unit tests. Dependency updates come from Renovate (`renovate.json`); security fixes from Dependabot security updates.
+CI (`.github/workflows/ci.yml`) runs ktlint, Android lint, JVM and iOS simulator unit tests. Dependency updates come from Renovate (`renovate.json`); security fixes from Dependabot security updates. Dependabot cannot bump transitive build-tool libraries, so `settings.gradle.kts` raises those to patched versions (`patchedVersions`).
+
+Kotlin stays below 2.4 and Compose Multiplatform below 1.12 until the AGP 9 migration (capped in `renovate.json`). iOS targets are `iosArm64` and `iosSimulatorArm64` only; Compose 1.11 dropped `iosX64`.
 
 JVM target is 17. Android minSdk 24, compileSdk/targetSdk 35.
 
@@ -101,11 +103,11 @@ Pagination uses a custom `X-IS-TotalPages` response header. The API serves both 
 | Database | SQLDelight | 2.0.2 |
 | DI | Koin | 4.0.1 |
 | Image loading | Coil 3 (with Ktor network) | 3.0.4 |
-| Navigation | Compose Navigation multiplatform | 2.8.0-alpha10 |
+| Navigation | Compose Navigation multiplatform | 2.9.2 |
 | Paging | cashapp/multiplatform-paging | 3.3.0-alpha02-0.5.1 |
 | Audio (Android) | Media3 ExoPlayer + Session | 1.5.1 |
 | Audio (iOS) | AVPlayer + AVAudioSession | native |
-| ViewModel | Jetbrains Lifecycle ViewModel Compose | 2.8.4 |
+| ViewModel | Jetbrains Lifecycle ViewModel Compose | 2.10.0 |
 | Logging | Kermit | 2.0.4 |
 | Android-only | Firebase (Analytics, Crashlytics, Messaging, RemoteConfig), AdMob | BOM 33.7.0 |
 

@@ -3,9 +3,6 @@
   "extends": [
     "config:recommended"
   ],
-  "description": "Schedule daily before 4 AM",
-  "schedule": ["* 0-3 * * *"],
-  "timezone": "Europe/Paris",
   "dependencyDashboard": true,
   "labels": [
     "dependencies"
@@ -39,6 +36,21 @@
         "org.jetbrains.kotlinx:kotlinx-serialization{/,}**"
       ],
       "automerge": false
+    },
+    {
+      "description": "Kotlin 2.4 metadata is unreadable by AGP 8 lint; lift with the AGP 9 migration",
+      "matchPackageNames": ["org.jetbrains.kotlin{/,}**"],
+      "allowedVersions": "<2.4"
+    },
+    {
+      "description": "Compose Multiplatform 1.12 and lifecycle 2.11 require AGP 9.1; lift with the AGP 9 migration",
+      "matchPackageNames": ["org.jetbrains.compose{/,}**"],
+      "allowedVersions": "<1.12"
+    },
+    {
+      "description": "Compose Multiplatform 1.12 and lifecycle 2.11 require AGP 9.1; lift with the AGP 9 migration",
+      "matchPackageNames": ["org.jetbrains.androidx.lifecycle:**"],
+      "allowedVersions": "<2.11"
     },
     {
       "groupName": "Android Gradle Plugin",
