@@ -32,7 +32,7 @@ dependencyResolutionManagement {
 include(":shared")
 include(":composeApp")
 
-// Build tools (AGP, SQLDelight, ktlint) pull in libraries with known CVEs that
+// Build tools (AGP, SQLDelight, ktlint, Kotlin) pull in libraries with known CVEs that
 // Dependabot cannot bump because they are transitive. None of them ship in the app.
 // Drop an entry once the tool that brings it in requires a patched version itself.
 val patchedVersions =
@@ -43,6 +43,10 @@ val patchedVersions =
         "org.apache.commons:commons-compress" to "1.28.0",
         "org.bitbucket.b_c:jose4j" to "0.9.7",
         "org.jdom:jdom2" to "2.0.6.1",
+        "com.google.protobuf:protobuf-java" to "3.25.9",
+        "com.google.protobuf:protobuf-kotlin" to "3.25.9",
+        "io.opentelemetry:opentelemetry-api" to "1.67.0",
+        "io.opentelemetry:opentelemetry-context" to "1.67.0",
     )
 
 fun versionParts(version: String) = version.split(Regex("\\D+")).filter { it.isNotEmpty() }.map { it.toBigInteger() }
