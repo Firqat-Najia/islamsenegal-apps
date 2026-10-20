@@ -43,8 +43,9 @@ jobs:
           # Optional: Give a custom prompt to Claude. If this is not specified, Claude will perform the instructions specified in the comment that tagged it.
           # prompt: 'Update the pull request description to include a summary of changes.'
 
-          # Optional: Add claude_args to customize behavior and configuration
-          # See https://github.com/anthropics/claude-code-action/blob/main/docs/usage.md
-          # or https://code.claude.com/docs/en/cli-reference for available options
-          # claude_args: '--allowed-tools Bash(gh pr *)'
+          # A re-review (`@claude review` after pushes) ends with a PR review, like the automatic
+          # one in claude-code-review.yml, so a fixed PR moves from "changes requested" to approved.
+          claude_args: >-
+            --allowedTools "Bash(gh api repos/${{ github.repository }}/pulls/${{ github.event.issue.number || github.event.pull_request.number }}/reviews:*)"
+            --append-system-prompt "When the request is to review a pull request, finish by submitting one PR review with gh api repos/${{ github.repository }}/pulls/${{ github.event.issue.number || github.event.pull_request.number }}/reviews --method POST --input - (JSON: event, body, comments). event is REQUEST_CHANGES if a blocking issue remains, otherwise APPROVE. comments holds one inline comment per finding on a diff line ({path, line, side: RIGHT, body}, body starting with Blocking or Non-blocking). body is a short verdict and points to your progress comment. If GitHub answers 422 for a comment line, move that finding into body and submit again."
 
