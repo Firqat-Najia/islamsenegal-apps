@@ -27,7 +27,9 @@ CI (`.github/workflows/_mobile-checks.yml` at the repo root, called by `ci.yml` 
 
 Kotlin stays below 2.4 and Compose Multiplatform below 1.12 until the AGP 9 migration (capped in the root `renovate.json`). iOS targets are `iosArm64` and `iosSimulatorArm64` only; Compose 1.11 dropped `iosX64`.
 
-Version: one for Android and iOS, `appVersion` in `composeApp/build.gradle.kts`, kept in step with `MARKETING_VERSION` in `iosApp/project.yml` and the Xcode project. release-please bumps all three (`x-release-please-version` annotations) in its mobile release PR, opened after `feat(mobile)` or `fix(mobile)` commits; never edit them by hand. The build number on both platforms is `major*10000 + minor*100 + patch` (`./gradlew -q :composeApp:printVersion`); release builds (#6) pass it to Xcode. `scripts/check-version.sh` fails CI when the files drift apart, for example when regenerating the Xcode project drops the annotations.
+Version: one for Android and iOS, `appVersion` in `composeApp/build.gradle.kts`, kept in step with `MARKETING_VERSION` in `iosApp/project.yml` and the Xcode project. release-please bumps all three (`x-release-please-version` annotations) in its mobile release PR, opened after `feat(mobile)` or `fix(mobile)` commits; never edit them by hand. The build number on both platforms is `major*10000 + minor*100 + patch` (`./gradlew -q :composeApp:printVersion`); release builds pass it to Xcode. `scripts/check-version.sh` fails CI when the files drift apart, for example when regenerating the Xcode project drops the annotations.
+
+Release builds: merging the mobile release PR runs `.github/workflows/mobile-release.yml` (repo root): a signed App Bundle (upload keystore from secrets) and a signed IPA (automatic signing with an App Store Connect API key, `iosApp/ExportOptions.plist`), each checked by `scripts/verify-aab.sh` / `scripts/verify-ipa.sh` (signed, expected version and build number) and attached to the GitHub release. Rebuild a release with `gh workflow run mobile-release.yml -f tag=mobile-vX.Y.Z`. Secrets are listed in #27; store upload is #28.
 
 JVM target is 17. Android minSdk 24, compileSdk/targetSdk 35.
 
