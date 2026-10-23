@@ -10,6 +10,21 @@ plugins {
     alias(libs.plugins.firebase.crashlytics)
 }
 
+// One version for Android and iOS, bumped by release-please (the annotation below); iOS carries the
+// same version in iosApp/project.yml and the Xcode project. The build number on both platforms is
+// major*10000 + minor*100 + patch (2.1.1 is 20101), so minor and patch stay below 100.
+val appVersion = "2.1.1" // x-release-please-version
+val appBuildNumber =
+    appVersion.split(".").map(String::toInt).let { (major, minor, patch) ->
+        major * 10_000 + minor * 100 + patch
+    }
+
+// `./gradlew -q :composeApp:printVersion` prints "<version> <build number>" for CI.
+tasks.register("printVersion") {
+    val line = "$appVersion $appBuildNumber"
+    doLast { println(line) }
+}
+
 composeCompiler {
     stabilityConfigurationFiles.add(project.layout.projectDirectory.file("stability-config.txt"))
 }
@@ -118,8 +133,8 @@ android {
             libs.versions.android.targetSdk
                 .get()
                 .toInt()
-        versionCode = 24
-        versionName = "2.1.1"
+        versionCode = appBuildNumber
+        versionName = appVersion
     }
 
     // Keystore is not committed; skip release signing when it's absent (fresh clones, CI).

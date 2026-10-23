@@ -1,6 +1,6 @@
-# CLAUDE.md
+# mobile
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+Gradle commands below run from `apps/mobile`.
 
 ## Project overview
 
@@ -21,11 +21,13 @@ Kotlin Multiplatform + Compose Multiplatform rewrite of the Islam Senegal Androi
 ./gradlew ktlintFormat                                   # Auto-fix Kotlin style
 ```
 
-Release signing is only configured when `keystore/keystore.properties` exists. Android builds need `composeApp/google-services.json` (not committed); CI copies the placeholder from `.github/ci/`.
+Release signing is only configured when `keystore/keystore.properties` exists. Android builds need `composeApp/google-services.json` (not committed); CI copies the placeholder from `ci/`. The real one is in 1Password ("Islam Senegal - mobile google-services.json").
 
-CI (`.github/workflows/ci.yml`) runs ktlint, Android lint, JVM and iOS simulator unit tests. Dependency updates come from Renovate (`renovate.json`); security fixes from Dependabot security updates. Dependabot cannot bump transitive build-tool libraries, so `settings.gradle.kts` raises those to patched versions (`patchedVersions`).
+CI (`.github/workflows/_mobile-checks.yml` at the repo root, called by `ci.yml` when `apps/mobile` changes) runs the version check, ktlint, Android lint and JVM unit tests. The iOS simulator tests run on macOS, billed at 10x, so only when `shared/` or the Gradle build changes (`.github/path-filters.yml`, `mobile-ios`). Dependency updates come from Renovate (root `renovate.json`, rules prefixed `mobile:`). Transitive build-tool libraries are raised to patched versions in `settings.gradle.kts` (`patchedVersions`).
 
-Kotlin stays below 2.4 and Compose Multiplatform below 1.12 until the AGP 9 migration (capped in `renovate.json`). iOS targets are `iosArm64` and `iosSimulatorArm64` only; Compose 1.11 dropped `iosX64`.
+Kotlin stays below 2.4 and Compose Multiplatform below 1.12 until the AGP 9 migration (capped in the root `renovate.json`). iOS targets are `iosArm64` and `iosSimulatorArm64` only; Compose 1.11 dropped `iosX64`.
+
+Version: one for Android and iOS, `appVersion` in `composeApp/build.gradle.kts`, kept in step with `MARKETING_VERSION` in `iosApp/project.yml` and the Xcode project. release-please bumps all three (`x-release-please-version` annotations) in its mobile release PR, opened after `feat(mobile)` or `fix(mobile)` commits; never edit them by hand. The build number on both platforms is `major*10000 + minor*100 + patch` (`./gradlew -q :composeApp:printVersion`); release builds (#6) pass it to Xcode. `scripts/check-version.sh` fails CI when the files drift apart, for example when regenerating the Xcode project drops the annotations.
 
 JVM target is 17. Android minSdk 24, compileSdk/targetSdk 35.
 
