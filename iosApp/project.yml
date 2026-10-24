@@ -84,6 +84,8 @@ targets:
     preBuildScripts:
       - name: "Build Kotlin Frameworks and Stage Resources"
         script: |
+          # Stop on a failed Gradle build; otherwise Xcode only fails later on a missing ComposeApp.
+          set -e
           cd "$SRCROOT/.."
           # CI sets JAVA_HOME (setup-java); a local Xcode build falls back to Homebrew's JDK 17.
           export JAVA_HOME="${JAVA_HOME:-/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home}"

@@ -19,6 +19,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import androidx.savedstate.read
 import com.islamsenegal.platform.AppPreferences
 import com.islamsenegal.platform.PrefsKeys
 import com.islamsenegal.player.AudioPlayerController
@@ -143,8 +144,8 @@ fun IslamSenegalApp() {
                                     navArgument("playlistTitle") { type = NavType.StringType },
                                 ),
                         ) { backStackEntry ->
-                            val playlistId = backStackEntry.arguments?.getInt("playlistId") ?: 0
-                            val playlistTitle = backStackEntry.arguments?.getString("playlistTitle")?.replace("|", "/") ?: ""
+                            val playlistId = backStackEntry.arguments?.read { getIntOrNull("playlistId") } ?: 0
+                            val playlistTitle = backStackEntry.arguments?.read { getStringOrNull("playlistTitle") }?.replace("|", "/") ?: ""
                             val viewModel: SourateListViewModel = koinViewModel { parametersOf(playlistId) }
 
                             SourateListScreen(
@@ -162,8 +163,8 @@ fun IslamSenegalApp() {
                                     navArgument("categoryName") { type = NavType.StringType },
                                 ),
                         ) { backStackEntry ->
-                            val tagId = backStackEntry.arguments?.getInt("tagId") ?: 0
-                            val categoryName = backStackEntry.arguments?.getString("categoryName")?.replace("|", "/") ?: ""
+                            val tagId = backStackEntry.arguments?.read { getIntOrNull("tagId") } ?: 0
+                            val categoryName = backStackEntry.arguments?.read { getStringOrNull("categoryName") }?.replace("|", "/") ?: ""
                             val viewModel: FatawaDetailsViewModel = koinViewModel { parametersOf(tagId) }
 
                             FatawaDetailsScreen(
@@ -180,7 +181,7 @@ fun IslamSenegalApp() {
                                     navArgument("trackId") { type = NavType.IntType },
                                 ),
                         ) { backStackEntry ->
-                            val trackId = backStackEntry.arguments?.getInt("trackId") ?: 0
+                            val trackId = backStackEntry.arguments?.read { getIntOrNull("trackId") } ?: 0
                             val viewModel: PostDetailViewModel = koinViewModel { parametersOf(trackId) }
 
                             PostDetailScreen(
@@ -220,7 +221,7 @@ fun IslamSenegalApp() {
                                     navArgument("videoId") { type = NavType.StringType },
                                 ),
                         ) { backStackEntry ->
-                            val videoId = backStackEntry.arguments?.getString("videoId") ?: ""
+                            val videoId = backStackEntry.arguments?.read { getStringOrNull("videoId") } ?: ""
                             YouTubeScreen(
                                 videoId = videoId,
                                 onBack = { navController.popBackStack() },
@@ -252,10 +253,10 @@ fun IslamSenegalApp() {
                                     navArgument("authorName") { type = NavType.StringType },
                                 ),
                         ) { backStackEntry ->
-                            val authorId = backStackEntry.arguments?.getInt("authorId") ?: 0
+                            val authorId = backStackEntry.arguments?.read { getIntOrNull("authorId") } ?: 0
                             val authorName =
                                 backStackEntry.arguments
-                                    ?.getString("authorName")
+                                    ?.read { getStringOrNull("authorName") }
                                     ?.replace("|", "/") ?: ""
                             val viewModel: AuthorTracksViewModel = koinViewModel { parametersOf(authorId) }
                             AuthorTracksScreen(
@@ -284,10 +285,10 @@ fun IslamSenegalApp() {
                                     navArgument("categoryName") { type = NavType.StringType },
                                 ),
                         ) { backStackEntry ->
-                            val categoryId = backStackEntry.arguments?.getInt("categoryId") ?: 0
+                            val categoryId = backStackEntry.arguments?.read { getIntOrNull("categoryId") } ?: 0
                             val categoryName =
                                 backStackEntry.arguments
-                                    ?.getString("categoryName")
+                                    ?.read { getStringOrNull("categoryName") }
                                     ?.replace("|", "/") ?: ""
                             val viewModel: CategoryTracksViewModel = koinViewModel { parametersOf(categoryId) }
                             CategoryTracksScreen(
