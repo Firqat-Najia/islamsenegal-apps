@@ -52,7 +52,7 @@ targets:
         INFOPLIST_FILE: iosApp/Info.plist
         # Same version as Android (composeApp/build.gradle.kts), bumped by release-please. Release
         # builds get the build number from CI (`./gradlew -q :composeApp:printVersion`).
-        MARKETING_VERSION: "2.1.1" # x-release-please-version
+        MARKETING_VERSION: "2.1.2" # x-release-please-version
         CURRENT_PROJECT_VERSION: "1"
         OTHER_LINKER_FLAGS:
           - "-ObjC"
