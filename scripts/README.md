@@ -1,55 +1,28 @@
-# Islam Sénégal — Play Store Scripts
+# Mobile store scripts
 
-## Setup
+Android release delivery uses the **mobile Play internal testing** GitHub Actions workflow.
+It downloads and verifies an existing GitHub release AAB, then assigns it to internal testing.
+It has no production option. Retry without rebuilding or running iOS:
 
-1. **Place service account credentials** at:
-   ```
-   IslamSenegalKMP/credentials/play-store-service-account.json
-   ```
-   (Same service account as other projects, but needs access granted to `com.islam.senegal` — see **Granting API Access** section below)
-
-2. **Install dependencies** (same as other projects):
-   ```bash
-   cd /Users/omardoucoure/Documents/OmApps
-   pip3 install -r scripts/requirements-playstore.txt
-   ```
-
-## Scripts
-
-### Update Store Listing (descriptions)
 ```bash
-cd /Users/omardoucoure/Documents/OmApps/IslamSenegalKMP
-python3 scripts/update-playstore-listing.py
-```
-Updates title, short description, full description for `fr-FR` and `en-US`.
-
-### Upload AAB
-```bash
-# Build first
-JAVA_HOME="/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home" \
-  ./gradlew :composeApp:bundleRelease
-
-# Upload to internal testing
-python3 scripts/upload-playstore.py internal
-
-# Upload to production (full rollout)
-python3 scripts/upload-playstore.py production
-
-# Upload to production (10% staged rollout)
-python3 scripts/upload-playstore.py production 0.1
+gh workflow run mobile-play.yml -R Firqat-Najia/islamsenegal -f tag=mobile-v2.1.3
 ```
 
-## Granting API Access
+Setup, testers, release notes, recovery and production promotion:
+[Play internal testing](../../../docs/content/apps/mobile-play.md).
 
-> **Note:** The old "Setup → API access" section no longer exists in the new Play Console UI.
+Run the fake-store tests from `apps/mobile`, with Python 3.11+ in a virtual environment:
 
-The correct flow in the new Play Console:
+```bash
+python -m pip install -r scripts/requirements-play.txt
+python -m unittest discover -s scripts/tests -v
+```
 
-1. Go to Play Console (account home — no specific app selected)
-2. Left sidebar: **Utilisateurs et autorisations** (Users and permissions)
-3. Click **Inviter de nouveaux utilisateurs** (Invite new users)
-4. Enter the service account email — found in `credentials/play-store-service-account.json` as `client_email`
-   (looks like `something@something.iam.gserviceaccount.com`)
-5. Under app permissions, add `com.islam.senegal` and grant: **Releases** → view + manage
+`mobile-play.yml` uses the pinned `r0adkll/upload-google-play` action for uploads.
+`play_preflight.py` keeps the repository's version/hash guards and reassigns identical existing
+bundles using Google's official SDK. The old standalone uploader is removed. Use the workflow
+so asset digest, signature, package and version checks always run first. Release notes use
+the action's standard `whatsnew-<locale>` files, documented in the link above.
 
-Direct URL: `https://play.google.com/console/developers/6397304776339443509/users-and-permissions`
+`update-playstore-listing.py` is the legacy local French/English listing helper. Repository-managed
+four-language descriptions and listing publication are tracked separately in #105.

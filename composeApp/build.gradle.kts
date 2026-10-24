@@ -16,6 +16,9 @@ plugins {
 val appVersion = "2.1.3" // x-release-please-version
 val appBuildNumber =
     appVersion.split(".").map(String::toInt).let { (major, minor, patch) ->
+        require(major >= 0 && minor in 0..99 && patch in 0..99) {
+            "Mobile minor and patch versions must be below 100 to keep build numbers unique"
+        }
         major * 10_000 + minor * 100 + patch
     }
 

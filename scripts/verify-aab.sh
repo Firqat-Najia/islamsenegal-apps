@@ -8,8 +8,10 @@ jar=$1 aab=$2 version=$3 build=$4
 manifest() { java -jar "$jar" dump manifest --bundle "$aab" --xpath "/manifest/@android:$1"; }
 name=$(manifest versionName)
 code=$(manifest versionCode)
+package=$(java -jar "$jar" dump manifest --bundle "$aab" --xpath '/manifest/@package')
 
 failed=0
+[[ $package == com.islam.senegal ]] || { echo "::error::Package is $package, expected com.islam.senegal"; failed=1; }
 [[ $name == "$version" ]] || { echo "::error::versionName is $name, expected $version"; failed=1; }
 [[ $code == "$build" ]] || { echo "::error::versionCode is $code, expected $build"; failed=1; }
 
