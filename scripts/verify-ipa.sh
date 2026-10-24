@@ -1,24 +1,31 @@
 #!/usr/bin/env bash
-# Checks an exported IPA before it is attached to a GitHub release: signed, with a provisioning
-# profile, and carrying the expected version and build number.
+# Verify release IPA identity and signing files on Linux/macOS. The macOS release job also
+# performs cryptographic signature verification with codesign before attaching the IPA.
 # Usage: scripts/verify-ipa.sh <app.ipa> <version> <build number>
 set -euo pipefail
-ipa=$1 version=$2 build=$3
+python3 - "$@" <<'PY'
+import plistlib
+import re
+import sys
+import zipfile
 
-app=$(unzip -Z1 "$ipa" | grep -m1 -oE '^Payload/[^/]+\.app/' || true)
-[[ -n $app ]] || { echo "::error::$ipa has no Payload/*.app"; exit 1; }
-
-read -r name code < <(unzip -p "$ipa" "${app}Info.plist" | python3 -c '
-import plistlib, sys
-p = plistlib.loads(sys.stdin.buffer.read())
-print(p["CFBundleShortVersionString"], p["CFBundleVersion"])')
-
-failed=0
-[[ $name == "$version" ]] || { echo "::error::CFBundleShortVersionString is $name, expected $version"; failed=1; }
-[[ $code == "$build" ]] || { echo "::error::CFBundleVersion is $code, expected $build"; failed=1; }
-for f in _CodeSignature/CodeResources embedded.mobileprovision; do
-    unzip -Z1 "$ipa" | grep -qxF "$app$f" || { echo "::error::$ipa has no $app$f (not signed)"; failed=1; }
-done
-
-[[ $failed -eq 0 ]] && echo "$ipa: signed, $name ($code)"
-exit $failed
+ipa, version, build = sys.argv[1:]
+try:
+    with zipfile.ZipFile(ipa) as archive:
+        names = archive.namelist()
+        roots = [n for n in names if re.fullmatch(r"Payload/[^/]+\.app/Info.plist", n)]
+        if len(roots) != 1:
+            raise ValueError("Expected exactly one top-level app")
+        info = plistlib.loads(archive.read(roots[0]))
+        if (info.get("CFBundleIdentifier"), info.get("CFBundleShortVersionString"),
+                str(info.get("CFBundleVersion"))) != ("islam.senegal", version, build):
+            raise ValueError("IPA bundle, version or build does not match the release")
+        root = roots[0].removesuffix("Info.plist")
+        for name in ("embedded.mobileprovision", "_CodeSignature/CodeResources"):
+            if root + name not in names:
+                raise ValueError("IPA is missing signing or provisioning files")
+except (OSError, KeyError, ValueError, plistlib.InvalidFileException, zipfile.BadZipFile):
+    print("::error::Invalid IPA: expected islam.senegal, release version/build and signing files")
+    sys.exit(1)
+print(f"{ipa}: signed, {version} ({build})")
+PY
