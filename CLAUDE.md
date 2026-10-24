@@ -81,7 +81,8 @@ Single database `IslamSenegalDatabase` with schema in `shared/src/commonMain/sql
 Compose Multiplatform resources in `shared/src/commonMain/composeResources/`:
 - `values/strings.xml` (English, default)
 - `values-fr/strings.xml` (French)
-- `values-es/strings.xml` (Spanish)
+
+Arabic and Spanish are planned (#107).
 
 Access via `stringResource(Res.string.key_name)`. The resource class is generated in `com.islamsenegal.shared` package (`publicResClass = true`).
 
