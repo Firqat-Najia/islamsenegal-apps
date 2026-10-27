@@ -95,6 +95,7 @@ kotlin {
         }
 
         androidMain.dependencies {
+            implementation(libs.install.referrer)
             implementation(libs.activity.compose)
             implementation(libs.ktor.client.okhttp)
             implementation(libs.kotlinx.coroutines.android)

@@ -4,10 +4,14 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -20,9 +24,17 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import androidx.savedstate.read
+import com.islamsenegal.data.repository.TrackRepository
+import com.islamsenegal.links.IncomingTrackLinks
+import com.islamsenegal.links.TrackLinkInbox
+import com.islamsenegal.links.TrackLinks
 import com.islamsenegal.platform.AppPreferences
 import com.islamsenegal.platform.PrefsKeys
 import com.islamsenegal.player.AudioPlayerController
+import com.islamsenegal.player.toPlayerTrack
+import com.islamsenegal.shared.Res
+import com.islamsenegal.shared.retry_text
+import com.islamsenegal.shared.track_link_error
 import com.islamsenegal.ui.components.common.LocalRatingController
 import com.islamsenegal.ui.components.common.RatingController
 import com.islamsenegal.ui.components.common.RatingDialog
@@ -48,6 +60,9 @@ import com.islamsenegal.ui.screens.settings.SettingsScreen
 import com.islamsenegal.ui.screens.sourate.SourateListScreen
 import com.islamsenegal.ui.screens.sourate.SourateListViewModel
 import com.islamsenegal.ui.screens.youtube.YouTubeScreen
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.collectLatest
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
@@ -63,6 +78,8 @@ fun IslamSenegalApp() {
     val themeController = remember { ThemeController(appPreferences) }
     val ratingController = remember { RatingController(appPreferences) }
     var showFullPlayer by remember { mutableStateOf(false) }
+    val trackRepository: TrackRepository = koinInject()
+    var failedLink by remember { mutableStateOf<TrackLinkInbox.Request?>(null) }
     val fullPlayerSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
     val startDestination =
@@ -74,7 +91,44 @@ fun IslamSenegalApp() {
             }
         }
 
+    val waitingForOnboarding =
+        currentRoute == Screen.Onboarding.route ||
+            (currentRoute == null && startDestination == Screen.Onboarding.route)
+    LaunchedEffect(waitingForOnboarding) {
+        if (!waitingForOnboarding) {
+            IncomingTrackLinks.requests.collectLatest { request ->
+                if (request != null) {
+                    failedLink = null
+                    try {
+                        val track = trackRepository.getTrack(request.trackId)
+                        require(!track.audioUrl.isNullOrBlank())
+                        playerController.loadTrack(track.toPlayerTrack(), playWhenReady = false)
+                        showFullPlayer = true
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (_: Exception) {
+                        failedLink = request
+                    }
+                    IncomingTrackLinks.complete(request)
+                }
+            }
+        }
+    }
+
     IslamSenegalTheme(themeController = themeController) {
+        if (failedLink != null) {
+            AlertDialog(
+                onDismissRequest = { failedLink = null },
+                text = { Text(stringResource(Res.string.track_link_error)) },
+                confirmButton = {
+                    TextButton(onClick = {
+                        failedLink?.let { TrackLinks.url(it.trackId)?.let(IncomingTrackLinks::open) }
+                        failedLink = null
+                    }) { Text(stringResource(Res.string.retry_text)) }
+                },
+            )
+        }
+
         androidx.compose.runtime.CompositionLocalProvider(
             LocalRatingController provides ratingController,
         ) {

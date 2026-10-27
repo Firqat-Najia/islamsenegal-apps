@@ -63,6 +63,7 @@ import com.islamsenegal.data.download.DownloadState
 import com.islamsenegal.data.models.AudioTrack
 import com.islamsenegal.data.repository.DownloadRepository
 import com.islamsenegal.data.repository.FavoriteRepository
+import com.islamsenegal.links.TrackShareFormatter
 import com.islamsenegal.platform.ShareHandler
 import com.islamsenegal.player.AudioPlayerController
 import com.islamsenegal.player.RepeatMode
@@ -100,6 +101,7 @@ fun FullPlayerScreen(
     downloadRepository: DownloadRepository = koinInject(),
     favoriteRepository: FavoriteRepository = koinInject(),
     shareHandler: ShareHandler = koinInject(),
+    shareFormatter: TrackShareFormatter = koinInject(),
 ) {
     val currentTrack by playerController.currentTrack.collectAsState()
     val isPlaying by playerController.isPlaying.collectAsState()
@@ -506,10 +508,9 @@ fun FullPlayerScreen(
                         tint = extended.textSecondary,
                         onClick = {
                             currentTrack?.let { track ->
-                                shareHandler.share(
-                                    track.title,
-                                    track.audioUrl,
-                                )
+                                scope.launch {
+                                    shareHandler.share(track.title, shareFormatter.format(track))
+                                }
                             }
                         },
                     )

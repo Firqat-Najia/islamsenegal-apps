@@ -45,6 +45,11 @@ targets:
         ITSAppUsesNonExemptEncryption: false
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+    entitlements:
+      path: iosApp/iosApp.entitlements
+      properties:
+        com.apple.developer.associated-domains:
+          - applinks:islamsenegal.com
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: islam.senegal

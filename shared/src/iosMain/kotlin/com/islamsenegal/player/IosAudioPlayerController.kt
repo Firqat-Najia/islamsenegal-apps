@@ -215,8 +215,15 @@ class IosAudioPlayerController : AudioPlayerController {
         if (index !in queueList.indices) return
 
         val track = queueList[index]
+        if (!playWhenReady) {
+            avPlayer.pause()
+            _isPlaying.value = false
+        }
         _currentIndex.value = index
         _currentTrack.value = track
+        _progressMs.value = 0L
+        _bufferedPositionMs.value = 0L
+        _durationMs.value = 0L
         _error.value = null
         _playerState.value = PlayerState.LOADING
 

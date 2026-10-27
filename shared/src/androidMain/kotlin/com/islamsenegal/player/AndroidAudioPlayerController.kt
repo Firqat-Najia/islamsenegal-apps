@@ -185,6 +185,9 @@ class AndroidAudioPlayerController(
             }
 
         exoPlayer.setMediaItems(mediaItems, startIndex, 0)
+        _progressMs.value = 0L
+        _bufferedPositionMs.value = 0L
+        _durationMs.value = 0L
         exoPlayer.playWhenReady = playWhenReady
         exoPlayer.prepare()
 

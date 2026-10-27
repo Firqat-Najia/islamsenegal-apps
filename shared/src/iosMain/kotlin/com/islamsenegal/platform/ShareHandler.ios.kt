@@ -8,7 +8,7 @@ actual class ShareHandler {
         title: String,
         url: String,
     ) {
-        val items = listOf(title, url)
+        val items = listOf(url)
         val activityController =
             UIActivityViewController(
                 activityItems = items,

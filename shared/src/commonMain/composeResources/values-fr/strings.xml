@@ -100,4 +100,5 @@
     <!-- Favorite labels -->
     <string name="add_to_favorites">Ajouter aux favoris</string>
     <string name="remove_from_favorites">Retirer des favoris</string>
+    <string name="track_link_error">Impossible d’ouvrir cet audio. Vérifiez votre connexion et réessayez.</string>
 </resources>

@@ -22,6 +22,7 @@ android-compileSdk = "36"
 android-minSdk = "24"
 android-targetSdk = "36"
 activity-compose = "1.9.3"
+install-referrer = "2.2"
 firebase-bom = "33.7.0"
 google-services = "4.5.0"
 firebase-crashlytics-gradle = "3.0.8"
@@ -74,6 +75,7 @@ navigation-compose = { module = "org.jetbrains.androidx.navigation:navigation-co
 kermit = { module = "co.touchlab:kermit", version.ref = "kermit" }
 
 # Android specific
+install-referrer = { module = "com.android.installreferrer:installreferrer", version.ref = "install-referrer" }
 activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activity-compose" }
 media3-exoplayer = { module = "androidx.media3:media3-exoplayer", version.ref = "media3" }
 media3-session = { module = "androidx.media3:media3-session", version.ref = "media3" }
