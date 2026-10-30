@@ -7,6 +7,7 @@ import com.islamsenegal.platform.AppPreferences
 import com.islamsenegal.platform.CrashReporter
 import com.islamsenegal.platform.FileStorage
 import com.islamsenegal.platform.ShareHandler
+import com.islamsenegal.platform.WebsiteViewer
 import com.islamsenegal.player.AndroidAudioPlayerController
 import com.islamsenegal.player.AudioPlayerController
 import org.koin.core.module.Module
@@ -22,4 +23,5 @@ actual val platformModule: Module =
         single { CrashReporter() }
         single { AdManager(get()) }
         single { ShareHandler(get()) }
+        single { WebsiteViewer(get()) }
     }

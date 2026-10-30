@@ -13,6 +13,7 @@ import com.islamsenegal.data.repository.PostRepository
 import com.islamsenegal.data.repository.TrackRepository
 import com.islamsenegal.db.IslamSenegalDatabase
 import com.islamsenegal.links.TrackShareFormatter
+import com.islamsenegal.links.WebTrackResolver
 import org.koin.core.module.Module
 import org.koin.dsl.module
 
@@ -23,6 +24,7 @@ val commonModule =
         single { get<DatabaseDriverFactory>().createDriver() }
         single { IslamSenegalDatabase(get()) }
         single { TrackShareFormatter(get()) }
+        single { WebTrackResolver(get()) }
         single { TrackRepository(get()) }
         single { PlaylistRepository(get()) }
         single { PostRepository(get()) }

@@ -7,6 +7,13 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.APP_BROWSER" />
+        </intent>
+    </queries>
+
     <application
         android:name="com.islamsenegal.MainApplication"
         android:allowBackup="true"
@@ -32,6 +39,7 @@
                 <data android:scheme="https" android:host="islamsenegal.com" android:pathPrefix="/a/" />
                 <data android:scheme="https" android:host="islamsenegal.com" android:path="/" />
                 <data android:scheme="https" android:host="islamsenegal.com" android:path="/open/home" />
+                <data android:scheme="https" android:host="islamsenegal.com" android:pathPrefix="/track/" />
             </intent-filter>
         </activity>
 

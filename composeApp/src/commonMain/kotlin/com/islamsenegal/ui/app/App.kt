@@ -28,8 +28,10 @@ import com.islamsenegal.data.repository.TrackRepository
 import com.islamsenegal.links.IncomingTrackLinks
 import com.islamsenegal.links.LinkRequestHandler
 import com.islamsenegal.links.TrackLinkInbox
+import com.islamsenegal.links.WebTrackResolver
 import com.islamsenegal.platform.AppPreferences
 import com.islamsenegal.platform.PrefsKeys
+import com.islamsenegal.platform.WebsiteViewer
 import com.islamsenegal.player.AudioPlayerController
 import com.islamsenegal.player.toPlayerTrack
 import com.islamsenegal.shared.Res
@@ -78,10 +80,12 @@ fun IslamSenegalApp() {
     val ratingController = remember { RatingController(appPreferences) }
     var showFullPlayer by remember { mutableStateOf(false) }
     val trackRepository: TrackRepository = koinInject()
+    val webTrackResolver: WebTrackResolver = koinInject()
+    val websiteViewer: WebsiteViewer = koinInject()
     var failedLink by remember { mutableStateOf<TrackLinkInbox.Request?>(null) }
     val fullPlayerSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val linkHandler =
-        remember(trackRepository, playerController, navController) {
+        remember(trackRepository, playerController, navController, webTrackResolver, websiteViewer) {
             LinkRequestHandler(
                 inbox = IncomingTrackLinks,
                 fetchTrack = { trackRepository.getTrack(it).toPlayerTrack() },
@@ -96,6 +100,9 @@ fun IslamSenegalApp() {
                     showFullPlayer = true
                 },
                 onFailure = { failedLink = it },
+                resolveWebTrack = webTrackResolver::resolve,
+                openWebsite = websiteViewer::open,
+                dismissWebsite = websiteViewer::dismiss,
             )
         }
 

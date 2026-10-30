@@ -73,13 +73,19 @@ class HomeLinksTest {
             val events = mutableListOf<String>()
             var audio = "existing queue playing"
             val handler =
-                LinkRequestHandler(inbox, { error("Home must not fetch") }, { events += "clear details; Home first tab; close sheet" }, {
-                    audio =
-                        "replaced"
-                }, { events += "error" })
+                LinkRequestHandler(
+                    inbox = inbox,
+                    fetchTrack = { error("Home must not fetch") },
+                    openHome = { events += "clear details; Home first tab; close sheet" },
+                    openPlayer = { audio = "replaced" },
+                    onFailure = { events += "error" },
+                    resolveWebTrack = { error("Home must not resolve") },
+                    openWebsite = { error("Home must not browse") },
+                    dismissWebsite = { events += "dismiss owned website" },
+                )
             handler.handle(inbox.requests.value!!)
             assertEquals("existing queue playing", audio)
-            assertEquals(listOf("clear details; Home first tab; close sheet"), events)
+            assertEquals(listOf("clear details; Home first tab; close sheet", "dismiss owned website"), events)
             assertNull(inbox.requests.value)
         }
 
@@ -91,10 +97,16 @@ class HomeLinksTest {
                 val late = CompletableDeferred<PlayerTrack>()
                 val events = mutableListOf<String>()
                 val handler =
-                    LinkRequestHandler(inbox, { withContext(NonCancellable) { late.await() } }, { events += "home" }, {
-                        events +=
-                            "track ${it.id}"
-                    }, { events += "error" })
+                    LinkRequestHandler(
+                        inbox = inbox,
+                        fetchTrack = { withContext(NonCancellable) { late.await() } },
+                        openHome = { events += "home" },
+                        openPlayer = { events += "track ${it.id}" },
+                        onFailure = { events += "error" },
+                        resolveWebTrack = { error("No web link") },
+                        openWebsite = { error("No web link") },
+                        dismissWebsite = { events += "dismiss" },
+                    )
                 inbox.open("https://islamsenegal.com/a/42")
                 val job = launch { handler.handle(inbox.requests.value!!) }
                 runCurrent()
@@ -103,7 +115,7 @@ class HomeLinksTest {
                 if (cancel) job.cancel()
                 late.complete(PlayerTrack(42, "track", "", "audio.mp3", null))
                 job.join()
-                assertEquals(listOf("home"), events)
+                assertEquals(listOf("home", "dismiss"), events)
             }
         }
 
@@ -113,20 +125,32 @@ class HomeLinksTest {
             val inbox = TrackLinkInbox()
             var succeeds = false
             var audio = "existing"
+            var dismissals = 0
             var failed: TrackLinkInbox.Request? = null
             val handler =
-                LinkRequestHandler(inbox, {
-                    check(succeeds)
-                    PlayerTrack(it, "track", "", "audio.mp3", null)
-                }, {}, { audio = "paused ${it.id}" }, { failed = it })
+                LinkRequestHandler(
+                    inbox = inbox,
+                    fetchTrack = {
+                        check(succeeds)
+                        PlayerTrack(it, "track", "", "audio.mp3", null)
+                    },
+                    openHome = {},
+                    openPlayer = { audio = "paused ${it.id}" },
+                    onFailure = { failed = it },
+                    resolveWebTrack = { error("No web link") },
+                    openWebsite = { error("No web link") },
+                    dismissWebsite = { dismissals++ },
+                )
             inbox.open("https://islamsenegal.com/a/42")
             handler.handle(inbox.requests.value!!)
             assertEquals("existing", audio)
+            assertEquals(0, dismissals)
             assertTrue(failed != null)
             succeeds = true
             inbox.retry(failed!!)
             handler.handle(inbox.requests.value!!)
             assertEquals("paused 42", audio)
+            assertEquals(1, dismissals)
             inbox.open("https://islamsenegal.com/")
             inbox.retry(failed!!)
             assertEquals(LinkTarget.Home, inbox.requests.value?.target)
@@ -151,6 +175,9 @@ class HomeLinksTest {
                     openHome = { events += "home" },
                     openPlayer = { events += "paused ${it.id}" },
                     onFailure = { events += "error" },
+                    resolveWebTrack = { error("No web link") },
+                    openWebsite = { error("No web link") },
+                    dismissWebsite = { events += "dismiss" },
                 )
             inbox.open("https://islamsenegal.com/a/1")
             val old = launch { handler.handle(inbox.requests.value!!) }
@@ -159,6 +186,6 @@ class HomeLinksTest {
             handler.handle(inbox.requests.value!!)
             late.complete(Unit)
             old.join()
-            assertEquals(listOf("paused 2"), events)
+            assertEquals(listOf("paused 2", "dismiss"), events)
         }
 }

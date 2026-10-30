@@ -44,6 +44,11 @@ open class TrackLinkInbox {
 
     fun isCurrent(request: Request): Boolean = pending.value == request
 
+    fun cancelForBrowser() {
+        ++sequence
+        pending.value = null
+    }
+
     fun retry(request: Request) {
         if (sequence == request.sequence && pending.value == null) {
             pending.value = Request(request.target, ++sequence)
