@@ -26,8 +26,8 @@ import androidx.navigation.navArgument
 import androidx.savedstate.read
 import com.islamsenegal.data.repository.TrackRepository
 import com.islamsenegal.links.IncomingTrackLinks
+import com.islamsenegal.links.LinkRequestHandler
 import com.islamsenegal.links.TrackLinkInbox
-import com.islamsenegal.links.TrackLinks
 import com.islamsenegal.platform.AppPreferences
 import com.islamsenegal.platform.PrefsKeys
 import com.islamsenegal.player.AudioPlayerController
@@ -60,7 +60,6 @@ import com.islamsenegal.ui.screens.settings.SettingsScreen
 import com.islamsenegal.ui.screens.sourate.SourateListScreen
 import com.islamsenegal.ui.screens.sourate.SourateListViewModel
 import com.islamsenegal.ui.screens.youtube.YouTubeScreen
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.collectLatest
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
@@ -81,6 +80,24 @@ fun IslamSenegalApp() {
     val trackRepository: TrackRepository = koinInject()
     var failedLink by remember { mutableStateOf<TrackLinkInbox.Request?>(null) }
     val fullPlayerSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val linkHandler =
+        remember(trackRepository, playerController, navController) {
+            LinkRequestHandler(
+                inbox = IncomingTrackLinks,
+                fetchTrack = { trackRepository.getTrack(it).toPlayerTrack() },
+                openHome = {
+                    showFullPlayer = false
+                    navController.navigate(Screen.Home.route) {
+                        popUpTo(navController.graph.id) { inclusive = false }
+                    }
+                },
+                openPlayer = { track ->
+                    playerController.loadTrack(track, playWhenReady = false)
+                    showFullPlayer = true
+                },
+                onFailure = { failedLink = it },
+            )
+        }
 
     val startDestination =
         remember {
@@ -99,17 +116,7 @@ fun IslamSenegalApp() {
             IncomingTrackLinks.requests.collectLatest { request ->
                 if (request != null) {
                     failedLink = null
-                    try {
-                        val track = trackRepository.getTrack(request.trackId)
-                        require(!track.audioUrl.isNullOrBlank())
-                        playerController.loadTrack(track.toPlayerTrack(), playWhenReady = false)
-                        showFullPlayer = true
-                    } catch (e: CancellationException) {
-                        throw e
-                    } catch (_: Exception) {
-                        failedLink = request
-                    }
-                    IncomingTrackLinks.complete(request)
+                    linkHandler.handle(request)
                 }
             }
         }
@@ -122,7 +129,7 @@ fun IslamSenegalApp() {
                 text = { Text(stringResource(Res.string.track_link_error)) },
                 confirmButton = {
                     TextButton(onClick = {
-                        failedLink?.let { TrackLinks.url(it.trackId)?.let(IncomingTrackLinks::open) }
+                        failedLink?.let(IncomingTrackLinks::retry)
                         failedLink = null
                     }) { Text(stringResource(Res.string.retry_text)) }
                 },

@@ -57,7 +57,7 @@ class TrackLinksTest {
     fun retainsColdLinkAndIgnoresDeferredLinkAfterDirectLink() {
         val inbox = TrackLinkInbox()
         inbox.openDeferred(1)
-        assertEquals(1, inbox.requests.value?.trackId)
+        assertEquals(LinkTarget.BackendTrack(1), inbox.requests.value?.target)
         assertTrue(inbox.open("https://islamsenegal.com/a/42"))
         val request = inbox.requests.value!!
         inbox.openDeferred(2)

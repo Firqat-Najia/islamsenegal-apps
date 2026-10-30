@@ -6,7 +6,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import com.islamsenegal.links.IncomingTrackLinks
-import com.islamsenegal.links.TrackLinks
+import com.islamsenegal.links.TrackLinkInbox
 import com.islamsenegal.ui.app.IslamSenegalApp
 
 class MainActivity : ComponentActivity() {
@@ -24,9 +24,9 @@ class MainActivity : ComponentActivity() {
 
     override fun onSaveInstanceState(outState: Bundle) {
         outState.putString("handled_track_intent", intent.dataString)
-        IncomingTrackLinks.requests.value?.let {
-            outState.putString("pending_track_link", TrackLinks.url(it.trackId))
-        }
+        val links = IncomingTrackLinks.save()
+        outState.putString("pending_track_link", links.pendingUrl)
+        outState.putBoolean("received_direct_link", links.receivedDirectLink)
         super.onSaveInstanceState(outState)
     }
 
@@ -37,10 +37,11 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        savedInstanceState?.let {
+            IncomingTrackLinks.restore(TrackLinkInbox.SavedState(it.getString("pending_track_link"), it.getBoolean("received_direct_link")))
+        }
         if (savedInstanceState == null || intent.dataString != savedInstanceState.getString("handled_track_intent")) {
             handleLink(intent)
-        } else if (IncomingTrackLinks.requests.value == null) {
-            savedInstanceState.getString("pending_track_link")?.let(IncomingTrackLinks::open)
         }
         installReferrer = DeferredTrackLink(applicationContext).also { it.read() }
         enableEdgeToEdge()
