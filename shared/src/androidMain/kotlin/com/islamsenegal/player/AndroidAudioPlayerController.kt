@@ -245,6 +245,8 @@ class AndroidAudioPlayerController(
 
     override fun seekTo(positionMs: Long) {
         exoPlayer.seekTo(positionMs)
+        // Progress polling stops while paused, so publish the new position now.
+        _progressMs.value = positionMs
     }
 
     override fun seekToQueueItem(index: Int) {
