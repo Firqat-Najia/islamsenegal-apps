@@ -13,7 +13,7 @@ plugins {
 // One version for Android and iOS, bumped by release-please (the annotation below); iOS carries the
 // same version in iosApp/project.yml and the Xcode project. The build number on both platforms is
 // major*10000 + minor*100 + patch (2.1.1 is 20101), so minor and patch stay below 100.
-val appVersion = "2.2.0" // x-release-please-version
+val appVersion = "2.3.0" // x-release-please-version
 val appBuildNumber =
     appVersion.split(".").map(String::toInt).let { (major, minor, patch) ->
         require(major >= 0 && minor in 0..99 && patch in 0..99) {

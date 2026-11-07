@@ -1,5 +1,20 @@
 # Changelog
 
+## [2.3.0](https://github.com/Firqat-Najia/islamsenegal/compare/mobile-v2.2.0...mobile-v2.3.0) (2026-11-07)
+
+
+### Features
+
+* **mobile:** open Home from incoming and website links ([#199](https://github.com/Firqat-Najia/islamsenegal/issues/199)) ([0ef4c01](https://github.com/Firqat-Najia/islamsenegal/commit/0ef4c0116cad04c6e3a224252ca40dfb85dde201))
+* **mobile:** resolve ordinary website track links into the player ([#200](https://github.com/Firqat-Najia/islamsenegal/issues/200)) ([5ede772](https://github.com/Firqat-Najia/islamsenegal/commit/5ede772073a498c5c0bca94fa17f5ef09ea9f14b))
+* **mobile:** unify topic icons and fix favourites empty state ([#230](https://github.com/Firqat-Najia/islamsenegal/issues/230)) ([1af8edb](https://github.com/Firqat-Najia/islamsenegal/commit/1af8edb4cffe86556d654d2aefda36257fb63344))
+* **web:** make shared-track app and store handoff explicit ([#198](https://github.com/Firqat-Najia/islamsenegal/issues/198)) ([5b88413](https://github.com/Firqat-Najia/islamsenegal/commit/5b88413f35377f57a01c27858b967b5b72b6b28c))
+
+
+### Bug Fixes
+
+* **mobile:** keep seek position while paused and slim the seek bar ([#233](https://github.com/Firqat-Najia/islamsenegal/issues/233)) ([9ca5f97](https://github.com/Firqat-Najia/islamsenegal/commit/9ca5f973bd4a8b157908e8cd81cb5ff188bdf100))
+
 ## [2.2.0](https://github.com/Firqat-Najia/islamsenegal/compare/mobile-v2.1.3...mobile-v2.2.0) (2026-10-27)
 
 
