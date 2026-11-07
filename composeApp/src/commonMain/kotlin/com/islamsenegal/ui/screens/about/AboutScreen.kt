@@ -96,7 +96,7 @@ fun AboutScreen(
                 Spacer(Modifier.height(8.dp))
 
                 Text(
-                    text = "${stringResource(Res.string.version)} 2.0.0",
+                    text = "${stringResource(Res.string.version)} ${appVersionLabel()}",
                     style = MaterialTheme.typography.bodyMedium,
                     color = extended.textTertiary,
                 )
@@ -113,3 +113,7 @@ fun AboutScreen(
         }
     }
 }
+
+// Version and build number of the installed app, read from the platform at runtime.
+@Composable
+expect fun appVersionLabel(): String
