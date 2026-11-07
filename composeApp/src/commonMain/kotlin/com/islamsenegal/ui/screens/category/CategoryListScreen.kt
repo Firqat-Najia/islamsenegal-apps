@@ -26,14 +26,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.islamsenegal.data.models.Category
-import com.islamsenegal.data.models.Playlist
 import com.islamsenegal.shared.Res
 import com.islamsenegal.shared.back
 import com.islamsenegal.shared.tab_categories
 import com.islamsenegal.ui.app.appBackgroundGradient
 import com.islamsenegal.ui.components.common.ErrorView
-import com.islamsenegal.ui.components.common.PlaylistGridItem
+import com.islamsenegal.ui.components.common.TopicGridItem
+import com.islamsenegal.ui.components.common.categoryIcon
 import com.islamsenegal.ui.components.shimmer.ShimmerGridItem
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -112,8 +111,10 @@ fun CategoryListScreen(
                             items = uiState.categories,
                             key = { it.id ?: 0 },
                         ) { category ->
-                            PlaylistGridItem(
-                                playlist = category.toPlaylist(),
+                            TopicGridItem(
+                                title = category.name ?: "",
+                                icon = categoryIcon(category.id),
+                                trackCount = null,
                                 onClick = {
                                     onCategoryClick(category.id ?: 0, category.name ?: "")
                                 },
@@ -125,13 +126,3 @@ fun CategoryListScreen(
         }
     }
 }
-
-// Map Category to Playlist for reusing PlaylistGridItem
-private fun Category.toPlaylist() =
-    Playlist(
-        id = id,
-        title = name,
-        name = name,
-        coverUrl = cover,
-        description = description,
-    )

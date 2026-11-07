@@ -18,6 +18,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.islamsenegal.shared.Res
@@ -30,6 +31,8 @@ import org.jetbrains.compose.resources.stringResource
 fun ErrorView(
     message: String? = null,
     onRetry: (() -> Unit)? = null,
+    icon: ImageVector = Icons.Outlined.WifiOff,
+    hint: String? = null,
     modifier: Modifier = Modifier,
 ) {
     val extended = AppTheme.extendedColors
@@ -43,7 +46,7 @@ fun ErrorView(
         verticalArrangement = Arrangement.Center,
     ) {
         Icon(
-            imageVector = Icons.Outlined.WifiOff,
+            imageVector = icon,
             contentDescription = null,
             modifier = Modifier.size(64.dp),
             tint = extended.textTertiary.copy(alpha = 0.6f),
@@ -55,6 +58,15 @@ fun ErrorView(
             textAlign = TextAlign.Center,
             color = extended.textSecondary,
         )
+        if (hint != null) {
+            Spacer(Modifier.height(8.dp))
+            Text(
+                text = hint,
+                style = MaterialTheme.typography.bodyMedium,
+                textAlign = TextAlign.Center,
+                color = extended.textTertiary,
+            )
+        }
         if (onRetry != null) {
             Spacer(Modifier.height(24.dp))
             Button(

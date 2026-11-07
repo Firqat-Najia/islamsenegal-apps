@@ -19,7 +19,8 @@ import androidx.compose.ui.unit.dp
 import com.islamsenegal.shared.Res
 import com.islamsenegal.shared.tab_fatawa
 import com.islamsenegal.ui.components.common.ErrorView
-import com.islamsenegal.ui.components.common.PlaylistGridItem
+import com.islamsenegal.ui.components.common.TopicGridItem
+import com.islamsenegal.ui.components.common.fatawaTagIcon
 import com.islamsenegal.ui.components.shimmer.ShimmerGridItem
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -74,8 +75,10 @@ fun FatawaListScreen(
                         items = uiState.categories,
                         key = { it.id ?: 0 },
                     ) { category ->
-                        PlaylistGridItem(
-                            playlist = category,
+                        TopicGridItem(
+                            title = category.title ?: category.name ?: "",
+                            icon = fatawaTagIcon(category.id),
+                            trackCount = category.trackCount,
                             onClick = {
                                 onCategoryClick(
                                     category.id ?: 0,

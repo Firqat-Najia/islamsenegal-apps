@@ -8,6 +8,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -34,6 +35,7 @@ import com.islamsenegal.shared.Res
 import com.islamsenegal.shared.back
 import com.islamsenegal.shared.favorites
 import com.islamsenegal.shared.no_favorites
+import com.islamsenegal.shared.no_favorites_hint
 import com.islamsenegal.ui.app.appBackgroundGradient
 import com.islamsenegal.ui.components.common.ErrorView
 import com.islamsenegal.ui.components.common.TrackListItem
@@ -131,6 +133,8 @@ private fun FavoritesContent(
     if (favoritesList.isEmpty()) {
         ErrorView(
             message = stringResource(Res.string.no_favorites),
+            icon = Icons.Outlined.FavoriteBorder,
+            hint = stringResource(Res.string.no_favorites_hint),
         )
     } else {
         LazyColumn(modifier = modifier.fillMaxSize()) {

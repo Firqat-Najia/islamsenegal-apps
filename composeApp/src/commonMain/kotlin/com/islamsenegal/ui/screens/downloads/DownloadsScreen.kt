@@ -8,6 +8,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.outlined.DownloadForOffline
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -90,6 +91,7 @@ fun DownloadsScreen(
             if (downloadsList.isEmpty()) {
                 ErrorView(
                     message = stringResource(Res.string.no_downloads),
+                    icon = Icons.Outlined.DownloadForOffline,
                 )
             } else {
                 LazyColumn(modifier = Modifier.fillMaxSize()) {
