@@ -38,6 +38,9 @@
     <string name="play">Lecture</string>
     <string name="pause">Pause</string>
     <string name="skip_next">Suivant</string>
+    <string name="back_30_seconds">Reculer de 30 secondes</string>
+    <string name="forward_30_seconds">Avancer de 30 secondes</string>
+    <string name="playback_speed">Vitesse de lecture</string>
     <string name="skip_previous">Précédent</string>
     <string name="pull_to_refresh">Tirer pour actualiser</string>
     <string name="back">Retour</string>

@@ -9,8 +9,11 @@ import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.PlaybackException
+import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
+import com.islamsenegal.platform.AppPreferences
+import com.islamsenegal.platform.PrefsKeys
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -24,6 +27,7 @@ import kotlinx.coroutines.launch
 
 class AndroidAudioPlayerController(
     private val context: Context,
+    private val preferences: AppPreferences,
 ) : AudioPlayerController {
     private val scope = CoroutineScope(Dispatchers.Main + SupervisorJob())
     private var progressJob: Job? = null
@@ -58,6 +62,9 @@ class AndroidAudioPlayerController(
     private val _error = MutableStateFlow<PlayerError?>(null)
     override val error: StateFlow<PlayerError?> = _error.asStateFlow()
 
+    private val _playbackSpeed = MutableStateFlow(1.0f)
+    override val playbackSpeed: StateFlow<Float> = _playbackSpeed.asStateFlow()
+
     val exoPlayer: ExoPlayer =
         ExoPlayer
             .Builder(context)
@@ -69,8 +76,13 @@ class AndroidAudioPlayerController(
                     .build(),
                 true, // handleAudioFocus
             ).setHandleAudioBecomingNoisy(true)
+            .setSeekBackIncrementMs(SEEK_INCREMENT_MS)
+            .setSeekForwardIncrementMs(SEEK_INCREMENT_MS)
             .build()
             .also { player ->
+                player.playbackParameters =
+                    PlaybackParameters(speedFromStored(preferences.getInt(PrefsKeys.PLAYBACK_SPEED, 100)))
+                _playbackSpeed.value = player.playbackParameters.speed
                 player.repeatMode = Player.REPEAT_MODE_ALL
                 player.addListener(createPlayerListener())
             }
@@ -92,6 +104,10 @@ class AndroidAudioPlayerController(
             override fun onIsPlayingChanged(playing: Boolean) {
                 _isPlaying.value = playing
                 if (playing) startProgressPolling() else stopProgressPolling()
+            }
+
+            override fun onPlaybackParametersChanged(playbackParameters: PlaybackParameters) {
+                _playbackSpeed.value = playbackParameters.speed
             }
 
             override fun onMediaItemTransition(
@@ -247,6 +263,22 @@ class AndroidAudioPlayerController(
         exoPlayer.seekTo(positionMs)
         // Progress polling stops while paused, so publish the new position now.
         _progressMs.value = positionMs
+    }
+
+    override fun seekBack() {
+        exoPlayer.seekBack()
+        _progressMs.value = exoPlayer.currentPosition.coerceAtLeast(0)
+    }
+
+    override fun seekForward() {
+        exoPlayer.seekForward()
+        _progressMs.value = exoPlayer.currentPosition.coerceAtLeast(0)
+    }
+
+    override fun setPlaybackSpeed(speed: Float) {
+        if (speed !in PLAYBACK_SPEEDS) return
+        exoPlayer.playbackParameters = PlaybackParameters(speed)
+        preferences.putInt(PrefsKeys.PLAYBACK_SPEED, speedToStored(speed))
     }
 
     override fun seekToQueueItem(index: Int) {

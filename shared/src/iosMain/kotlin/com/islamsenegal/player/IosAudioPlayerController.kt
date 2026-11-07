@@ -2,6 +2,8 @@
 
 package com.islamsenegal.player
 
+import com.islamsenegal.platform.AppPreferences
+import com.islamsenegal.platform.PrefsKeys
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -17,6 +19,7 @@ import platform.AVFAudio.AVAudioSessionCategoryPlayback
 import platform.AVFAudio.AVAudioSessionInterruptionNotification
 import platform.AVFAudio.AVAudioSessionInterruptionTypeKey
 import platform.AVFAudio.setActive
+import platform.AVFoundation.AVAudioTimePitchAlgorithmTimeDomain
 import platform.AVFoundation.AVPlayer
 import platform.AVFoundation.AVPlayerItem
 import platform.AVFoundation.AVPlayerItemDidPlayToEndTimeNotification
@@ -25,10 +28,13 @@ import platform.AVFoundation.AVPlayerItemStatusReadyToPlay
 import platform.AVFoundation.AVPlayerItemStatusUnknown
 import platform.AVFoundation.AVPlayerTimeControlStatusPlaying
 import platform.AVFoundation.addPeriodicTimeObserverForInterval
+import platform.AVFoundation.audioTimePitchAlgorithm
 import platform.AVFoundation.currentItem
+import platform.AVFoundation.defaultRate
 import platform.AVFoundation.duration
 import platform.AVFoundation.pause
 import platform.AVFoundation.play
+import platform.AVFoundation.rate
 import platform.AVFoundation.removeTimeObserver
 import platform.AVFoundation.replaceCurrentItemWithPlayerItem
 import platform.AVFoundation.seekToTime
@@ -46,12 +52,15 @@ import platform.MediaPlayer.MPMediaItemPropertyArtwork
 import platform.MediaPlayer.MPMediaItemPropertyPlaybackDuration
 import platform.MediaPlayer.MPMediaItemPropertyTitle
 import platform.MediaPlayer.MPNowPlayingInfoCenter
+import platform.MediaPlayer.MPNowPlayingInfoPropertyDefaultPlaybackRate
 import platform.MediaPlayer.MPNowPlayingInfoPropertyElapsedPlaybackTime
 import platform.MediaPlayer.MPNowPlayingInfoPropertyPlaybackRate
 import platform.MediaPlayer.MPRemoteCommandCenter
 import platform.UIKit.UIImage
 
-class IosAudioPlayerController : AudioPlayerController {
+class IosAudioPlayerController(
+    private val preferences: AppPreferences,
+) : AudioPlayerController {
     private val scope = CoroutineScope(Dispatchers.Main + SupervisorJob())
     private var progressJob: Job? = null
     private val avPlayer = AVPlayer()
@@ -86,11 +95,17 @@ class IosAudioPlayerController : AudioPlayerController {
     private val _error = MutableStateFlow<PlayerError?>(null)
     override val error: StateFlow<PlayerError?> = _error.asStateFlow()
 
+    private val _playbackSpeed = MutableStateFlow(1.0f)
+    override val playbackSpeed: StateFlow<Float> = _playbackSpeed.asStateFlow()
+
     private var timeObserver: Any? = null
     private var cachedArtworkUrl: String? = null
     private var cachedArtwork: MPMediaItemArtwork? = null
 
     init {
+        val storedSpeed = speedFromStored(preferences.getInt(PrefsKeys.PLAYBACK_SPEED, 100))
+        avPlayer.defaultRate = storedSpeed
+        _playbackSpeed.value = storedSpeed
         setupAudioSession()
         setupRemoteCommandCenter()
         setupTimeObserver()
@@ -139,6 +154,18 @@ class IosAudioPlayerController : AudioPlayerController {
         }
         commandCenter.previousTrackCommand.addTargetWithHandler { _ ->
             skipToPrevious()
+            0
+        }
+        commandCenter.skipBackwardCommand.preferredIntervals = listOf(SEEK_INCREMENT_MS / 1000.0)
+        commandCenter.skipBackwardCommand.setEnabled(true)
+        commandCenter.skipBackwardCommand.addTargetWithHandler { _ ->
+            seekBack()
+            0
+        }
+        commandCenter.skipForwardCommand.preferredIntervals = listOf(SEEK_INCREMENT_MS / 1000.0)
+        commandCenter.skipForwardCommand.setEnabled(true)
+        commandCenter.skipForwardCommand.addTargetWithHandler { _ ->
+            seekForward()
             0
         }
         commandCenter.changePlaybackPositionCommand.setEnabled(true)
@@ -234,6 +261,7 @@ class IosAudioPlayerController : AudioPlayerController {
                 NSURL.URLWithString(track.audioUrl)
             } ?: return
         val playerItem = AVPlayerItem(uRL = url)
+        playerItem.audioTimePitchAlgorithm = AVAudioTimePitchAlgorithmTimeDomain
         avPlayer.replaceCurrentItemWithPlayerItem(playerItem)
 
         if (playWhenReady) {
@@ -281,7 +309,8 @@ class IosAudioPlayerController : AudioPlayerController {
         info[MPMediaItemPropertyArtist] = track.artist
         info[MPMediaItemPropertyPlaybackDuration] = _durationMs.value / 1000.0
         info[MPNowPlayingInfoPropertyElapsedPlaybackTime] = _progressMs.value / 1000.0
-        info[MPNowPlayingInfoPropertyPlaybackRate] = if (_isPlaying.value) 1.0 else 0.0
+        info[MPNowPlayingInfoPropertyPlaybackRate] = if (_isPlaying.value) _playbackSpeed.value.toDouble() else 0.0
+        info[MPNowPlayingInfoPropertyDefaultPlaybackRate] = _playbackSpeed.value.toDouble()
 
         // Add cached artwork if available
         cachedArtwork?.let { artwork ->
@@ -377,6 +406,19 @@ class IosAudioPlayerController : AudioPlayerController {
         val time = CMTimeMake(value = positionMs, timescale = 1000)
         avPlayer.seekToTime(time)
         _progressMs.value = positionMs
+        updateNowPlayingInfo()
+    }
+
+    override fun seekBack() = seekTo(seekTarget(_progressMs.value, -SEEK_INCREMENT_MS, _durationMs.value))
+
+    override fun seekForward() = seekTo(seekTarget(_progressMs.value, SEEK_INCREMENT_MS, _durationMs.value))
+
+    override fun setPlaybackSpeed(speed: Float) {
+        if (speed !in PLAYBACK_SPEEDS) return
+        avPlayer.defaultRate = speed
+        if (avPlayer.rate != 0f) avPlayer.rate = speed
+        _playbackSpeed.value = speed
+        preferences.putInt(PrefsKeys.PLAYBACK_SPEED, speedToStored(speed))
         updateNowPlayingInfo()
     }
 

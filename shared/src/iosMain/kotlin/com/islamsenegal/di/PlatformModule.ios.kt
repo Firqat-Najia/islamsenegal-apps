@@ -16,7 +16,7 @@ import org.koin.dsl.module
 actual val platformModule: Module =
     module {
         single { DatabaseDriverFactory() }
-        single<AudioPlayerController> { IosAudioPlayerController() }
+        single<AudioPlayerController> { IosAudioPlayerController(get()) }
         single { AppPreferences() }
         single { FileStorage() }
         single { AnalyticsTracker() }

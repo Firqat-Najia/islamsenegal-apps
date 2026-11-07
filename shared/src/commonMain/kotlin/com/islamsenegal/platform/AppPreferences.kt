@@ -27,4 +27,5 @@ object PrefsKeys {
     const val DARK_MODE = "dark_mode"
     const val FAVORITE_COUNT = "favorite_count"
     const val HAS_RATED = "has_rated"
+    const val PLAYBACK_SPEED = "playback_speed"
 }

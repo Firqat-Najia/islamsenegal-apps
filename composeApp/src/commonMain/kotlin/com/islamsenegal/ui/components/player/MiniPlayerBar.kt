@@ -23,6 +23,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Replay30
 import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -44,6 +45,7 @@ import coil3.compose.AsyncImage
 import com.islamsenegal.player.AudioPlayerController
 import com.islamsenegal.player.PlayerState
 import com.islamsenegal.shared.Res
+import com.islamsenegal.shared.back_30_seconds
 import com.islamsenegal.shared.pause
 import com.islamsenegal.shared.play
 import com.islamsenegal.shared.skip_next
@@ -169,6 +171,19 @@ fun MiniPlayerBar(
                     }
 
                     Spacer(Modifier.width(4.dp))
+
+                    // Back 30 seconds button
+                    IconButton(
+                        onClick = { playerController.seekBack() },
+                        modifier = Modifier.size(42.dp),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Replay30,
+                            contentDescription = stringResource(Res.string.back_30_seconds),
+                            tint = Color.White.copy(alpha = 0.6f),
+                            modifier = Modifier.size(24.dp),
+                        )
+                    }
 
                     // Play/pause button — white circle with green icon
                     IconButton(

@@ -22,16 +22,20 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.Forward30
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Repeat
 import androidx.compose.material.icons.filled.RepeatOne
+import androidx.compose.material.icons.filled.Replay30
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.SkipPrevious
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -39,6 +43,7 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -55,6 +60,10 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -67,16 +76,21 @@ import com.islamsenegal.data.repository.FavoriteRepository
 import com.islamsenegal.links.TrackShareFormatter
 import com.islamsenegal.platform.ShareHandler
 import com.islamsenegal.player.AudioPlayerController
+import com.islamsenegal.player.PLAYBACK_SPEEDS
 import com.islamsenegal.player.RepeatMode
+import com.islamsenegal.player.formatPlaybackSpeed
 import com.islamsenegal.shared.Res
 import com.islamsenegal.shared.add_to_favorites
+import com.islamsenegal.shared.back_30_seconds
 import com.islamsenegal.shared.collapse_player
 import com.islamsenegal.shared.download
 import com.islamsenegal.shared.downloaded
 import com.islamsenegal.shared.downloading
+import com.islamsenegal.shared.forward_30_seconds
 import com.islamsenegal.shared.now_playing_full
 import com.islamsenegal.shared.pause
 import com.islamsenegal.shared.play
+import com.islamsenegal.shared.playback_speed
 import com.islamsenegal.shared.remove_from_favorites
 import com.islamsenegal.shared.repeat_all
 import com.islamsenegal.shared.repeat_off
@@ -110,6 +124,7 @@ fun FullPlayerScreen(
     val progressMs by playerController.progressMs.collectAsState()
     val durationMs by playerController.durationMs.collectAsState()
     val repeatMode by playerController.repeatMode.collectAsState()
+    val playbackSpeed by playerController.playbackSpeed.collectAsState()
     val activeDownloads by downloadRepository.activeDownloads.collectAsState()
     val downloadedIds by downloadRepository.downloadedIds.collectAsState()
     val favoriteIds by favoriteRepository.getAllFavoriteIds().collectAsState(initial = emptySet())
@@ -322,10 +337,10 @@ fun FullPlayerScreen(
 
                 Spacer(Modifier.height(20.dp))
 
-                // Transport controls
+                // Repeat and playback speed
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceEvenly,
+                    horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     // Repeat
@@ -364,6 +379,74 @@ fun FullPlayerScreen(
                         )
                     }
 
+                    // Playback speed
+                    var speedMenuOpen by remember { mutableStateOf(false) }
+                    Box {
+                        val speedDescription = stringResource(Res.string.playback_speed)
+                        val speedValue = formatPlaybackSpeed(playbackSpeed)
+                        TextButton(
+                            onClick = { speedMenuOpen = true },
+                            modifier =
+                                Modifier.semantics {
+                                    contentDescription = speedDescription
+                                    stateDescription = speedValue
+                                },
+                        ) {
+                            Text(
+                                text = formatPlaybackSpeed(playbackSpeed),
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.SemiBold,
+                                color =
+                                    if (playbackSpeed == 1f) {
+                                        extended.textTertiary
+                                    } else {
+                                        MaterialTheme.colorScheme.primary
+                                    },
+                            )
+                        }
+                        DropdownMenu(
+                            expanded = speedMenuOpen,
+                            onDismissRequest = { speedMenuOpen = false },
+                        ) {
+                            PLAYBACK_SPEEDS.forEach { speed ->
+                                DropdownMenuItem(
+                                    modifier = Modifier.semantics { selected = speed == playbackSpeed },
+                                    text = {
+                                        Text(
+                                            text = formatPlaybackSpeed(speed),
+                                            fontWeight = if (speed == playbackSpeed) FontWeight.Bold else FontWeight.Normal,
+                                            color =
+                                                if (speed == playbackSpeed) {
+                                                    MaterialTheme.colorScheme.primary
+                                                } else {
+                                                    MaterialTheme.colorScheme.onSurface
+                                                },
+                                        )
+                                    },
+                                    leadingIcon =
+                                        if (speed == playbackSpeed) {
+                                            { Icon(Icons.Default.Check, contentDescription = null) }
+                                        } else {
+                                            null
+                                        },
+                                    onClick = {
+                                        playerController.setPlaybackSpeed(speed)
+                                        speedMenuOpen = false
+                                    },
+                                )
+                            }
+                        }
+                    }
+                }
+
+                Spacer(Modifier.height(8.dp))
+
+                // Transport controls
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceEvenly,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
                     // Skip Previous
                     IconButton(
                         onClick = { playerController.skipToPrevious() },
@@ -373,6 +456,19 @@ fun FullPlayerScreen(
                             imageVector = Icons.Default.SkipPrevious,
                             contentDescription = stringResource(Res.string.skip_previous),
                             modifier = Modifier.size(36.dp),
+                            tint = MaterialTheme.colorScheme.onBackground,
+                        )
+                    }
+
+                    // Back 30 seconds
+                    IconButton(
+                        onClick = { playerController.seekBack() },
+                        modifier = Modifier.size(48.dp),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Replay30,
+                            contentDescription = stringResource(Res.string.back_30_seconds),
+                            modifier = Modifier.size(32.dp),
                             tint = MaterialTheme.colorScheme.onBackground,
                         )
                     }
@@ -409,6 +505,19 @@ fun FullPlayerScreen(
                         }
                     }
 
+                    // Forward 30 seconds
+                    IconButton(
+                        onClick = { playerController.seekForward() },
+                        modifier = Modifier.size(48.dp),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Forward30,
+                            contentDescription = stringResource(Res.string.forward_30_seconds),
+                            modifier = Modifier.size(32.dp),
+                            tint = MaterialTheme.colorScheme.onBackground,
+                        )
+                    }
+
                     // Skip Next
                     IconButton(
                         onClick = { playerController.skipToNext() },
@@ -421,9 +530,6 @@ fun FullPlayerScreen(
                             tint = MaterialTheme.colorScheme.onBackground,
                         )
                     }
-
-                    // Placeholder to balance the repeat button
-                    Spacer(Modifier.size(48.dp))
                 }
 
                 Spacer(Modifier.height(24.dp))

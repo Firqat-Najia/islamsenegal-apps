@@ -14,6 +14,7 @@ interface AudioPlayerController {
     val currentIndex: StateFlow<Int>
     val playerState: StateFlow<PlayerState>
     val error: StateFlow<PlayerError?>
+    val playbackSpeed: StateFlow<Float>
 
     // Commands
     fun loadTrack(
@@ -41,7 +42,13 @@ interface AudioPlayerController {
 
     fun seekTo(positionMs: Long)
 
+    fun seekBack()
+
+    fun seekForward()
+
     fun seekToQueueItem(index: Int)
+
+    fun setPlaybackSpeed(speed: Float)
 
     fun setRepeatMode(mode: RepeatMode)
 
