@@ -1,5 +1,18 @@
 # Changelog
 
+## [2.4.0](https://github.com/Firqat-Najia/islamsenegal/compare/mobile-v2.3.0...mobile-v2.4.0) (2026-11-08)
+
+
+### Features
+
+* **mobile:** English, Arabic and Spanish interface with right-to-left layout ([#238](https://github.com/Firqat-Najia/islamsenegal/issues/238)) ([3824ad6](https://github.com/Firqat-Najia/islamsenegal/commit/3824ad674bc5e64fd495e5c12fd2079102be9f28))
+
+
+### Bug Fixes
+
+* **mobile:** accept JDK 17–24 in make setup ([#239](https://github.com/Firqat-Najia/islamsenegal/issues/239)) ([a842ca1](https://github.com/Firqat-Najia/islamsenegal/commit/a842ca1836671a7f04300d54bfd2fc29917908b8))
+* **mobile:** show the installed app version on the About screen ([#234](https://github.com/Firqat-Najia/islamsenegal/issues/234)) ([278b134](https://github.com/Firqat-Najia/islamsenegal/commit/278b13451db8a8115af972a47a0720d0a1569dbf))
+
 ## [2.3.0](https://github.com/Firqat-Najia/islamsenegal/compare/mobile-v2.2.0...mobile-v2.3.0) (2026-11-07)
 
 
