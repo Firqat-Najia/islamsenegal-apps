@@ -7,7 +7,7 @@ PY ?= python3
 COMPILE_SDK := $(shell sed -n 's/^android-compileSdk = "\(.*\)"/\1/p' gradle/libs.versions.toml)
 
 setup: ## Check JDK/SDK; supply Firebase placeholder only if absent
-	@java -version 2>&1 | head -n1 | grep -q '"17[.\"]' || { echo 'Use JDK 17 (JAVA_HOME and PATH).'; exit 1; }
+	@java -version 2>&1 | sed -n '1p' | grep -Eq '"(1[7-9]|2[0-4])[."]' || { echo 'Use JDK 17–24 (JAVA_HOME and PATH; Gradle 8.14 runtime range).'; exit 1; }
 	@test -f "$(SDK)/platforms/android-$(COMPILE_SDK)/android.jar" || { echo 'Set ANDROID_HOME to an SDK with Platform $(COMPILE_SDK).'; exit 1; }
 	@test -f composeApp/google-services.json || cp ci/google-services.json composeApp/google-services.json
 
