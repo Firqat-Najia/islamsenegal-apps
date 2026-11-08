@@ -55,6 +55,7 @@ import com.islamsenegal.ui.components.common.LocalRatingController
 import com.islamsenegal.ui.components.common.TrackListItem
 import com.islamsenegal.ui.components.shimmer.ShimmerHeaderItem
 import com.islamsenegal.ui.components.shimmer.ShimmerTrackItem
+import com.islamsenegal.ui.util.localizedDigits
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.launch
@@ -100,7 +101,7 @@ fun PostListScreen(
             loadState.refresh is androidx.paging.LoadState.Error && pagingItems.itemCount == 0 -> {
                 val error = (loadState.refresh as androidx.paging.LoadState.Error).error
                 ErrorView(
-                    message = error.message,
+                    error = error,
                     onRetry = { pagingItems.retry() },
                 )
             }
@@ -250,7 +251,7 @@ private fun FeaturedHeaderItem(
             // Top: featured label
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    text = "#${index.toString().padStart(2, '0')}",
+                    text = "#" + localizedDigits(index.toString().padStart(2, '0')),
                     style = MaterialTheme.typography.headlineLarge,
                     fontWeight = FontWeight.Bold,
                     color = Color.White.copy(alpha = 0.4f),

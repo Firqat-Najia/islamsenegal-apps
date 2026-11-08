@@ -1,0 +1,18 @@
+package com.islamsenegal.ui.util
+
+import com.islamsenegal.shared.Res
+import com.islamsenegal.shared.error_network
+import com.islamsenegal.shared.error_server
+import com.islamsenegal.shared.no_data
+import com.islamsenegal.util.AppException
+import io.ktor.client.network.sockets.ConnectTimeoutException
+import io.ktor.client.network.sockets.SocketTimeoutException
+import kotlinx.io.IOException
+import org.jetbrains.compose.resources.StringResource
+
+fun errorMessageRes(error: Throwable?): StringResource =
+    when (error) {
+        is AppException.NetworkException, is IOException, is ConnectTimeoutException, is SocketTimeoutException -> Res.string.error_network
+        is AppException.ServerException -> Res.string.error_server
+        else -> Res.string.no_data
+    }

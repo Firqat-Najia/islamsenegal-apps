@@ -171,7 +171,7 @@ fun PostDetailScreen(
                         // Author
                         track.author?.fullname?.let { author ->
                             Text(
-                                text = "${stringResource(Res.string.by_author)} $author",
+                                text = stringResource(Res.string.by_author, author),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = extended.textSecondary,
                             )

@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Islam Sénégal</string>
+    <string name="tab_home">Inicio</string>
+    <string name="tab_quran">Corán</string>
+    <string name="tab_fatawa">Fatwas</string>
+    <string name="tab_favorites">Favoritos</string>
+    <string name="no_data">Se ha producido un error inesperado</string>
+    <string name="retry_text">Reintentar</string>
+    <string name="by_author">Por %1$s</string>
+    <string name="add_favorite_success">Añadido a favoritos</string>
+    <string name="remove_favorite">Eliminado correctamente</string>
+    <string name="favorites">Favoritos</string>
+    <string name="settings">Ajustes</string>
+    <string name="about">Acerca de</string>
+    <string name="share">Compartir</string>
+    <string name="search">Buscar</string>
+    <string name="search_hint">Buscar conferencias…</string>
+    <string name="search_no_results">No se han encontrado resultados</string>
+    <string name="search_start_typing">Escribe para buscar</string>
+    <string name="now_playing">Reproduciendo</string>
+    <string name="no_favorites">Aún no hay favoritos</string>
+    <string name="no_favorites_hint">Pulsa ♡ junto a una pista para añadirla a favoritos</string>
+    <string name="error_network">Error de red. Comprueba tu conexión.</string>
+    <string name="error_server">Error del servidor. Inténtalo más tarde.</string>
+    <string name="dark_mode">Modo oscuro</string>
+    <string name="version">Versión %1$s</string>
+    <string name="app_description">Islam Sénégal es tu aplicación de conferencias islámicas, recitaciones del Corán y fatwas.</string>
+    <string name="play">Reproducir</string>
+    <string name="pause">Pausar</string>
+    <string name="skip_next">Siguiente</string>
+    <string name="back_30_seconds">Retroceder 30 segundos</string>
+    <string name="forward_30_seconds">Avanzar 30 segundos</string>
+    <string name="playback_speed">Velocidad de reproducción</string>
+    <string name="skip_previous">Anterior</string>
+    <string name="back">Volver</string>
+    <string name="recently_added">Añadidos recientemente</string>
+    <string name="discover_reciters">Descubre a los recitadores</string>
+    <string name="download">Descargar</string>
+    <string name="downloading">Descargando…</string>
+    <string name="downloaded">Descargado</string>
+    <string name="download_error">Error al descargar</string>
+    <string name="downloads">Descargas</string>
+    <string name="no_downloads">Aún no hay descargas</string>
+    <string name="rate_title">¿Te gusta Islam Sénégal?</string>
+    <string name="rate_subtitle">Tu opinión nos ayuda a mejorar la aplicación</string>
+    <string name="rate_submit">Enviar</string>
+    <string name="rate_later">Más tarde</string>
+    <string name="onboarding_title">Te damos la bienvenida a\nIslam Sénégal</string>
+    <string name="onboarding_subtitle">Descubre conferencias islámicas, recitaciones del Corán, fatwas y mucho más.</string>
+    <string name="onboarding_get_started">Comenzar</string>
+    <string name="now_playing_full">Reproduciendo</string>
+    <string name="repeat_off">Repetición desactivada</string>
+    <string name="repeat_one">Repetir pista</string>
+    <string name="repeat_all">Repetir todo</string>
+    <string name="collapse_player">Minimizar reproductor</string>
+    <plurals name="tracks_count">
+        <item quantity="one">%1$s pista</item>
+        <item quantity="many">%1$s de pistas</item>
+        <item quantity="other">%1$s pistas</item>
+    </plurals>
+    <plurals name="rating_stars">
+        <item quantity="one">%1$s estrella</item>
+        <item quantity="many">%1$s de estrellas</item>
+        <item quantity="other">%1$s estrellas</item>
+    </plurals>
+    <string name="share_app">Compartir la aplicación</string>
+    <string name="share_app_message">Descubre Islam Sénégal, la aplicación de conferencias islámicas, recitaciones del Corán y fatwas.\n\nAndroid: https://play.google.com/store/apps/details?id=islam.senegal\niOS: https://apps.apple.com/app/islam-senegal/id6478439498</string>
+    <string name="tab_authors">Conferenciantes</string>
+    <string name="tab_categories">Categorías</string>
+    <string name="add_to_favorites">Añadir a favoritos</string>
+    <string name="remove_from_favorites">Quitar de favoritos</string>
+    <string name="track_link_error">No se puede abrir este audio. Comprueba tu conexión e inténtalo de nuevo.</string>
+</resources>

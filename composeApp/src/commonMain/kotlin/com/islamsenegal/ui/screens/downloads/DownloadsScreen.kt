@@ -90,7 +90,7 @@ fun DownloadsScreen(
         ) {
             if (downloadsList.isEmpty()) {
                 ErrorView(
-                    message = stringResource(Res.string.no_downloads),
+                    message = Res.string.no_downloads,
                     icon = Icons.Outlined.DownloadForOffline,
                 )
             } else {

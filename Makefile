@@ -23,6 +23,7 @@ fix: ## Apply Kotlin style fixes
 
 ci: setup lint test ## Run Linux CI checks (Play Python dependencies required)
 	./gradlew :composeApp:compileDebugKotlinAndroid :composeApp:compileKotlinIosArm64
+	$(PY) scripts/check_strings.py
 	$(PY) -m unittest discover -s scripts/tests -v
 
 emulator: ## Boot and wait for an AVD (AVD=name; omit to list)

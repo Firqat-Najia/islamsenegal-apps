@@ -12,7 +12,7 @@ import kotlinx.coroutines.launch
 data class CategoryListUiState(
     val categories: List<Category> = emptyList(),
     val isLoading: Boolean = false,
-    val error: String? = null,
+    val error: Throwable? = null,
 )
 
 class CategoryListViewModel(
@@ -32,7 +32,7 @@ class CategoryListViewModel(
                 val categories = repository.getCategories()
                 _uiState.value = CategoryListUiState(categories = categories)
             } catch (e: Exception) {
-                _uiState.value = CategoryListUiState(error = e.message)
+                _uiState.value = CategoryListUiState(error = e)
             }
         }
     }

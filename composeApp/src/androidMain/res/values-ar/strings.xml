@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Islam Sénégal</string>
+    <string name="seek_back_30">الرجوع ٣٠ ثانية</string>
+    <string name="seek_forward_30">التقدم ٣٠ ثانية</string>
+    <string name="playback_channel_name">تشغيل الصوت</string>
+</resources>

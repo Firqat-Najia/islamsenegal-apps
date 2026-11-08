@@ -28,7 +28,8 @@ import com.islamsenegal.data.models.Playlist
 import com.islamsenegal.shared.Res
 import com.islamsenegal.shared.tracks_count
 import com.islamsenegal.ui.app.TealDark
-import org.jetbrains.compose.resources.stringResource
+import com.islamsenegal.ui.util.localizedNumber
+import org.jetbrains.compose.resources.pluralStringResource
 
 @Composable
 fun PlaylistGridItem(
@@ -90,7 +91,7 @@ fun PlaylistGridItem(
                 if (count > 0) {
                     Spacer(Modifier.height(2.dp))
                     Text(
-                        text = stringResource(Res.string.tracks_count, count),
+                        text = pluralStringResource(Res.plurals.tracks_count, count, localizedNumber(count)),
                         style = MaterialTheme.typography.labelSmall,
                         color = Color.White.copy(alpha = 0.7f),
                     )

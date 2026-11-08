@@ -110,7 +110,7 @@ fun FatawaDetailsScreen(
                 loadState.refresh is androidx.paging.LoadState.Error && pagingItems.itemCount == 0 -> {
                     val error = (loadState.refresh as androidx.paging.LoadState.Error).error
                     ErrorView(
-                        message = error.message,
+                        error = error,
                         onRetry = { pagingItems.retry() },
                     )
                 }

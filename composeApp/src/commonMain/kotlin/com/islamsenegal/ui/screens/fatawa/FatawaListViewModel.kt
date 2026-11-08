@@ -12,7 +12,7 @@ import kotlinx.coroutines.launch
 data class FatawaListUiState(
     val categories: List<Playlist> = emptyList(),
     val isLoading: Boolean = false,
-    val error: String? = null,
+    val error: Throwable? = null,
 )
 
 class FatawaListViewModel(
@@ -39,7 +39,7 @@ class FatawaListViewModel(
                 _uiState.value =
                     _uiState.value.copy(
                         isLoading = false,
-                        error = e.message,
+                        error = e,
                     )
             }
         }

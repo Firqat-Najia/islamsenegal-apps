@@ -93,7 +93,7 @@ class PlaybackService : MediaSessionService() {
             val channel =
                 NotificationChannel(
                     channelId,
-                    "Audio Playback",
+                    getString(R.string.playback_channel_name),
                     NotificationManager.IMPORTANCE_LOW,
                 )
             val manager = getSystemService(NotificationManager::class.java)
@@ -102,7 +102,7 @@ class PlaybackService : MediaSessionService() {
         val notification =
             NotificationCompat
                 .Builder(this, channelId)
-                .setContentTitle("Islam Sénégal")
+                .setContentTitle(getString(R.string.app_name))
                 .setSmallIcon(androidx.media3.session.R.drawable.media3_notification_small_icon)
                 .setPriority(NotificationCompat.PRIORITY_LOW)
                 .build()

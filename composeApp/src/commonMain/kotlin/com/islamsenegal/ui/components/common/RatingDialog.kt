@@ -42,7 +42,10 @@ import com.islamsenegal.shared.rate_later
 import com.islamsenegal.shared.rate_submit
 import com.islamsenegal.shared.rate_subtitle
 import com.islamsenegal.shared.rate_title
+import com.islamsenegal.shared.rating_stars
 import com.islamsenegal.ui.app.GoldAccent
+import com.islamsenegal.ui.util.localizedNumber
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 class RatingController(
@@ -128,7 +131,7 @@ fun RatingDialog(
                     for (i in 1..5) {
                         Icon(
                             imageVector = if (i <= selectedRating) Icons.Filled.Star else Icons.Outlined.StarBorder,
-                            contentDescription = "$i stars",
+                            contentDescription = pluralStringResource(Res.plurals.rating_stars, i, localizedNumber(i)),
                             modifier =
                                 Modifier
                                     .size(44.dp)

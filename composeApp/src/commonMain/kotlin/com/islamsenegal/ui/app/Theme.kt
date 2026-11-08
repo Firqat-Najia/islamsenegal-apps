@@ -12,9 +12,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.sp
 import com.islamsenegal.platform.AppPreferences
 import com.islamsenegal.platform.PrefsKeys
@@ -162,10 +166,13 @@ private fun openSansFamily(): FontFamily =
 @Composable
 private fun appTypography(): Typography {
     val fontFamily = openSansFamily()
+    val textAlign = if (LocalLayoutDirection.current == LayoutDirection.Rtl) TextAlign.Right else TextAlign.Unspecified
     return Typography(
         headlineLarge =
             TextStyle(
                 fontFamily = fontFamily,
+                textDirection = TextDirection.ContentOrLtr,
+                textAlign = textAlign,
                 fontSize = 32.sp,
                 fontWeight = FontWeight.Bold,
                 letterSpacing = (-0.5).sp,
@@ -174,6 +181,8 @@ private fun appTypography(): Typography {
         headlineMedium =
             TextStyle(
                 fontFamily = fontFamily,
+                textDirection = TextDirection.ContentOrLtr,
+                textAlign = textAlign,
                 fontSize = 26.sp,
                 fontWeight = FontWeight.Bold,
                 letterSpacing = (-0.3).sp,
@@ -182,6 +191,8 @@ private fun appTypography(): Typography {
         headlineSmall =
             TextStyle(
                 fontFamily = fontFamily,
+                textDirection = TextDirection.ContentOrLtr,
+                textAlign = textAlign,
                 fontSize = 22.sp,
                 fontWeight = FontWeight.SemiBold,
                 letterSpacing = (-0.2).sp,
@@ -190,6 +201,8 @@ private fun appTypography(): Typography {
         titleLarge =
             TextStyle(
                 fontFamily = fontFamily,
+                textDirection = TextDirection.ContentOrLtr,
+                textAlign = textAlign,
                 fontSize = 20.sp,
                 fontWeight = FontWeight.SemiBold,
                 letterSpacing = (-0.2).sp,
@@ -198,6 +211,8 @@ private fun appTypography(): Typography {
         titleMedium =
             TextStyle(
                 fontFamily = fontFamily,
+                textDirection = TextDirection.ContentOrLtr,
+                textAlign = textAlign,
                 fontSize = 17.sp,
                 fontWeight = FontWeight.SemiBold,
                 letterSpacing = (-0.3).sp,
@@ -206,6 +221,8 @@ private fun appTypography(): Typography {
         titleSmall =
             TextStyle(
                 fontFamily = fontFamily,
+                textDirection = TextDirection.ContentOrLtr,
+                textAlign = textAlign,
                 fontSize = 15.sp,
                 fontWeight = FontWeight.Medium,
                 letterSpacing = (-0.1).sp,
@@ -214,6 +231,8 @@ private fun appTypography(): Typography {
         bodyLarge =
             TextStyle(
                 fontFamily = fontFamily,
+                textDirection = TextDirection.ContentOrLtr,
+                textAlign = textAlign,
                 fontSize = 17.sp,
                 fontWeight = FontWeight.Normal,
                 letterSpacing = (-0.3).sp,
@@ -222,6 +241,8 @@ private fun appTypography(): Typography {
         bodyMedium =
             TextStyle(
                 fontFamily = fontFamily,
+                textDirection = TextDirection.ContentOrLtr,
+                textAlign = textAlign,
                 fontSize = 15.sp,
                 fontWeight = FontWeight.Normal,
                 letterSpacing = (-0.2).sp,
@@ -230,6 +251,8 @@ private fun appTypography(): Typography {
         bodySmall =
             TextStyle(
                 fontFamily = fontFamily,
+                textDirection = TextDirection.ContentOrLtr,
+                textAlign = textAlign,
                 fontSize = 13.sp,
                 fontWeight = FontWeight.Normal,
                 letterSpacing = 0.sp,
@@ -238,6 +261,8 @@ private fun appTypography(): Typography {
         labelLarge =
             TextStyle(
                 fontFamily = fontFamily,
+                textDirection = TextDirection.ContentOrLtr,
+                textAlign = textAlign,
                 fontSize = 15.sp,
                 fontWeight = FontWeight.Medium,
                 letterSpacing = (-0.1).sp,
@@ -246,6 +271,8 @@ private fun appTypography(): Typography {
         labelMedium =
             TextStyle(
                 fontFamily = fontFamily,
+                textDirection = TextDirection.ContentOrLtr,
+                textAlign = textAlign,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Medium,
                 letterSpacing = 0.1.sp,
@@ -254,6 +281,8 @@ private fun appTypography(): Typography {
         labelSmall =
             TextStyle(
                 fontFamily = fontFamily,
+                textDirection = TextDirection.ContentOrLtr,
+                textAlign = textAlign,
                 fontSize = 11.sp,
                 fontWeight = FontWeight.Medium,
                 letterSpacing = 0.1.sp,

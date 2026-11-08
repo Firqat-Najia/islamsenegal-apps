@@ -79,12 +79,20 @@ Single database `IslamSenegalDatabase` with schema in `shared/src/commonMain/sql
 ### Strings / localization
 
 Compose Multiplatform resources in `shared/src/commonMain/composeResources/`:
-- `values/strings.xml` (English, default)
-- `values-fr/strings.xml` (French)
+- `values/strings.xml` (French, default and fallback for unsupported languages)
+- `values-en/strings.xml` (English)
+- `values-ar/strings.xml` (Arabic, right to left)
+- `values-es/strings.xml` (Spanish)
 
-Arabic and Spanish are planned (#107).
+The interface follows the phone's first language using Compose's resource environment. Wolof and an in-app language picker are tracked in #236. Backend content keeps its published language.
 
 Access via `stringResource(Res.string.key_name)`. The resource class is generated in `com.islamsenegal.shared` package (`publicResClass = true`).
+
+Pass interface numbers through `localizedDigits` / `localizedNumber` (`ui/util/LocalizedDigits.kt`), backed by `shared`'s `localizeDigits`: Arabic uses Arabic-Indic digits regardless of region. Plurals take the integer quantity and a preformatted `%1$s` argument. Keep app versions and digits drawn inside icons unchanged.
+
+The full player's transport row and seek/time column, and the mini player's button group and progress bar, use `LayoutDirection.Ltr` scopes. Keep artwork and titles outside those scopes so they follow the interface direction.
+
+`scripts/check_strings.py` runs in `make ci` and checks shared Compose and Android resources for key parity, required plural categories and matching placeholders.
 
 ### Platform expect/actual declarations
 

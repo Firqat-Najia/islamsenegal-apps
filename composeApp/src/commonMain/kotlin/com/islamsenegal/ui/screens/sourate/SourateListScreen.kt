@@ -57,6 +57,8 @@ import com.islamsenegal.ui.components.common.EqualizerAnimation
 import com.islamsenegal.ui.components.common.ErrorView
 import com.islamsenegal.ui.components.common.LocalRatingController
 import com.islamsenegal.ui.components.shimmer.ShimmerTrackItem
+import com.islamsenegal.ui.util.localizedDigits
+import com.islamsenegal.ui.util.localizedNumber
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.launch
@@ -130,7 +132,7 @@ fun SourateListScreen(
                 loadState.refresh is androidx.paging.LoadState.Error && pagingItems.itemCount == 0 -> {
                     val error = (loadState.refresh as androidx.paging.LoadState.Error).error
                     ErrorView(
-                        message = error.message,
+                        error = error,
                         onRetry = { pagingItems.retry() },
                     )
                 }
@@ -241,7 +243,7 @@ private fun SourateItem(
                 )
             } else {
                 Text(
-                    text = "$index",
+                    text = localizedNumber(index),
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary,
@@ -267,7 +269,7 @@ private fun SourateItem(
             )
             track.durationRendered?.let { duration ->
                 Text(
-                    text = duration,
+                    text = localizedDigits(duration),
                     style = MaterialTheme.typography.bodySmall,
                     color = extended.textTertiary,
                     fontSize = 12.sp,

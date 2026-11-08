@@ -132,7 +132,7 @@ private fun FavoritesContent(
 
     if (favoritesList.isEmpty()) {
         ErrorView(
-            message = stringResource(Res.string.no_favorites),
+            message = Res.string.no_favorites,
             icon = Icons.Outlined.FavoriteBorder,
             hint = stringResource(Res.string.no_favorites_hint),
         )

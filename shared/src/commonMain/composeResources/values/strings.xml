@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- French: the default language and the fallback for every unsupported phone language. -->
 <resources>
     <string name="app_name">Islam Sénégal</string>
     <string name="tab_home">Accueil</string>
@@ -7,14 +8,9 @@
     <string name="tab_favorites">Favoris</string>
     <string name="no_data">Une erreur inconnue est survenue</string>
     <string name="retry_text">Réessayer</string>
-    <string name="by_author">Par</string>
-    <string name="remaining_vote">votes restants</string>
-    <string name="add_comment">Ajouter un commentaire</string>
-    <string name="your_comment">Votre commentaire</string>
-    <string name="send">Envoyer</string>
+    <string name="by_author">Par %1$s</string>
     <string name="add_favorite_success">Ajouté aux favoris</string>
     <string name="remove_favorite">Supprimé avec succès</string>
-    <string name="error_sharing">Une erreur est survenue lors du partage</string>
     <string name="favorites">Favoris</string>
     <string name="settings">Paramètres</string>
     <string name="about">À propos</string>
@@ -26,15 +22,11 @@
     <string name="now_playing">En cours de lecture</string>
     <string name="no_favorites">Aucun favori pour le moment</string>
     <string name="no_favorites_hint">Appuyez sur ♡ à côté d'une piste pour l'ajouter à vos favoris</string>
-    <string name="loading">Chargement…</string>
     <string name="error_network">Erreur réseau. Veuillez vérifier votre connexion.</string>
     <string name="error_server">Erreur serveur. Veuillez réessayer plus tard.</string>
     <string name="dark_mode">Mode sombre</string>
-    <string name="language">Langue</string>
-    <string name="version">Version</string>
+    <string name="version">Version %1$s</string>
     <string name="app_description">Islam Sénégal est votre application pour les conférences islamiques, les récitations du Coran et les fatawa.</string>
-    <string name="related_posts">Associés</string>
-    <string name="comments">Commentaires</string>
     <string name="play">Lecture</string>
     <string name="pause">Pause</string>
     <string name="skip_next">Suivant</string>
@@ -42,39 +34,23 @@
     <string name="forward_30_seconds">Avancer de 30 secondes</string>
     <string name="playback_speed">Vitesse de lecture</string>
     <string name="skip_previous">Précédent</string>
-    <string name="pull_to_refresh">Tirer pour actualiser</string>
     <string name="back">Retour</string>
-    <string name="discover">Découvrir</string>
-    <string name="trending">Tendances</string>
-    <string name="top_chart">Top classement</string>
-    <string name="listen_now">Écouter</string>
     <string name="recently_added">Ajoutés récemment</string>
-    <string name="see_all">Voir tout</string>
     <string name="discover_reciters">Découvrir les récitateurs</string>
-    <string name="featured">En vedette</string>
-    <string name="more_options">Plus d'options</string>
 
     <!-- Download feature -->
     <string name="download">Télécharger</string>
     <string name="downloading">Téléchargement en cours…</string>
     <string name="downloaded">Téléchargé</string>
     <string name="download_error">Erreur lors du téléchargement</string>
-    <string name="delete_download">Supprimer le téléchargement</string>
-    <string name="download_progress">%1$d%%</string>
-    <string name="storage_used">Espace utilisé : %1$s</string>
     <string name="downloads">Téléchargements</string>
-    <string name="offline_mode">Mode hors ligne</string>
     <string name="no_downloads">Aucun téléchargement pour le moment</string>
-    <string name="delete_download_confirm">Voulez-vous supprimer ce téléchargement ?</string>
-    <string name="cancel">Annuler</string>
-    <string name="confirm">Confirmer</string>
 
     <!-- Rating -->
     <string name="rate_title">Aimez-vous Islam Sénégal ?</string>
     <string name="rate_subtitle">Votre avis nous aide à améliorer l'application</string>
     <string name="rate_submit">Envoyer</string>
     <string name="rate_later">Plus tard</string>
-    <string name="rate_thanks">Merci pour votre avis !</string>
 
     <!-- Onboarding -->
     <string name="onboarding_title">Bienvenue sur\nIslam Sénégal</string>
@@ -83,13 +59,20 @@
 
     <!-- Full-screen player -->
     <string name="now_playing_full">En cours de lecture</string>
-    <string name="queue">File d'attente</string>
     <string name="repeat_off">Répétition désactivée</string>
     <string name="repeat_one">Répéter un titre</string>
     <string name="repeat_all">Répéter tout</string>
-    <string name="seek_bar">Barre de progression</string>
     <string name="collapse_player">Réduire le lecteur</string>
-    <string name="tracks_count">%1$d pistes</string>
+    <plurals name="tracks_count">
+        <item quantity="one">%1$s piste</item>
+        <item quantity="many">%1$s de pistes</item>
+        <item quantity="other">%1$s pistes</item>
+    </plurals>
+    <plurals name="rating_stars">
+        <item quantity="one">%1$s étoile</item>
+        <item quantity="many">%1$s d’étoiles</item>
+        <item quantity="other">%1$s étoiles</item>
+    </plurals>
 
     <!-- Share app -->
     <string name="share_app">Partager l'application</string>
@@ -98,8 +81,6 @@
     <!-- Authors & Categories -->
     <string name="tab_authors">Conférenciers</string>
     <string name="tab_categories">Catégories</string>
-    <string name="no_authors">Aucun conférencier trouvé</string>
-    <string name="no_categories">Aucune catégorie trouvée</string>
 
     <!-- Favorite labels -->
     <string name="add_to_favorites">Ajouter aux favoris</string>

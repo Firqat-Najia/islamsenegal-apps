@@ -31,6 +31,7 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -39,7 +40,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.islamsenegal.player.AudioPlayerController
@@ -100,24 +103,26 @@ fun MiniPlayerBar(
                         .background(GreenDark)
                         .clickable(onClick = onExpandClick),
             ) {
-                // Progress bar at top — gold on translucent white
-                Box(
-                    modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .height(5.dp)
-                            .background(Color.White.copy(alpha = 0.2f)),
-                ) {
+                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                    // Progress bar at top — gold on translucent white
                     Box(
                         modifier =
                             Modifier
-                                .fillMaxWidth(animatedProgress)
+                                .fillMaxWidth()
                                 .height(5.dp)
-                                .background(
-                                    GoldAccent,
-                                    RoundedCornerShape(bottomEnd = 3.dp),
-                                ),
-                    )
+                                .background(Color.White.copy(alpha = 0.2f)),
+                    ) {
+                        Box(
+                            modifier =
+                                Modifier
+                                    .fillMaxWidth(animatedProgress)
+                                    .height(5.dp)
+                                    .background(
+                                        GoldAccent,
+                                        RoundedCornerShape(bottomEnd = 3.dp),
+                                    ),
+                        )
+                    }
                 }
 
                 Row(
@@ -172,53 +177,57 @@ fun MiniPlayerBar(
 
                     Spacer(Modifier.width(4.dp))
 
-                    // Back 30 seconds button
-                    IconButton(
-                        onClick = { playerController.seekBack() },
-                        modifier = Modifier.size(42.dp),
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Replay30,
-                            contentDescription = stringResource(Res.string.back_30_seconds),
-                            tint = Color.White.copy(alpha = 0.6f),
-                            modifier = Modifier.size(24.dp),
-                        )
-                    }
+                    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            // Back 30 seconds button
+                            IconButton(
+                                onClick = { playerController.seekBack() },
+                                modifier = Modifier.size(42.dp),
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Replay30,
+                                    contentDescription = stringResource(Res.string.back_30_seconds),
+                                    tint = Color.White.copy(alpha = 0.6f),
+                                    modifier = Modifier.size(24.dp),
+                                )
+                            }
 
-                    // Play/pause button — white circle with green icon
-                    IconButton(
-                        onClick = { playerController.togglePlayPause() },
-                        modifier =
-                            Modifier
-                                .size(42.dp)
-                                .clip(CircleShape)
-                                .background(Color.White),
-                        colors =
-                            IconButtonDefaults.iconButtonColors(
-                                contentColor = GreenDark,
-                            ),
-                    ) {
-                        Icon(
-                            imageVector = if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
-                            contentDescription =
-                                stringResource(
-                                    if (isPlaying) Res.string.pause else Res.string.play,
-                                ),
-                            modifier = Modifier.size(24.dp),
-                        )
-                    }
+                            // Play/pause button — white circle with green icon
+                            IconButton(
+                                onClick = { playerController.togglePlayPause() },
+                                modifier =
+                                    Modifier
+                                        .size(42.dp)
+                                        .clip(CircleShape)
+                                        .background(Color.White),
+                                colors =
+                                    IconButtonDefaults.iconButtonColors(
+                                        contentColor = GreenDark,
+                                    ),
+                            ) {
+                                Icon(
+                                    imageVector = if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
+                                    contentDescription =
+                                        stringResource(
+                                            if (isPlaying) Res.string.pause else Res.string.play,
+                                        ),
+                                    modifier = Modifier.size(24.dp),
+                                )
+                            }
 
-                    // Skip next button
-                    IconButton(
-                        onClick = { playerController.skipToNext() },
-                        modifier = Modifier.size(42.dp),
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.SkipNext,
-                            contentDescription = stringResource(Res.string.skip_next),
-                            tint = Color.White.copy(alpha = 0.6f),
-                            modifier = Modifier.size(24.dp),
-                        )
+                            // Skip next button
+                            IconButton(
+                                onClick = { playerController.skipToNext() },
+                                modifier = Modifier.size(42.dp),
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.SkipNext,
+                                    contentDescription = stringResource(Res.string.skip_next),
+                                    tint = Color.White.copy(alpha = 0.6f),
+                                    modifier = Modifier.size(24.dp),
+                                )
+                            }
+                        }
                     }
                 }
             }

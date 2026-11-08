@@ -16,26 +16,33 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import co.touchlab.kermit.Logger
 import com.islamsenegal.shared.Res
-import com.islamsenegal.shared.no_data
 import com.islamsenegal.shared.retry_text
 import com.islamsenegal.ui.app.AppTheme
+import com.islamsenegal.ui.util.errorMessageRes
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun ErrorView(
-    message: String? = null,
+    error: Throwable? = null,
+    message: StringResource = errorMessageRes(error),
     onRetry: (() -> Unit)? = null,
     icon: ImageVector = Icons.Outlined.WifiOff,
     hint: String? = null,
     modifier: Modifier = Modifier,
 ) {
     val extended = AppTheme.extendedColors
+    LaunchedEffect(error) {
+        error?.let { Logger.e(it) { "Unable to load screen content" } }
+    }
 
     Column(
         modifier =
@@ -53,7 +60,7 @@ fun ErrorView(
         )
         Spacer(Modifier.height(20.dp))
         Text(
-            text = message ?: stringResource(Res.string.no_data),
+            text = stringResource(message),
             style = MaterialTheme.typography.bodyLarge,
             textAlign = TextAlign.Center,
             color = extended.textSecondary,

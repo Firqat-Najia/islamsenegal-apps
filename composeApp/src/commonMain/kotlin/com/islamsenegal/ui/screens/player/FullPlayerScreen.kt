@@ -45,6 +45,7 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -60,6 +61,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -67,6 +69,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.islamsenegal.data.download.DownloadState
@@ -103,6 +106,7 @@ import com.islamsenegal.ui.app.GreenDark
 import com.islamsenegal.ui.app.GreenPrimary
 import com.islamsenegal.ui.components.common.LocalRatingController
 import com.islamsenegal.ui.util.formatDuration
+import com.islamsenegal.ui.util.localizedDigits
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.launch
@@ -274,64 +278,66 @@ fun FullPlayerScreen(
 
                 Spacer(Modifier.height(32.dp))
 
-                // Seek bar
-                Column(modifier = Modifier.fillMaxWidth()) {
-                    Slider(
-                        value = displayProgress,
-                        onValueChange = {
-                            isSeeking = true
-                            seekPosition = it
-                        },
-                        onValueChangeFinished = {
-                            playerController.seekTo((seekPosition * durationMs).toLong())
-                            isSeeking = false
-                        },
-                        modifier = Modifier.fillMaxWidth(),
-                        // Thin track and small round thumb; the M3 default (16dp track, bar thumb) is too heavy here.
-                        thumb = {
-                            Box(
-                                Modifier
-                                    .size(if (isSeeking) 18.dp else 14.dp)
-                                    .clip(CircleShape)
-                                    .background(MaterialTheme.colorScheme.primary),
-                            )
-                        },
-                        track = { sliderState ->
-                            Box(
-                                Modifier
-                                    .fillMaxWidth()
-                                    .height(4.dp)
-                                    .clip(CircleShape)
-                                    .background(extended.tealMuted.copy(alpha = 0.35f)),
-                            ) {
+                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                    // Seek bar
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        Slider(
+                            value = displayProgress,
+                            onValueChange = {
+                                isSeeking = true
+                                seekPosition = it
+                            },
+                            onValueChangeFinished = {
+                                playerController.seekTo((seekPosition * durationMs).toLong())
+                                isSeeking = false
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                            // Thin track and small round thumb; the M3 default (16dp track, bar thumb) is too heavy here.
+                            thumb = {
                                 Box(
                                     Modifier
-                                        .fillMaxWidth(sliderState.value)
-                                        .fillMaxHeight()
+                                        .size(if (isSeeking) 18.dp else 14.dp)
+                                        .clip(CircleShape)
                                         .background(MaterialTheme.colorScheme.primary),
                                 )
-                            }
-                        },
-                    )
+                            },
+                            track = { sliderState ->
+                                Box(
+                                    Modifier
+                                        .fillMaxWidth()
+                                        .height(4.dp)
+                                        .clip(CircleShape)
+                                        .background(extended.tealMuted.copy(alpha = 0.35f)),
+                                ) {
+                                    Box(
+                                        Modifier
+                                            .fillMaxWidth(sliderState.value)
+                                            .fillMaxHeight()
+                                            .background(MaterialTheme.colorScheme.primary),
+                                    )
+                                }
+                            },
+                        )
 
-                    // Time labels
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                    ) {
-                        val displayMs = if (isSeeking) (seekPosition * durationMs).toLong() else progressMs
-                        Text(
-                            text = formatDuration(displayMs),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = extended.textTertiary,
-                            fontWeight = FontWeight.Medium,
-                        )
-                        Text(
-                            text = formatDuration(durationMs),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = extended.textTertiary,
-                            fontWeight = FontWeight.Medium,
-                        )
+                        // Time labels
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                        ) {
+                            val displayMs = if (isSeeking) (seekPosition * durationMs).toLong() else progressMs
+                            Text(
+                                text = localizedDigits(formatDuration(displayMs)),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = extended.textTertiary,
+                                fontWeight = FontWeight.Medium,
+                            )
+                            Text(
+                                text = localizedDigits(formatDuration(durationMs)),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = extended.textTertiary,
+                                fontWeight = FontWeight.Medium,
+                            )
+                        }
                     }
                 }
 
@@ -383,7 +389,7 @@ fun FullPlayerScreen(
                     var speedMenuOpen by remember { mutableStateOf(false) }
                     Box {
                         val speedDescription = stringResource(Res.string.playback_speed)
-                        val speedValue = formatPlaybackSpeed(playbackSpeed)
+                        val speedValue = localizedDigits(formatPlaybackSpeed(playbackSpeed))
                         TextButton(
                             onClick = { speedMenuOpen = true },
                             modifier =
@@ -393,7 +399,7 @@ fun FullPlayerScreen(
                                 },
                         ) {
                             Text(
-                                text = formatPlaybackSpeed(playbackSpeed),
+                                text = localizedDigits(formatPlaybackSpeed(playbackSpeed)),
                                 style = MaterialTheme.typography.labelLarge,
                                 fontWeight = FontWeight.SemiBold,
                                 color =
@@ -413,7 +419,7 @@ fun FullPlayerScreen(
                                     modifier = Modifier.semantics { selected = speed == playbackSpeed },
                                     text = {
                                         Text(
-                                            text = formatPlaybackSpeed(speed),
+                                            text = localizedDigits(formatPlaybackSpeed(speed)),
                                             fontWeight = if (speed == playbackSpeed) FontWeight.Bold else FontWeight.Normal,
                                             color =
                                                 if (speed == playbackSpeed) {
@@ -441,94 +447,96 @@ fun FullPlayerScreen(
 
                 Spacer(Modifier.height(8.dp))
 
-                // Transport controls
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceEvenly,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    // Skip Previous
-                    IconButton(
-                        onClick = { playerController.skipToPrevious() },
-                        modifier = Modifier.size(56.dp),
+                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                    // Transport controls
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceEvenly,
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Icon(
-                            imageVector = Icons.Default.SkipPrevious,
-                            contentDescription = stringResource(Res.string.skip_previous),
-                            modifier = Modifier.size(36.dp),
-                            tint = MaterialTheme.colorScheme.onBackground,
-                        )
-                    }
-
-                    // Back 30 seconds
-                    IconButton(
-                        onClick = { playerController.seekBack() },
-                        modifier = Modifier.size(48.dp),
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Replay30,
-                            contentDescription = stringResource(Res.string.back_30_seconds),
-                            modifier = Modifier.size(32.dp),
-                            tint = MaterialTheme.colorScheme.onBackground,
-                        )
-                    }
-
-                    // Play/Pause - primary green circle
-                    Box(
-                        modifier =
-                            Modifier
-                                .size(72.dp)
-                                .shadow(
-                                    elevation = 8.dp,
-                                    shape = CircleShape,
-                                    ambientColor = GreenPrimary.copy(alpha = 0.3f),
-                                ).clip(CircleShape)
-                                .background(MaterialTheme.colorScheme.primary),
-                        contentAlignment = Alignment.Center,
-                    ) {
+                        // Skip Previous
                         IconButton(
-                            onClick = { playerController.togglePlayPause() },
-                            modifier = Modifier.size(72.dp),
-                            colors =
-                                IconButtonDefaults.iconButtonColors(
-                                    contentColor = Color.White,
-                                ),
+                            onClick = { playerController.skipToPrevious() },
+                            modifier = Modifier.size(56.dp),
                         ) {
                             Icon(
-                                imageVector = if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
-                                contentDescription =
-                                    stringResource(
-                                        if (isPlaying) Res.string.pause else Res.string.play,
-                                    ),
-                                modifier = Modifier.size(40.dp),
+                                imageVector = Icons.Default.SkipPrevious,
+                                contentDescription = stringResource(Res.string.skip_previous),
+                                modifier = Modifier.size(36.dp),
+                                tint = MaterialTheme.colorScheme.onBackground,
                             )
                         }
-                    }
 
-                    // Forward 30 seconds
-                    IconButton(
-                        onClick = { playerController.seekForward() },
-                        modifier = Modifier.size(48.dp),
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Forward30,
-                            contentDescription = stringResource(Res.string.forward_30_seconds),
-                            modifier = Modifier.size(32.dp),
-                            tint = MaterialTheme.colorScheme.onBackground,
-                        )
-                    }
+                        // Back 30 seconds
+                        IconButton(
+                            onClick = { playerController.seekBack() },
+                            modifier = Modifier.size(48.dp),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Replay30,
+                                contentDescription = stringResource(Res.string.back_30_seconds),
+                                modifier = Modifier.size(32.dp),
+                                tint = MaterialTheme.colorScheme.onBackground,
+                            )
+                        }
 
-                    // Skip Next
-                    IconButton(
-                        onClick = { playerController.skipToNext() },
-                        modifier = Modifier.size(56.dp),
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.SkipNext,
-                            contentDescription = stringResource(Res.string.skip_next),
-                            modifier = Modifier.size(36.dp),
-                            tint = MaterialTheme.colorScheme.onBackground,
-                        )
+                        // Play/Pause - primary green circle
+                        Box(
+                            modifier =
+                                Modifier
+                                    .size(72.dp)
+                                    .shadow(
+                                        elevation = 8.dp,
+                                        shape = CircleShape,
+                                        ambientColor = GreenPrimary.copy(alpha = 0.3f),
+                                    ).clip(CircleShape)
+                                    .background(MaterialTheme.colorScheme.primary),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            IconButton(
+                                onClick = { playerController.togglePlayPause() },
+                                modifier = Modifier.size(72.dp),
+                                colors =
+                                    IconButtonDefaults.iconButtonColors(
+                                        contentColor = Color.White,
+                                    ),
+                            ) {
+                                Icon(
+                                    imageVector = if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
+                                    contentDescription =
+                                        stringResource(
+                                            if (isPlaying) Res.string.pause else Res.string.play,
+                                        ),
+                                    modifier = Modifier.size(40.dp),
+                                )
+                            }
+                        }
+
+                        // Forward 30 seconds
+                        IconButton(
+                            onClick = { playerController.seekForward() },
+                            modifier = Modifier.size(48.dp),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Forward30,
+                                contentDescription = stringResource(Res.string.forward_30_seconds),
+                                modifier = Modifier.size(32.dp),
+                                tint = MaterialTheme.colorScheme.onBackground,
+                            )
+                        }
+
+                        // Skip Next
+                        IconButton(
+                            onClick = { playerController.skipToNext() },
+                            modifier = Modifier.size(56.dp),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.SkipNext,
+                                contentDescription = stringResource(Res.string.skip_next),
+                                modifier = Modifier.size(36.dp),
+                                tint = MaterialTheme.colorScheme.onBackground,
+                            )
+                        }
                     }
                 }
 

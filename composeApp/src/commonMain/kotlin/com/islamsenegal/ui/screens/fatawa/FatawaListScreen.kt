@@ -58,7 +58,7 @@ fun FatawaListScreen(
 
             uiState.error != null -> {
                 ErrorView(
-                    message = uiState.error,
+                    error = uiState.error,
                     onRetry = { viewModel.loadCategories() },
                 )
             }

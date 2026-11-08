@@ -36,6 +36,7 @@ targets:
         UIBackgroundModes:
           - audio
         CFBundleDisplayName: "Islam Sénégal"
+        CFBundleLocalizations: [fr, en, ar, es]
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
           - UIInterfaceOrientationPortraitUpsideDown
