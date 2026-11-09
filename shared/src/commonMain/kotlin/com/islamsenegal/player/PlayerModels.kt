@@ -35,7 +35,7 @@ fun AudioTrack.toPlayerTrack(localFilePath: String? = null): PlayerTrack =
     PlayerTrack(
         id = id ?: 0,
         title = title ?: "",
-        artist = author?.fullname ?: "",
+        artist = authorDisplayName ?: "",
         audioUrl = localFilePath ?: audioUrl ?: "",
         artworkUrl = imageUrl ?: author?.photo,
         durationMs = (duration ?: 0) * 1000L,

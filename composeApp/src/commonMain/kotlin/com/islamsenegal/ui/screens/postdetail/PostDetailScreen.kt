@@ -169,7 +169,7 @@ fun PostDetailScreen(
                         Spacer(Modifier.height(8.dp))
 
                         // Author
-                        track.author?.fullname?.let { author ->
+                        track.authorDisplayName?.let { author ->
                             Text(
                                 text = stringResource(Res.string.by_author, author),
                                 style = MaterialTheme.typography.bodyMedium,

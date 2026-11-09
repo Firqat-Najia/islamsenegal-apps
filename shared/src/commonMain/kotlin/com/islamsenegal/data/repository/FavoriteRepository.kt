@@ -40,7 +40,7 @@ class FavoriteRepository(
             imageUrl = track.imageUrl,
             audioUrl = track.audioUrl,
             duration = track.duration?.toLong(),
-            authorName = track.author?.fullname,
+            authorName = track.authorDisplayName,
             authorPhoto = track.author?.photo,
             categoryName = track.category?.name,
             createdAt = track.createdAt,

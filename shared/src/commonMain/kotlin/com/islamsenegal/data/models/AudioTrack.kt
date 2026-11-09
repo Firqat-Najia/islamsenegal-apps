@@ -18,4 +18,8 @@ data class AudioTrack(
     val category: Category? = null,
     @SerialName("soundcloud_id") val soundcloudId: Int? = null,
     val author: Author? = null,
-)
+    val authors: List<Author>? = null,
+) {
+    val authorDisplayName: String?
+        get() = authors?.mapNotNull { it.fullname }?.takeIf { it.isNotEmpty() }?.joinToString(", ") ?: author?.fullname
+}

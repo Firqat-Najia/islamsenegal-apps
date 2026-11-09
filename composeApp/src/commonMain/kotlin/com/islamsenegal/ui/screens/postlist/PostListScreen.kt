@@ -274,7 +274,7 @@ private fun FeaturedHeaderItem(
                         overflow = TextOverflow.Ellipsis,
                     )
 
-                    track.author?.fullname?.let { author ->
+                    track.authorDisplayName?.let { author ->
                         Spacer(Modifier.height(2.dp))
                         Text(
                             text = author,

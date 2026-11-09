@@ -90,7 +90,7 @@ fun TrackListItem(
                     },
             )
 
-            track.author?.fullname?.let { author ->
+            track.authorDisplayName?.let { author ->
                 Text(
                     text = author,
                     style = MaterialTheme.typography.bodySmall,

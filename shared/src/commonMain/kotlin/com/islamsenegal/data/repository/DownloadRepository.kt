@@ -84,7 +84,7 @@ class DownloadRepository(
                     audioUrl = track.audioUrl,
                     localFilePath = localPath,
                     duration = track.duration?.toLong(),
-                    authorName = track.author?.fullname,
+                    authorName = track.authorDisplayName,
                     authorPhoto = track.author?.photo,
                     categoryName = track.category?.name,
                     fileSizeBytes = fileSize,
