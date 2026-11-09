@@ -1,13 +1,8 @@
 package com.islamsenegal.player
 
-import android.app.NotificationChannel
-import android.app.NotificationManager
 import android.content.Intent
-import android.content.pm.ServiceInfo
-import android.os.Build
 import android.os.Bundle
 import androidx.annotation.OptIn
-import androidx.core.app.NotificationCompat
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.session.CommandButton
 import androidx.media3.session.MediaSession
@@ -27,7 +22,6 @@ class PlaybackService : MediaSessionService() {
 
     override fun onCreate() {
         super.onCreate()
-        ensureForeground()
         val androidController = playerController as AndroidAudioPlayerController
         val seekBack = SessionCommand(SEEK_BACK_30, Bundle.EMPTY)
         val seekForward = SessionCommand(SEEK_FORWARD_30, Bundle.EMPTY)
@@ -85,45 +79,6 @@ class PlaybackService : MediaSessionService() {
             }
             return Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS))
         }
-    }
-
-    private fun ensureForeground() {
-        val channelId = "playback_channel"
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val channel =
-                NotificationChannel(
-                    channelId,
-                    getString(R.string.playback_channel_name),
-                    NotificationManager.IMPORTANCE_LOW,
-                )
-            val manager = getSystemService(NotificationManager::class.java)
-            manager.createNotificationChannel(channel)
-        }
-        val notification =
-            NotificationCompat
-                .Builder(this, channelId)
-                .setContentTitle(getString(R.string.app_name))
-                .setSmallIcon(androidx.media3.session.R.drawable.media3_notification_small_icon)
-                .setPriority(NotificationCompat.PRIORITY_LOW)
-                .build()
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            startForeground(
-                1,
-                notification,
-                ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK,
-            )
-        } else {
-            startForeground(1, notification)
-        }
-    }
-
-    override fun onStartCommand(
-        intent: Intent?,
-        flags: Int,
-        startId: Int,
-    ): Int {
-        ensureForeground()
-        return super.onStartCommand(intent, flags, startId)
     }
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? = mediaSession

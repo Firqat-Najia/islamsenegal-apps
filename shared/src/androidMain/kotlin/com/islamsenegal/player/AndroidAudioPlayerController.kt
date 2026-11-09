@@ -3,7 +3,6 @@ package com.islamsenegal.player
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import android.os.Build
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
@@ -165,12 +164,8 @@ class AndroidAudioPlayerController(
 
     private fun startPlaybackService() {
         try {
-            val serviceIntent = Intent(context, Class.forName("com.islamsenegal.player.PlaybackService"))
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                context.startForegroundService(serviceIntent)
-            } else {
-                context.startService(serviceIntent)
-            }
+            // A plain start: Media3 moves the service to the foreground with its media notification while playing.
+            context.startService(Intent(context, Class.forName("com.islamsenegal.player.PlaybackService")))
         } catch (_: Exception) {
             // Service not available
         }
