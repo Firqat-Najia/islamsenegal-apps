@@ -1,5 +1,17 @@
 # Changelog
 
+## [2.5.0](https://github.com/Firqat-Najia/islamsenegal/compare/mobile-v2.4.0...mobile-v2.5.0) (2026-11-09)
+
+
+### Features
+
+* **mobile:** show every author of an audio track ([#272](https://github.com/Firqat-Najia/islamsenegal/issues/272)) ([c54f32b](https://github.com/Firqat-Najia/islamsenegal/commit/c54f32bf462be98ff936da1681afeef76201e7c3))
+
+
+### Bug Fixes
+
+* **mobile:** show the media notification during Android playback ([#280](https://github.com/Firqat-Najia/islamsenegal/issues/280)) ([2f49584](https://github.com/Firqat-Najia/islamsenegal/commit/2f495843b0bf868572cef2761bd76f64f0aecc80))
+
 ## [2.4.0](https://github.com/Firqat-Najia/islamsenegal/compare/mobile-v2.3.0...mobile-v2.4.0) (2026-11-08)
 
 
