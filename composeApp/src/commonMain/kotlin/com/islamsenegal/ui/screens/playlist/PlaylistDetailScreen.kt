@@ -1,4 +1,4 @@
-package com.islamsenegal.ui.screens.collection
+package com.islamsenegal.ui.screens.playlist
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -28,7 +28,7 @@ import com.islamsenegal.links.LinkTarget
 import com.islamsenegal.platform.ShareHandler
 import com.islamsenegal.player.AudioPlayerController
 import com.islamsenegal.shared.Res
-import com.islamsenegal.shared.collection_label
+import com.islamsenegal.shared.playlist_label
 import com.islamsenegal.ui.app.appBackgroundGradient
 import com.islamsenegal.ui.components.common.ErrorView
 import com.islamsenegal.ui.components.common.LocalRatingController
@@ -40,10 +40,10 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 
 @Composable
-internal fun CollectionDetailScreen(
-    collectionId: Int,
+internal fun PlaylistDetailScreen(
+    playlistId: Int,
     onBack: () -> Unit,
-    viewModel: CollectionDetailViewModel,
+    viewModel: PlaylistDetailViewModel,
     player: AudioPlayerController = koinInject(),
     favorites: FavoriteRepository = koinInject(),
     downloads: DownloadRepository = koinInject(),
@@ -57,15 +57,15 @@ internal fun CollectionDetailScreen(
     val downloadedIds by downloads.downloadedIds.collectAsState()
     val rating = LocalRatingController.current
     val scope = rememberCoroutineScope()
-    val detail = (state as? CollectionDetailState.Loaded)?.detail
+    val detail = (state as? PlaylistDetailState.Loaded)?.detail
     val listState = rememberLazyListState()
     // The header shows the title; the bar takes it over once the header scrolls away.
     val headerHidden by remember { derivedStateOf { listState.firstVisibleItemIndex > 0 } }
 
     Scaffold(
         topBar = {
-            val label = stringResource(Res.string.collection_label)
-            CollectionTopBar(if (headerHidden) detail?.title ?: label else label, onBack)
+            val label = stringResource(Res.string.playlist_label)
+            PlaylistTopBar(if (headerHidden) detail?.title ?: label else label, onBack)
         },
         containerColor = Color.Transparent,
     ) { padding ->
@@ -74,17 +74,17 @@ internal fun CollectionDetailScreen(
             contentAlignment = Alignment.Center,
         ) {
             when (val current = state) {
-                CollectionDetailState.Loading -> CircularProgressIndicator()
-                is CollectionDetailState.Failed -> ErrorView(error = current.error, onRetry = viewModel::load)
-                is CollectionDetailState.Loaded -> {
+                PlaylistDetailState.Loading -> CircularProgressIndicator()
+                is PlaylistDetailState.Failed -> ErrorView(error = current.error, onRetry = viewModel::load)
+                is PlaylistDetailState.Loaded -> {
                     LazyColumn(Modifier.widthIn(max = 680.dp).fillMaxSize(), state = listState) {
                         item(key = "header") {
-                            CollectionHeader(
-                                collection = current.detail,
+                            PlaylistHeader(
+                                playlist = current.detail,
                                 onListen = { viewModel.playFrom(0) },
                                 onShare = {
                                     val title = current.detail.title
-                                    val link = AppLinks.url(LinkTarget.Collection(collectionId))
+                                    val link = AppLinks.url(LinkTarget.Playlist(playlistId))
                                     shareHandler.share(title, "$title\n$link")
                                 },
                             )

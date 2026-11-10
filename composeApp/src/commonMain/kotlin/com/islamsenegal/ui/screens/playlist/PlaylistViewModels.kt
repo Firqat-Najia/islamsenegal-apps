@@ -1,4 +1,4 @@
-package com.islamsenegal.ui.screens.collection
+package com.islamsenegal.ui.screens.playlist
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -19,13 +19,13 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 @OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
-class CollectionLibraryViewModel(
+class PlaylistLibraryViewModel(
     playlistRepository: PlaylistRepository,
 ) : ViewModel() {
     private val _query = MutableStateFlow("")
     val query = _query.asStateFlow()
 
-    val collections =
+    val playlists =
         query
             .map { it.trim() }
             .distinctUntilChanged()
@@ -38,24 +38,24 @@ class CollectionLibraryViewModel(
     }
 }
 
-sealed interface CollectionDetailState {
-    data object Loading : CollectionDetailState
+sealed interface PlaylistDetailState {
+    data object Loading : PlaylistDetailState
 
     data class Failed(
         val error: Throwable,
-    ) : CollectionDetailState
+    ) : PlaylistDetailState
 
     data class Loaded(
         val detail: PlayablePlaylist,
-    ) : CollectionDetailState
+    ) : PlaylistDetailState
 }
 
-class CollectionDetailViewModel(
-    private val collectionId: Int,
+class PlaylistDetailViewModel(
+    private val playlistId: Int,
     private val playlistRepository: PlaylistRepository,
     private val player: AudioPlayerController,
 ) : ViewModel() {
-    private val _state = MutableStateFlow<CollectionDetailState>(CollectionDetailState.Loading)
+    private val _state = MutableStateFlow<PlaylistDetailState>(PlaylistDetailState.Loading)
     val state = _state.asStateFlow()
 
     init {
@@ -63,21 +63,21 @@ class CollectionDetailViewModel(
     }
 
     fun load() {
-        _state.value = CollectionDetailState.Loading
+        _state.value = PlaylistDetailState.Loading
         viewModelScope.launch {
             _state.value =
                 try {
-                    CollectionDetailState.Loaded(playlistRepository.getPlayablePlaylist(collectionId))
+                    PlaylistDetailState.Loaded(playlistRepository.getPlayablePlaylist(playlistId))
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
-                    CollectionDetailState.Failed(e)
+                    PlaylistDetailState.Failed(e)
                 }
         }
     }
 
     fun playFrom(index: Int) {
-        val tracks = (_state.value as? CollectionDetailState.Loaded)?.detail?.tracks.orEmpty()
+        val tracks = (_state.value as? PlaylistDetailState.Loaded)?.detail?.tracks.orEmpty()
         if (index !in tracks.indices) return
         player.loadQueue(
             tracks.map { track ->

@@ -1,4 +1,4 @@
-package com.islamsenegal.ui.screens.collection
+package com.islamsenegal.ui.screens.playlist
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -39,10 +39,10 @@ import androidx.paging.LoadState
 import app.cash.paging.compose.collectAsLazyPagingItems
 import app.cash.paging.compose.itemKey
 import com.islamsenegal.shared.Res
-import com.islamsenegal.shared.collection_clear_search
-import com.islamsenegal.shared.collection_empty
-import com.islamsenegal.shared.collection_label
-import com.islamsenegal.shared.collection_search_hint
+import com.islamsenegal.shared.playlist_clear_search
+import com.islamsenegal.shared.playlist_empty
+import com.islamsenegal.shared.playlist_label
+import com.islamsenegal.shared.playlist_search_hint
 import com.islamsenegal.shared.retry_text
 import com.islamsenegal.shared.search_no_results
 import com.islamsenegal.ui.app.appBackgroundGradient
@@ -52,17 +52,17 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
-internal fun CollectionLibraryScreen(
+internal fun PlaylistLibraryScreen(
     onBack: () -> Unit,
-    onCollectionClick: (Int) -> Unit,
-    viewModel: CollectionLibraryViewModel = koinViewModel(),
+    onPlaylistClick: (Int) -> Unit,
+    viewModel: PlaylistLibraryViewModel = koinViewModel(),
 ) {
     val query by viewModel.query.collectAsState()
-    val collections = viewModel.collections.collectAsLazyPagingItems()
-    val refresh = collections.loadState.refresh
+    val playlists = viewModel.playlists.collectAsLazyPagingItems()
+    val refresh = playlists.loadState.refresh
 
     Scaffold(
-        topBar = { CollectionTopBar(stringResource(Res.string.collection_label), onBack) },
+        topBar = { PlaylistTopBar(stringResource(Res.string.playlist_label), onBack) },
         containerColor = Color.Transparent,
     ) { padding ->
         Column(
@@ -75,14 +75,14 @@ internal fun CollectionLibraryScreen(
             OutlinedTextField(
                 value = query,
                 onValueChange = viewModel::updateQuery,
-                placeholder = { Text(stringResource(Res.string.collection_search_hint)) },
+                placeholder = { Text(stringResource(Res.string.playlist_search_hint)) },
                 leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
                 trailingIcon = {
                     if (query.isNotEmpty()) {
                         IconButton(onClick = { viewModel.updateQuery("") }) {
                             Icon(
                                 Icons.Default.Close,
-                                contentDescription = stringResource(Res.string.collection_clear_search),
+                                contentDescription = stringResource(Res.string.playlist_clear_search),
                             )
                         }
                     }
@@ -99,11 +99,11 @@ internal fun CollectionLibraryScreen(
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 when {
                     refresh is LoadState.Error ->
-                        ErrorView(error = refresh.error, onRetry = collections::retry)
+                        ErrorView(error = refresh.error, onRetry = playlists::retry)
 
-                    refresh is LoadState.NotLoading && collections.itemCount == 0 ->
+                    refresh is LoadState.NotLoading && playlists.itemCount == 0 ->
                         if (query.isBlank()) {
-                            ErrorView(message = Res.string.collection_empty, icon = Icons.Outlined.LibraryMusic)
+                            ErrorView(message = Res.string.playlist_empty, icon = Icons.Outlined.LibraryMusic)
                         } else {
                             ErrorView(message = Res.string.search_no_results, icon = Icons.Outlined.SearchOff)
                         }
@@ -127,15 +127,15 @@ internal fun CollectionLibraryScreen(
                             }
 
                             items(
-                                if (refresh is LoadState.Loading) 0 else collections.itemCount,
-                                key = collections.itemKey { it.id },
+                                if (refresh is LoadState.Loading) 0 else playlists.itemCount,
+                                key = playlists.itemKey { it.id },
                             ) { index ->
-                                collections[index]?.let { collection ->
-                                    CollectionCard(collection, onClick = { onCollectionClick(collection.id) })
+                                playlists[index]?.let { playlist ->
+                                    PlaylistCard(playlist, onClick = { onPlaylistClick(playlist.id) })
                                 }
                             }
 
-                            if (collections.loadState.append is LoadState.Loading) {
+                            if (playlists.loadState.append is LoadState.Loading) {
                                 item(span = { GridItemSpan(maxLineSpan) }) {
                                     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                                         CircularProgressIndicator()
@@ -143,9 +143,9 @@ internal fun CollectionLibraryScreen(
                                 }
                             }
 
-                            if (collections.loadState.append is LoadState.Error) {
+                            if (playlists.loadState.append is LoadState.Error) {
                                 item(span = { GridItemSpan(maxLineSpan) }) {
-                                    TextButton(onClick = collections::retry) {
+                                    TextButton(onClick = playlists::retry) {
                                         Text(stringResource(Res.string.retry_text))
                                     }
                                 }

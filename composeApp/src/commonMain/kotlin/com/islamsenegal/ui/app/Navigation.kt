@@ -9,10 +9,10 @@ sealed class Screen(
 
     data object Home : Screen("home")
 
-    data object CollectionLibrary : Screen("collections")
+    data object PlaylistLibrary : Screen("playlists")
 
-    data object CollectionDetail : Screen("collections/{collectionId}") {
-        fun createRoute(collectionId: Int) = "collections/$collectionId"
+    data object PlaylistDetail : Screen("playlists/{playlistId}") {
+        fun createRoute(playlistId: Int) = "playlists/$playlistId"
     }
 
     data object PostDetail : Screen("post/{trackId}") {

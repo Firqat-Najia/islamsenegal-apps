@@ -4,13 +4,13 @@ import com.islamsenegal.ui.screens.author.AuthorListViewModel
 import com.islamsenegal.ui.screens.author.AuthorTracksViewModel
 import com.islamsenegal.ui.screens.category.CategoryListViewModel
 import com.islamsenegal.ui.screens.category.CategoryTracksViewModel
-import com.islamsenegal.ui.screens.collection.CollectionDetailViewModel
-import com.islamsenegal.ui.screens.collection.CollectionLibraryViewModel
-import com.islamsenegal.ui.screens.collection.HomeCollectionsViewModel
 import com.islamsenegal.ui.screens.downloads.DownloadsViewModel
 import com.islamsenegal.ui.screens.fatawa.FatawaDetailsViewModel
 import com.islamsenegal.ui.screens.fatawa.FatawaListViewModel
 import com.islamsenegal.ui.screens.favorites.FavoritesViewModel
+import com.islamsenegal.ui.screens.playlist.HomePlaylistsViewModel
+import com.islamsenegal.ui.screens.playlist.PlaylistDetailViewModel
+import com.islamsenegal.ui.screens.playlist.PlaylistLibraryViewModel
 import com.islamsenegal.ui.screens.postdetail.PostDetailViewModel
 import com.islamsenegal.ui.screens.postlist.PostListViewModel
 import com.islamsenegal.ui.screens.quran.QuranListViewModel
@@ -22,9 +22,9 @@ import org.koin.dsl.module
 val viewModelModule =
     module {
         viewModel { PostListViewModel(get(), get()) }
-        viewModel { HomeCollectionsViewModel(get()) }
-        viewModel { CollectionLibraryViewModel(get()) }
-        viewModel { params -> CollectionDetailViewModel(params.get(), get(), get()) }
+        viewModel { HomePlaylistsViewModel(get()) }
+        viewModel { PlaylistLibraryViewModel(get()) }
+        viewModel { params -> PlaylistDetailViewModel(params.get(), get(), get()) }
         viewModel { QuranListViewModel(get()) }
         viewModel { FatawaListViewModel(get()) }
         viewModel { params -> FatawaDetailsViewModel(params.get(), get(), get()) }

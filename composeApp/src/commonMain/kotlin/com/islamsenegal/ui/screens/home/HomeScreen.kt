@@ -52,10 +52,10 @@ import com.islamsenegal.shared.tab_quran
 import com.islamsenegal.ui.app.AppTheme
 import com.islamsenegal.ui.app.appBackgroundGradient
 import com.islamsenegal.ui.components.player.MiniPlayerBar
-import com.islamsenegal.ui.screens.collection.HomeCollectionSection
-import com.islamsenegal.ui.screens.collection.HomeCollectionsViewModel
 import com.islamsenegal.ui.screens.fatawa.FatawaListScreen
 import com.islamsenegal.ui.screens.favorites.FavoritesTabContent
+import com.islamsenegal.ui.screens.playlist.HomePlaylistSection
+import com.islamsenegal.ui.screens.playlist.HomePlaylistsViewModel
 import com.islamsenegal.ui.screens.postlist.PostListScreen
 import com.islamsenegal.ui.screens.quran.QuranListScreen
 import org.jetbrains.compose.resources.stringResource
@@ -65,8 +65,8 @@ import org.koin.compose.viewmodel.koinViewModel
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
-    onCollectionsClick: () -> Unit,
-    onCollectionClick: (Int) -> Unit,
+    onPlaylistsClick: () -> Unit,
+    onPlaylistLibraryItemClick: (Int) -> Unit,
     onPlaylistClick: (playlistId: Int, playlistTitle: String) -> Unit,
     onCategoryClick: (tagId: Int, categoryName: String) -> Unit,
     onFavoritesClick: () -> Unit,
@@ -250,11 +250,11 @@ fun HomeScreen(
         ) {
             when (selectedTab) {
                 0 -> {
-                    val collectionsViewModel: HomeCollectionsViewModel = koinViewModel()
-                    val promotions = collectionsViewModel.promotions.collectAsLazyPagingItems()
+                    val playlistsViewModel: HomePlaylistsViewModel = koinViewModel()
+                    val promotions = playlistsViewModel.promotions.collectAsLazyPagingItems()
                     PostListScreen(
-                        collectionSection = { HomeCollectionSection(promotions, onCollectionsClick, onCollectionClick) },
-                        onRefreshCollections = promotions::refresh,
+                        playlistSection = { HomePlaylistSection(promotions, onPlaylistsClick, onPlaylistLibraryItemClick) },
+                        onRefreshPlaylists = promotions::refresh,
                     )
                 }
                 1 -> QuranListScreen(onPlaylistClick = onPlaylistClick)

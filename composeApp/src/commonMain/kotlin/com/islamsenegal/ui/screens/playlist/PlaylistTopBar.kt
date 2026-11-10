@@ -1,4 +1,4 @@
-package com.islamsenegal.ui.screens.collection
+package com.islamsenegal.ui.screens.playlist
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -19,7 +19,7 @@ import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun CollectionTopBar(
+internal fun PlaylistTopBar(
     title: String,
     onBack: () -> Unit,
 ) {

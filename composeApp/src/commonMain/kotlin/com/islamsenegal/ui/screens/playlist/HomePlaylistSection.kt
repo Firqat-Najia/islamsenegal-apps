@@ -1,4 +1,4 @@
-package com.islamsenegal.ui.screens.collection
+package com.islamsenegal.ui.screens.playlist
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -26,23 +26,23 @@ import app.cash.paging.compose.itemKey
 import com.islamsenegal.data.models.PlaylistSummary
 import com.islamsenegal.data.repository.PlaylistRepository
 import com.islamsenegal.shared.Res
-import com.islamsenegal.shared.collection_label
-import com.islamsenegal.shared.collection_view_all
+import com.islamsenegal.shared.playlist_label
+import com.islamsenegal.shared.playlist_view_all
 import com.islamsenegal.shared.retry_text
 import com.islamsenegal.ui.components.shimmer.ShimmerGridItem
 import org.jetbrains.compose.resources.stringResource
 
-class HomeCollectionsViewModel(
+class HomePlaylistsViewModel(
     repository: PlaylistRepository,
 ) : ViewModel() {
     val promotions = repository.getPromotedPlaylists().cachedIn(viewModelScope)
 }
 
 @Composable
-internal fun HomeCollectionSection(
+internal fun HomePlaylistSection(
     promotions: LazyPagingItems<PlaylistSummary>,
     onLibraryClick: () -> Unit,
-    onCollectionClick: (Int) -> Unit,
+    onPlaylistClick: (Int) -> Unit,
 ) {
     Column {
         Row(
@@ -51,14 +51,14 @@ internal fun HomeCollectionSection(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                text = stringResource(Res.string.collection_label),
+                text = stringResource(Res.string.playlist_label),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onBackground,
                 modifier = Modifier.weight(1f),
             )
             TextButton(onClick = onLibraryClick) {
-                Text(stringResource(Res.string.collection_view_all))
+                Text(stringResource(Res.string.playlist_view_all))
             }
         }
         if (promotions.loadState.refresh is LoadState.Loading && promotions.itemCount == 0) {
@@ -75,10 +75,10 @@ internal fun HomeCollectionSection(
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 items(promotions.itemCount, key = promotions.itemKey { it.id }) { index ->
-                    promotions[index]?.let { collection ->
-                        CollectionCard(
-                            collection = collection,
-                            onClick = { onCollectionClick(collection.id) },
+                    promotions[index]?.let { playlist ->
+                        PlaylistCard(
+                            playlist = playlist,
+                            onClick = { onPlaylistClick(playlist.id) },
                             modifier = Modifier.width(176.dp),
                         )
                     }

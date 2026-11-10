@@ -10,7 +10,7 @@ sealed interface LinkTarget {
         val id: Int,
     ) : LinkTarget
 
-    data class Collection(
+    data class Playlist(
         val id: Int,
     ) : LinkTarget
 
@@ -25,9 +25,9 @@ object AppLinks {
         val url = websiteUrl(value) ?: return null
         val path = url.encodedPath
         if (path.isEmpty() || path == "/" || path == "/open/home") return LinkTarget.Home
-        val collection = Regex("/p/([1-9][0-9]*)").matchEntire(path)
-        if (collection != null) {
-            return collection.groupValues[1].toIntOrNull()?.let(LinkTarget::Collection)
+        val playlist = Regex("/p/([1-9][0-9]*)").matchEntire(path)
+        if (playlist != null) {
+            return playlist.groupValues[1].toIntOrNull()?.let(LinkTarget::Playlist)
         }
         val web = Regex("/track/([0-9]+)(?:/[^/]+)?").matchEntire(path)
         if (web != null) {
@@ -66,7 +66,7 @@ object AppLinks {
         when (target) {
             LinkTarget.Home -> "https://islamsenegal.com/open/home"
             is LinkTarget.BackendTrack -> "https://islamsenegal.com/a/${target.id}"
-            is LinkTarget.Collection -> "https://islamsenegal.com/p/${target.id}"
+            is LinkTarget.Playlist -> "https://islamsenegal.com/p/${target.id}"
             is LinkTarget.WebTrack -> target.url
         }
 }

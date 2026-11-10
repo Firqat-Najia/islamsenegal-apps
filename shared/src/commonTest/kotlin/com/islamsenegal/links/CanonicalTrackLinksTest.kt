@@ -54,7 +54,7 @@ class CanonicalTrackLinksTest {
                         track(it)
                     },
                     openHome = { events += "home" },
-                    openCollection = { error("Unexpected Collection navigation") },
+                    openPlaylist = { error("Unexpected Playlist navigation") },
                     openPlayer = { events += "paused ${it.id}" },
                     onFailure = { events += "error" },
                     openWebsite = { error("Mapped track must not browse") },
@@ -81,7 +81,7 @@ class CanonicalTrackLinksTest {
                             track(it)
                         },
                         openHome = { events += "home" },
-                        openCollection = { error("Unexpected Collection navigation") },
+                        openPlaylist = { error("Unexpected Playlist navigation") },
                         openPlayer = { events += "player" },
                         openWebsite = {
                             events += "browser"
@@ -120,7 +120,7 @@ class CanonicalTrackLinksTest {
                             track(it)
                         },
                         openHome = {},
-                        openCollection = { error("Unexpected Collection navigation") },
+                        openPlaylist = { error("Unexpected Playlist navigation") },
                         openPlayer = { events += "paused ${it.id}" },
                         onFailure = { events += "error" },
                         openWebsite = { error("Mapped track must not browse") },
@@ -153,7 +153,7 @@ class CanonicalTrackLinksTest {
                     resolveWebTrack = { null },
                     fetchTrack = { error("Unmapped web IDs must not reach backend") },
                     openHome = {},
-                    openCollection = { error("Unexpected Collection navigation") },
+                    openPlaylist = { error("Unexpected Playlist navigation") },
                     openPlayer = { audio = "replaced" },
                     openWebsite = {
                         if (browserAvailable) viewed += it
@@ -192,7 +192,7 @@ class CanonicalTrackLinksTest {
                     },
                     fetchTrack = { track(it) },
                     openHome = {},
-                    openCollection = { error("Unexpected Collection navigation") },
+                    openPlaylist = { error("Unexpected Playlist navigation") },
                     openPlayer = { audio = "paused ${it.id}" },
                     onFailure = { failed = it },
                     openWebsite = { error("Mapped track must not browse") },
@@ -225,7 +225,7 @@ class CanonicalTrackLinksTest {
                         track(it)
                     },
                     openHome = {},
-                    openCollection = { error("Unexpected Collection navigation") },
+                    openPlaylist = { error("Unexpected Playlist navigation") },
                     openPlayer = { audio = "replaced" },
                     onFailure = { audio = "error" },
                     openWebsite = { error("Mapped track must not browse") },
@@ -254,7 +254,7 @@ class CanonicalTrackLinksTest {
                     fetchTrack = { track(it) },
                     resolveWebTrack = { 4242 },
                     openHome = { events += "home" },
-                    openCollection = { error("Unexpected Collection navigation") },
+                    openPlaylist = { error("Unexpected Playlist navigation") },
                     openPlayer = {
                         events += "player failed"
                         error("player unavailable")

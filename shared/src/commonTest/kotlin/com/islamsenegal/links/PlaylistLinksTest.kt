@@ -6,10 +6,10 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-class CollectionLinksTest {
+class PlaylistLinksTest {
     @Test
-    fun collectionLinkUsesThePublicWebsiteAndAnExactPositiveId() {
-        val target = LinkTarget.Collection(42)
+    fun playlistLinkUsesThePublicWebsiteAndAnExactPositiveId() {
+        val target = LinkTarget.Playlist(42)
         val url = AppLinks.url(target)
         assertEquals("https://islamsenegal.com/p/42", url)
         assertEquals(target, AppLinks.parse(url))
@@ -23,7 +23,7 @@ class CollectionLinksTest {
     }
 
     @Test
-    fun collectionLinkRestoresAndNavigatesWithoutLoadingAudio() =
+    fun playlistLinkRestoresAndNavigatesWithoutLoadingAudio() =
         runTest {
             val pending = TrackLinkInbox()
             assertTrue(pending.open("https://islamsenegal.com/p/42"))
@@ -35,7 +35,7 @@ class CollectionLinksTest {
                     inbox = inbox,
                     fetchTrack = { error("Unexpected track fetch") },
                     openHome = { error("Unexpected Home navigation") },
-                    openCollection = { events += "collection $it" },
+                    openPlaylist = { events += "playlist $it" },
                     openPlayer = { error("Unexpected playback change") },
                     onFailure = { error("Unexpected link failure") },
                     resolveWebTrack = { error("Unexpected track resolution") },
@@ -45,7 +45,7 @@ class CollectionLinksTest {
 
             handler.handle(requireNotNull(inbox.requests.value))
 
-            assertEquals(listOf("collection 42", "dismiss website"), events)
+            assertEquals(listOf("playlist 42", "dismiss website"), events)
             assertNull(inbox.requests.value)
         }
 }

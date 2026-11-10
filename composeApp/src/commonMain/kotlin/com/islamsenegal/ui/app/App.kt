@@ -48,9 +48,6 @@ import com.islamsenegal.ui.screens.author.AuthorTracksViewModel
 import com.islamsenegal.ui.screens.category.CategoryListScreen
 import com.islamsenegal.ui.screens.category.CategoryTracksScreen
 import com.islamsenegal.ui.screens.category.CategoryTracksViewModel
-import com.islamsenegal.ui.screens.collection.CollectionDetailScreen
-import com.islamsenegal.ui.screens.collection.CollectionDetailViewModel
-import com.islamsenegal.ui.screens.collection.CollectionLibraryScreen
 import com.islamsenegal.ui.screens.downloads.DownloadsScreen
 import com.islamsenegal.ui.screens.fatawa.FatawaDetailsScreen
 import com.islamsenegal.ui.screens.fatawa.FatawaDetailsViewModel
@@ -58,6 +55,9 @@ import com.islamsenegal.ui.screens.favorites.FavoritesScreen
 import com.islamsenegal.ui.screens.home.HomeScreen
 import com.islamsenegal.ui.screens.onboarding.OnboardingScreen
 import com.islamsenegal.ui.screens.player.FullPlayerScreen
+import com.islamsenegal.ui.screens.playlist.PlaylistDetailScreen
+import com.islamsenegal.ui.screens.playlist.PlaylistDetailViewModel
+import com.islamsenegal.ui.screens.playlist.PlaylistLibraryScreen
 import com.islamsenegal.ui.screens.postdetail.PostDetailScreen
 import com.islamsenegal.ui.screens.postdetail.PostDetailViewModel
 import com.islamsenegal.ui.screens.search.SearchScreen
@@ -98,9 +98,9 @@ fun IslamSenegalApp() {
                         popUpTo(navController.graph.id) { inclusive = false }
                     }
                 },
-                openCollection = { id ->
+                openPlaylist = { id ->
                     showFullPlayer = false
-                    navController.navigate(Screen.CollectionDetail.createRoute(id))
+                    navController.navigate(Screen.PlaylistDetail.createRoute(id))
                 },
                 openPlayer = { track ->
                     playerController.loadTrack(track, playWhenReady = false)
@@ -178,8 +178,8 @@ fun IslamSenegalApp() {
 
                         composable(Screen.Home.route) {
                             HomeScreen(
-                                onCollectionsClick = { navController.navigate(Screen.CollectionLibrary.route) },
-                                onCollectionClick = { navController.navigate(Screen.CollectionDetail.createRoute(it)) },
+                                onPlaylistsClick = { navController.navigate(Screen.PlaylistLibrary.route) },
+                                onPlaylistLibraryItemClick = { navController.navigate(Screen.PlaylistDetail.createRoute(it)) },
                                 onPlaylistClick = { playlistId, playlistTitle ->
                                     navController.navigate(
                                         Screen.SourateList.createRoute(playlistId, playlistTitle),
@@ -207,21 +207,21 @@ fun IslamSenegalApp() {
                             )
                         }
 
-                        composable(Screen.CollectionLibrary.route) {
-                            CollectionLibraryScreen(
+                        composable(Screen.PlaylistLibrary.route) {
+                            PlaylistLibraryScreen(
                                 onBack = { navController.popBackStack() },
-                                onCollectionClick = { navController.navigate(Screen.CollectionDetail.createRoute(it)) },
+                                onPlaylistClick = { navController.navigate(Screen.PlaylistDetail.createRoute(it)) },
                             )
                         }
 
                         composable(
-                            route = Screen.CollectionDetail.route,
-                            arguments = listOf(navArgument("collectionId") { type = NavType.IntType }),
+                            route = Screen.PlaylistDetail.route,
+                            arguments = listOf(navArgument("playlistId") { type = NavType.IntType }),
                         ) { entry ->
-                            val id = entry.arguments?.read { getIntOrNull("collectionId") } ?: return@composable
-                            val viewModel: CollectionDetailViewModel = koinViewModel { parametersOf(id) }
-                            CollectionDetailScreen(
-                                collectionId = id,
+                            val id = entry.arguments?.read { getIntOrNull("playlistId") } ?: return@composable
+                            val viewModel: PlaylistDetailViewModel = koinViewModel { parametersOf(id) }
+                            PlaylistDetailScreen(
+                                playlistId = id,
                                 onBack = { navController.popBackStack() },
                                 viewModel = viewModel,
                             )

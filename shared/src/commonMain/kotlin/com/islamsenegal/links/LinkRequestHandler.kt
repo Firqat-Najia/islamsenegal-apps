@@ -9,7 +9,7 @@ class LinkRequestHandler(
     private val inbox: TrackLinkInbox,
     private val fetchTrack: suspend (Int) -> PlayerTrack,
     private val openHome: () -> Unit,
-    private val openCollection: (Int) -> Unit,
+    private val openPlaylist: (Int) -> Unit,
     private val openPlayer: (PlayerTrack) -> Unit,
     private val onFailure: (TrackLinkInbox.Request) -> Unit,
     private val resolveWebTrack: suspend (Long) -> Int?,
@@ -24,9 +24,9 @@ class LinkRequestHandler(
                         openHome()
                         dismissWebsite()
                     }
-                is LinkTarget.Collection ->
+                is LinkTarget.Playlist ->
                     commit(request) {
-                        openCollection(target.id)
+                        openPlaylist(target.id)
                         dismissWebsite()
                     }
                 is LinkTarget.BackendTrack -> {

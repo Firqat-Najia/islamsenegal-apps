@@ -1,4 +1,4 @@
-package com.islamsenegal.ui.screens.collection
+package com.islamsenegal.ui.screens.playlist
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -31,8 +31,8 @@ import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-internal fun CollectionCard(
-    collection: PlaylistSummary,
+internal fun PlaylistCard(
+    playlist: PlaylistSummary,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -42,17 +42,17 @@ internal fun CollectionCard(
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
     ) {
-        CollectionArtwork(collection.coverUrl, Modifier.fillMaxWidth().height(120.dp))
+        PlaylistArtwork(playlist.coverUrl, Modifier.fillMaxWidth().height(120.dp))
         Column(Modifier.padding(12.dp)) {
             Text(
-                text = collection.title,
+                text = playlist.title,
                 style = MaterialTheme.typography.titleSmall,
                 minLines = 2,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
-                text = collectionMeta(collection.trackCount, collection.durationMs),
+                text = playlistMeta(playlist.trackCount, playlist.durationMs),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -60,9 +60,9 @@ internal fun CollectionCard(
     }
 }
 
-/** Collection artwork with the branded placeholder underneath, shown when the cover is missing or loading. */
+/** Playlist artwork with the branded placeholder underneath, shown when the cover is missing or loading. */
 @Composable
-internal fun CollectionArtwork(
+internal fun PlaylistArtwork(
     coverUrl: String?,
     modifier: Modifier = Modifier,
 ) {
@@ -89,7 +89,7 @@ internal fun CollectionArtwork(
 }
 
 @Composable
-internal fun collectionMeta(
+internal fun playlistMeta(
     trackCount: Int,
     durationMs: Long?,
 ): String {

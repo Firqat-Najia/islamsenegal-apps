@@ -1,4 +1,4 @@
-package com.islamsenegal.ui.screens.collection
+package com.islamsenegal.ui.screens.playlist
 
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
@@ -52,9 +52,9 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.islamsenegal.data.models.PlayablePlaylist
 import com.islamsenegal.shared.Res
-import com.islamsenegal.shared.collection_listen
-import com.islamsenegal.shared.collection_show_less
-import com.islamsenegal.shared.collection_show_more
+import com.islamsenegal.shared.playlist_listen
+import com.islamsenegal.shared.playlist_show_less
+import com.islamsenegal.shared.playlist_show_more
 import com.islamsenegal.shared.share
 import com.islamsenegal.ui.app.AppTheme
 import org.jetbrains.compose.resources.stringResource
@@ -62,14 +62,14 @@ import org.jetbrains.compose.resources.stringResource
 private const val COLLAPSED_DESCRIPTION_LINES = 3
 
 @Composable
-internal fun CollectionHeader(
-    collection: PlayablePlaylist,
+internal fun PlaylistHeader(
+    playlist: PlayablePlaylist,
     onListen: () -> Unit,
     onShare: () -> Unit,
 ) {
     val background = MaterialTheme.colorScheme.background
     Box {
-        if (collection.coverUrl != null) {
+        if (playlist.coverUrl != null) {
             // The cover, blurred, tinted and faded out at the bottom, sets the tone behind the header.
             Box(
                 Modifier
@@ -84,7 +84,7 @@ internal fun CollectionHeader(
                     },
             ) {
                 AsyncImage(
-                    model = collection.coverUrl,
+                    model = playlist.coverUrl,
                     contentDescription = null,
                     contentScale = ContentScale.Crop,
                     modifier = Modifier.matchParentSize().blur(32.dp),
@@ -96,8 +96,8 @@ internal fun CollectionHeader(
             modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            CollectionArtwork(
-                collection.coverUrl,
+            PlaylistArtwork(
+                playlist.coverUrl,
                 Modifier
                     .widthIn(max = 216.dp)
                     .fillMaxWidth()
@@ -107,7 +107,7 @@ internal fun CollectionHeader(
             )
             Spacer(Modifier.height(20.dp))
             Text(
-                text = collection.title,
+                text = playlist.title,
                 modifier = Modifier.semantics { heading() },
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold,
@@ -116,7 +116,7 @@ internal fun CollectionHeader(
             )
             Spacer(Modifier.height(6.dp))
             Text(
-                text = collectionMeta(collection.trackCount, collection.durationMs),
+                text = playlistMeta(playlist.trackCount, playlist.durationMs),
                 style = MaterialTheme.typography.bodyMedium,
                 textAlign = TextAlign.Center,
                 color = AppTheme.extendedColors.textSecondary,
@@ -133,20 +133,20 @@ internal fun CollectionHeader(
                 ) {
                     Icon(Icons.Filled.PlayArrow, contentDescription = null, modifier = Modifier.size(24.dp))
                     Spacer(Modifier.width(ButtonDefaults.IconSpacing))
-                    Text(stringResource(Res.string.collection_listen), style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(Res.string.playlist_listen), style = MaterialTheme.typography.titleMedium)
                 }
                 FilledTonalIconButton(onClick = onShare, modifier = Modifier.size(52.dp)) {
                     Icon(Icons.Filled.Share, contentDescription = stringResource(Res.string.share))
                 }
             }
-            collection.description?.let { CollectionDescription(it) }
+            playlist.description?.let { PlaylistDescription(it) }
             Spacer(Modifier.height(12.dp))
         }
     }
 }
 
 @Composable
-private fun CollectionDescription(text: String) {
+private fun PlaylistDescription(text: String) {
     var expanded by rememberSaveable { mutableStateOf(false) }
     var overflows by rememberSaveable { mutableStateOf(false) }
     Column(Modifier.fillMaxWidth().padding(top = 20.dp)) {
@@ -161,7 +161,7 @@ private fun CollectionDescription(text: String) {
         )
         if (overflows || expanded) {
             TextButton(onClick = { expanded = !expanded }) {
-                Text(stringResource(if (expanded) Res.string.collection_show_less else Res.string.collection_show_more))
+                Text(stringResource(if (expanded) Res.string.playlist_show_less else Res.string.playlist_show_more))
             }
         }
     }

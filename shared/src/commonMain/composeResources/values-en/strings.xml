@@ -75,12 +75,12 @@
     <string name="remove_from_favorites">Remove from favorites</string>
     <string name="track_link_error">Unable to open this audio. Check your connection and try again.</string>
 
-    <string name="collection_label">Collection</string>
-    <string name="collection_view_all">See all</string>
-    <string name="collection_empty">No collections available</string>
-    <string name="collection_listen">Listen</string>
-    <string name="collection_show_more">Show more</string>
-    <string name="collection_show_less">Show less</string>
-    <string name="collection_search_hint">Search collections</string>
-    <string name="collection_clear_search">Clear search</string>
+    <string name="playlist_label">Playlist</string>
+    <string name="playlist_view_all">See all</string>
+    <string name="playlist_empty">No playlists available</string>
+    <string name="playlist_listen">Listen</string>
+    <string name="playlist_show_more">Show more</string>
+    <string name="playlist_show_less">Show less</string>
+    <string name="playlist_search_hint">Search playlists</string>
+    <string name="playlist_clear_search">Clear search</string>
 </resources>

@@ -84,12 +84,12 @@
     <string name="remove_from_favorites">إزالة من المفضلة</string>
     <string name="track_link_error">تعذّر فتح هذا المقطع الصوتي. تحقق من اتصالك وأعد المحاولة.</string>
 
-    <string name="collection_label">المجموعات</string>
-    <string name="collection_view_all">عرض الكل</string>
-    <string name="collection_empty">لا توجد مجموعات متاحة</string>
-    <string name="collection_listen">استمع</string>
-    <string name="collection_show_more">عرض المزيد</string>
-    <string name="collection_show_less">عرض أقل</string>
-    <string name="collection_search_hint">البحث في المجموعات</string>
-    <string name="collection_clear_search">مسح البحث</string>
+    <string name="playlist_label">قوائم التشغيل</string>
+    <string name="playlist_view_all">عرض الكل</string>
+    <string name="playlist_empty">لا توجد قوائم تشغيل متاحة</string>
+    <string name="playlist_listen">استمع</string>
+    <string name="playlist_show_more">عرض المزيد</string>
+    <string name="playlist_show_less">عرض أقل</string>
+    <string name="playlist_search_hint">البحث في قوائم التشغيل</string>
+    <string name="playlist_clear_search">مسح البحث</string>
 </resources>
