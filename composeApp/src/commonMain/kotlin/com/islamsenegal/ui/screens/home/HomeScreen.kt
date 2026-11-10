@@ -39,6 +39,7 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import app.cash.paging.compose.collectAsLazyPagingItems
 import com.islamsenegal.player.AudioPlayerController
 import com.islamsenegal.shared.Res
 import com.islamsenegal.shared.app_name
@@ -52,17 +53,20 @@ import com.islamsenegal.ui.app.AppTheme
 import com.islamsenegal.ui.app.appBackgroundGradient
 import com.islamsenegal.ui.components.player.MiniPlayerBar
 import com.islamsenegal.ui.screens.collection.HomeCollectionSection
+import com.islamsenegal.ui.screens.collection.HomeCollectionsViewModel
 import com.islamsenegal.ui.screens.fatawa.FatawaListScreen
 import com.islamsenegal.ui.screens.favorites.FavoritesTabContent
 import com.islamsenegal.ui.screens.postlist.PostListScreen
 import com.islamsenegal.ui.screens.quran.QuranListScreen
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
+import org.koin.compose.viewmodel.koinViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
     onCollectionsClick: () -> Unit,
+    onCollectionClick: (Int) -> Unit,
     onPlaylistClick: (playlistId: Int, playlistTitle: String) -> Unit,
     onCategoryClick: (tagId: Int, categoryName: String) -> Unit,
     onFavoritesClick: () -> Unit,
@@ -245,7 +249,14 @@ fun HomeScreen(
                     .padding(padding),
         ) {
             when (selectedTab) {
-                0 -> PostListScreen(collectionSection = { HomeCollectionSection(onCollectionsClick) })
+                0 -> {
+                    val collectionsViewModel: HomeCollectionsViewModel = koinViewModel()
+                    val promotions = collectionsViewModel.promotions.collectAsLazyPagingItems()
+                    PostListScreen(
+                        collectionSection = { HomeCollectionSection(promotions, onCollectionsClick, onCollectionClick) },
+                        onRefreshCollections = promotions::refresh,
+                    )
+                }
                 1 -> QuranListScreen(onPlaylistClick = onPlaylistClick)
                 2 -> FatawaListScreen(onCategoryClick = onCategoryClick)
                 3 -> FavoritesTabContent()

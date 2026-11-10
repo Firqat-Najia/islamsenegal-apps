@@ -6,6 +6,7 @@ import com.islamsenegal.ui.screens.category.CategoryListViewModel
 import com.islamsenegal.ui.screens.category.CategoryTracksViewModel
 import com.islamsenegal.ui.screens.collection.CollectionDetailViewModel
 import com.islamsenegal.ui.screens.collection.CollectionLibraryViewModel
+import com.islamsenegal.ui.screens.collection.HomeCollectionsViewModel
 import com.islamsenegal.ui.screens.downloads.DownloadsViewModel
 import com.islamsenegal.ui.screens.fatawa.FatawaDetailsViewModel
 import com.islamsenegal.ui.screens.fatawa.FatawaListViewModel
@@ -21,6 +22,7 @@ import org.koin.dsl.module
 val viewModelModule =
     module {
         viewModel { PostListViewModel(get(), get()) }
+        viewModel { HomeCollectionsViewModel(get()) }
         viewModel { CollectionLibraryViewModel(get()) }
         viewModel { params -> CollectionDetailViewModel(params.get(), get(), get()) }
         viewModel { QuranListViewModel(get()) }

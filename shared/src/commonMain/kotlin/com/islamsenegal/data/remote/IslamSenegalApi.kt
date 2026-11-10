@@ -115,6 +115,15 @@ open class IslamSenegalApi(
         return paginatedResponse(response, page)
     }
 
+    open suspend fun fetchPromotedPlaylists(page: Int): PaginatedResponse<PlaylistSummary> {
+        val response =
+            client.get("${BASE_URL}playlist/promoted") {
+                expectSuccess = true
+                parameter("page", page)
+            }
+        return paginatedResponse(response, page)
+    }
+
     open suspend fun fetchPlayablePlaylist(id: Int): PlayablePlaylist =
         client
             .get("${BASE_URL}playlist/$id/tracks") {

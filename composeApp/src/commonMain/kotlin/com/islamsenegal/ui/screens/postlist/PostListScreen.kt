@@ -67,6 +67,7 @@ import org.koin.compose.viewmodel.koinViewModel
 @Composable
 fun PostListScreen(
     collectionSection: @Composable () -> Unit,
+    onRefreshCollections: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: PostListViewModel = koinViewModel(),
     playerController: AudioPlayerController = koinInject(),
@@ -88,7 +89,10 @@ fun PostListScreen(
 
     PullToRefreshBox(
         isRefreshing = isRefreshing,
-        onRefresh = { pagingItems.refresh() },
+        onRefresh = {
+            pagingItems.refresh()
+            onRefreshCollections()
+        },
         modifier = modifier.fillMaxSize(),
     ) {
         when {

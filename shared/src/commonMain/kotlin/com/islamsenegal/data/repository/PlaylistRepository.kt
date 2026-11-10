@@ -3,6 +3,7 @@ package com.islamsenegal.data.repository
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.PagingData
+import com.islamsenegal.data.models.PaginatedResponse
 import com.islamsenegal.data.models.PlayablePlaylist
 import com.islamsenegal.data.models.Playlist
 import com.islamsenegal.data.models.PlaylistSummary
@@ -21,9 +22,14 @@ class PlaylistRepository(
     }
 
     fun getPlaylistLibrary(title: String): Flow<PagingData<PlaylistSummary>> =
+        libraryPages { page -> api.fetchPlaylistLibrary(page, title) }
+
+    fun getPromotedPlaylists(): Flow<PagingData<PlaylistSummary>> = libraryPages(api::fetchPromotedPlaylists)
+
+    private fun libraryPages(loadPage: suspend (Int) -> PaginatedResponse<PlaylistSummary>): Flow<PagingData<PlaylistSummary>> =
         Pager(
             config = PagingConfig(pageSize = PAGE_SIZE, enablePlaceholders = false),
-            pagingSourceFactory = { PlaylistLibraryPagingSource { page -> api.fetchPlaylistLibrary(page, title) } },
+            pagingSourceFactory = { PlaylistLibraryPagingSource(loadPage) },
         ).flow
 
     suspend fun getPlayablePlaylist(id: Int): PlayablePlaylist = api.fetchPlayablePlaylist(id)

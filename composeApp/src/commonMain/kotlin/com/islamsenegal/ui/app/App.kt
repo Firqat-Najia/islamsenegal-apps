@@ -175,6 +175,7 @@ fun IslamSenegalApp() {
                         composable(Screen.Home.route) {
                             HomeScreen(
                                 onCollectionsClick = { navController.navigate(Screen.CollectionLibrary.route) },
+                                onCollectionClick = { navController.navigate(Screen.CollectionDetail.createRoute(it)) },
                                 onPlaylistClick = { playlistId, playlistTitle ->
                                     navController.navigate(
                                         Screen.SourateList.createRoute(playlistId, playlistTitle),
