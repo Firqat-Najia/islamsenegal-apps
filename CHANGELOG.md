@@ -1,5 +1,15 @@
 # Changelog
 
+## [2.6.0](https://github.com/Firqat-Najia/islamsenegal/compare/mobile-v2.5.0...mobile-v2.6.0) (2026-11-10)
+
+
+### Features
+
+* **mobile:** browse and play public audio collections ([#297](https://github.com/Firqat-Najia/islamsenegal/issues/297)) ([9918693](https://github.com/Firqat-Najia/islamsenegal/commit/9918693789c047bfbadf437c6e60cd5acfbe501b))
+* **mobile:** promote editor-selected collections on Home ([#299](https://github.com/Firqat-Najia/islamsenegal/issues/299)) ([4bf7593](https://github.com/Firqat-Najia/islamsenegal/commit/4bf7593856ff3915328459491a922e0cea49ba43))
+* **mobile:** refresh Quran and Fatawa browsing ([#296](https://github.com/Firqat-Najia/islamsenegal/issues/296)) ([8d93a54](https://github.com/Firqat-Najia/islamsenegal/commit/8d93a54ccdd0c1d69e1b6dfb9809d7e8c12cea8c))
+* **mobile:** search audio collections by title ([#298](https://github.com/Firqat-Najia/islamsenegal/issues/298)) ([f46c291](https://github.com/Firqat-Najia/islamsenegal/commit/f46c29118182533d00bfc8aa6973ecfb449eacdd))
+
 ## [2.5.0](https://github.com/Firqat-Najia/islamsenegal/compare/mobile-v2.4.0...mobile-v2.5.0) (2026-11-09)
 
 
