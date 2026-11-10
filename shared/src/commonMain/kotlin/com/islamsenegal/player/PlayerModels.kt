@@ -10,6 +10,7 @@ data class PlayerTrack(
     val audioUrl: String,
     val artworkUrl: String?,
     val durationMs: Long = 0L,
+    val sdAudioUrl: String? = null,
 )
 
 enum class RepeatMode {
@@ -37,6 +38,7 @@ fun AudioTrack.toPlayerTrack(localFilePath: String? = null): PlayerTrack =
         title = title ?: "",
         artist = authorDisplayName ?: "",
         audioUrl = localFilePath ?: audioUrl ?: "",
+        sdAudioUrl = sdAudioUrl,
         artworkUrl = imageUrl ?: author?.photo,
         durationMs = (duration ?: 0) * 1000L,
     )
@@ -50,6 +52,7 @@ fun Track.toPlayerTrack(
         title = title ?: "",
         artist = "",
         audioUrl = localFilePath ?: audioUrl ?: "",
+        sdAudioUrl = sdAudioUrl,
         artworkUrl = imageUrl ?: fallbackArtwork,
         durationMs = (duration ?: 0) * 1000L,
     )

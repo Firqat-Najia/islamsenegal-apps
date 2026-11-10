@@ -5,6 +5,8 @@ import com.islamsenegal.data.download.DownloadState
 import com.islamsenegal.data.models.AudioTrack
 import com.islamsenegal.db.IslamSenegalDatabase
 import com.islamsenegal.platform.FileStorage
+import com.islamsenegal.player.AudioQualitySettings
+import com.islamsenegal.player.selectAudioSource
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
@@ -21,6 +23,7 @@ class DownloadRepository(
     private val database: IslamSenegalDatabase,
     private val downloadManager: AudioDownloadManager,
     private val fileStorage: FileStorage,
+    private val qualitySettings: AudioQualitySettings,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val queries get() = database.islamSenegalQueries
@@ -61,7 +64,7 @@ class DownloadRepository(
 
     fun downloadTrack(track: AudioTrack) {
         val trackId = track.id ?: return
-        val audioUrl = track.audioUrl ?: return
+        val audioUrl = selectAudioSource(track.audioUrl ?: return, track.sdAudioUrl, qualitySettings.quality.value).url
         val fileName = "track_$trackId.mp3"
 
         _activeDownloads.value = _activeDownloads.value + (trackId to DownloadState.Downloading(0f))

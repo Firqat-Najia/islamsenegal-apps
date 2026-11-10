@@ -14,6 +14,7 @@ import com.islamsenegal.data.repository.TrackRepository
 import com.islamsenegal.db.IslamSenegalDatabase
 import com.islamsenegal.links.TrackShareFormatter
 import com.islamsenegal.links.WebTrackResolver
+import com.islamsenegal.player.AudioQualitySettings
 import org.koin.core.module.Module
 import org.koin.dsl.module
 
@@ -25,6 +26,7 @@ val commonModule =
         single { IslamSenegalDatabase(get()) }
         single { TrackShareFormatter(get()) }
         single { WebTrackResolver(get()) }
+        single { AudioQualitySettings(get()) }
         single { TrackRepository(get()) }
         single { PlaylistRepository(get()) }
         single { PostRepository(get()) }
@@ -32,7 +34,7 @@ val commonModule =
         single { AuthorRepository(get()) }
         single { CategoryRepository(get()) }
         single { AudioDownloadManager(get(), get()) }
-        single { DownloadRepository(get(), get(), get()) }
+        single { DownloadRepository(get(), get(), get(), get()) }
     }
 
 expect val platformModule: Module

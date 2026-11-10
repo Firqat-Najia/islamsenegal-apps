@@ -60,6 +60,7 @@ import platform.UIKit.UIImage
 
 class IosAudioPlayerController(
     private val preferences: AppPreferences,
+    private val qualitySettings: AudioQualitySettings,
 ) : AudioPlayerController {
     private val scope = CoroutineScope(Dispatchers.Main + SupervisorJob())
     private var progressJob: Job? = null
@@ -254,11 +255,12 @@ class IosAudioPlayerController(
         _error.value = null
         _playerState.value = PlayerState.LOADING
 
+        val source = track.audioSource(qualitySettings.quality.value)
         val url =
-            if (track.audioUrl.startsWith("/")) {
-                NSURL.fileURLWithPath(track.audioUrl)
+            if (source.url.startsWith("/")) {
+                NSURL.fileURLWithPath(source.url)
             } else {
-                NSURL.URLWithString(track.audioUrl)
+                NSURL.URLWithString(source.url)
             } ?: return
         val playerItem = AVPlayerItem(uRL = url)
         playerItem.audioTimePitchAlgorithm = AVAudioTimePitchAlgorithmTimeDomain

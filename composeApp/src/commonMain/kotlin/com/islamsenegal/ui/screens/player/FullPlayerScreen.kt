@@ -568,6 +568,7 @@ fun FullPlayerScreen(
                                         id = track.id,
                                         title = track.title,
                                         audioUrl = track.audioUrl,
+                                        sdAudioUrl = track.sdAudioUrl,
                                         imageUrl = track.artworkUrl,
                                         duration = (track.durationMs / 1000).toInt(),
                                     )
@@ -624,6 +625,7 @@ fun FullPlayerScreen(
                                                     id = track.id,
                                                     title = track.title,
                                                     audioUrl = track.audioUrl.ifEmpty { null },
+                                                    sdAudioUrl = track.sdAudioUrl,
                                                     imageUrl = track.artworkUrl,
                                                     duration = (track.durationMs / 1000).toInt(),
                                                 )

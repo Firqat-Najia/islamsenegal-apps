@@ -12,6 +12,11 @@
     <string name="remove_favorite">تم الحذف بنجاح</string>
     <string name="favorites">المفضلة</string>
     <string name="settings">الإعدادات</string>
+    <string name="audio_quality">جودة الصوت</string>
+    <string name="audio_quality_standard">عادية — تستهلك بيانات أقل</string>
+    <string name="audio_quality_high">عالية — الجودة الأصلية</string>
+    <string name="audio_quality_hint">تُطبّق على المقاطع التالية والتنزيلات الجديدة. يبقى المقطع الحالي والملفات المنزّلة سابقًا دون تغيير.</string>
+    <string name="close">إغلاق</string>
     <string name="about">حول التطبيق</string>
     <string name="share">مشاركة</string>
     <string name="search">بحث</string>

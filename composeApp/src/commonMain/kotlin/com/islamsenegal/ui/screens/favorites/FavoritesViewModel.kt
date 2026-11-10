@@ -48,6 +48,7 @@ private fun FavoriteTrack.toAudioTrack(): AudioTrack =
         description = description,
         imageUrl = imageUrl,
         audioUrl = audioUrl,
+        sdAudioUrl = sdAudioUrl,
         duration = duration?.toInt(),
         author = Author(fullname = authorName, photo = authorPhoto),
         category = Category(name = categoryName),

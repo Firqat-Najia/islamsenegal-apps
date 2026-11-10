@@ -10,6 +10,7 @@ data class AudioTrack(
     val description: String? = null,
     @SerialName("image_url") val imageUrl: String? = null,
     @SerialName("audio_url") val audioUrl: String? = null,
+    @SerialName("sd_audio_url") val sdAudioUrl: String? = null,
     val duration: Int? = null,
     @SerialName("playback_count") val playbackCount: Int? = null,
     @SerialName("created_at") val createdAt: String? = null,

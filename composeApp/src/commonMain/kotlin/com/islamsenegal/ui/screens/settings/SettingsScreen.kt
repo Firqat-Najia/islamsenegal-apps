@@ -11,14 +11,20 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -26,23 +32,38 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.islamsenegal.platform.ShareHandler
+import com.islamsenegal.player.AudioQuality
+import com.islamsenegal.player.AudioQualitySettings
 import com.islamsenegal.shared.Res
 import com.islamsenegal.shared.about
+import com.islamsenegal.shared.audio_quality
+import com.islamsenegal.shared.audio_quality_high
+import com.islamsenegal.shared.audio_quality_hint
+import com.islamsenegal.shared.audio_quality_standard
 import com.islamsenegal.shared.back
+import com.islamsenegal.shared.close
 import com.islamsenegal.shared.dark_mode
 import com.islamsenegal.shared.downloads
 import com.islamsenegal.shared.settings
@@ -68,6 +89,46 @@ fun SettingsScreen(
     val shareHandler: ShareHandler = koinInject()
     val shareAppTitle = stringResource(Res.string.share_app)
     val shareAppMessage = stringResource(Res.string.share_app_message)
+    val qualitySettings: AudioQualitySettings = koinInject()
+    val quality by qualitySettings.quality.collectAsState()
+    var showQualityDialog by remember { mutableStateOf(false) }
+    val standardQualityLabel = stringResource(Res.string.audio_quality_standard)
+    val highQualityLabel = stringResource(Res.string.audio_quality_high)
+
+    if (showQualityDialog) {
+        AlertDialog(
+            onDismissRequest = { showQualityDialog = false },
+            title = { Text(stringResource(Res.string.audio_quality)) },
+            text = {
+                Column(Modifier.verticalScroll(rememberScrollState()).selectableGroup()) {
+                    Text(stringResource(Res.string.audio_quality_hint), modifier = Modifier.padding(bottom = 12.dp))
+                    AudioQuality.entries.forEach { option ->
+                        Row(
+                            modifier =
+                                Modifier
+                                    .fillMaxWidth()
+                                    .selectable(
+                                        selected = quality == option,
+                                        role = Role.RadioButton,
+                                        onClick = {
+                                            qualitySettings.setQuality(option)
+                                            showQualityDialog = false
+                                        },
+                                    ).padding(vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            RadioButton(selected = quality == option, onClick = null)
+                            Spacer(Modifier.width(12.dp))
+                            Text(if (option == AudioQuality.STANDARD) standardQualityLabel else highQualityLabel)
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showQualityDialog = false }) { Text(stringResource(Res.string.close)) }
+            },
+        )
+    }
 
     Scaffold(
         topBar = {
@@ -108,6 +169,7 @@ fun SettingsScreen(
                 modifier =
                     Modifier
                         .fillMaxSize()
+                        .verticalScroll(rememberScrollState())
                         .padding(16.dp),
             ) {
                 Card(
@@ -151,6 +213,18 @@ fun SettingsScreen(
                                     ),
                             )
                         }
+
+                        HorizontalDivider(
+                            modifier = Modifier.padding(horizontal = 52.dp),
+                            color = MaterialTheme.colorScheme.outline.copy(alpha = 0.2f),
+                        )
+
+                        SettingsNavRow(
+                            icon = Icons.Default.GraphicEq,
+                            label = stringResource(Res.string.audio_quality),
+                            supportingText = if (quality == AudioQuality.STANDARD) standardQualityLabel else highQualityLabel,
+                            onClick = { showQualityDialog = true },
+                        )
 
                         HorizontalDivider(
                             modifier = Modifier.padding(horizontal = 52.dp),
@@ -201,6 +275,7 @@ private fun SettingsNavRow(
     label: String,
     onClick: () -> Unit,
     showArrow: Boolean = true,
+    supportingText: String? = null,
 ) {
     val extended = AppTheme.extendedColors
 
@@ -219,12 +294,10 @@ private fun SettingsNavRow(
             tint = extended.textSecondary,
         )
         Spacer(Modifier.width(14.dp))
-        Text(
-            text = label,
-            style = MaterialTheme.typography.bodyLarge,
-            fontWeight = FontWeight.Medium,
-            modifier = Modifier.weight(1f),
-        )
+        Column(modifier = Modifier.weight(1f)) {
+            Text(text = label, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+            supportingText?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = extended.textSecondary) }
+        }
         if (showArrow) {
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,

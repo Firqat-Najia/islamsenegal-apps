@@ -4,6 +4,7 @@ CREATE TABLE FavoriteTrack (
     description TEXT,
     imageUrl TEXT,
     audioUrl TEXT,
+    sdAudioUrl TEXT,
     duration INTEGER,
     authorName TEXT,
     authorPhoto TEXT,
@@ -25,8 +26,8 @@ isFavorite:
 SELECT COUNT(*) > 0 FROM FavoriteTrack WHERE id = ?;
 
 insert:
-INSERT OR REPLACE INTO FavoriteTrack (id, title, description, imageUrl, audioUrl, duration, authorName, authorPhoto, categoryName, createdAt)
-VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+INSERT OR REPLACE INTO FavoriteTrack (id, title, description, imageUrl, audioUrl, sdAudioUrl, duration, authorName, authorPhoto, categoryName, createdAt)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
 
 deleteById:
 DELETE FROM FavoriteTrack WHERE id = ?;

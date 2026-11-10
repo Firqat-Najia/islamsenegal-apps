@@ -162,6 +162,7 @@ fun SourateListScreen(
                                         id = it.id,
                                         title = it.title,
                                         audioUrl = it.audioUrl,
+                                        sdAudioUrl = it.sdAudioUrl,
                                         imageUrl = it.imageUrl,
                                         duration = it.duration,
                                     )

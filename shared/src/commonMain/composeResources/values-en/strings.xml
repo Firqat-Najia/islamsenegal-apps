@@ -12,6 +12,11 @@
     <string name="remove_favorite">Removed successfully</string>
     <string name="favorites">Favorites</string>
     <string name="settings">Settings</string>
+    <string name="audio_quality">Audio quality</string>
+    <string name="audio_quality_standard">Standard — uses less data</string>
+    <string name="audio_quality_high">High — original quality</string>
+    <string name="audio_quality_hint">Applies to upcoming tracks and new downloads. Keeps the current track and existing downloads unchanged.</string>
+    <string name="close">Close</string>
     <string name="about">About</string>
     <string name="share">Share</string>
     <string name="search">Search</string>

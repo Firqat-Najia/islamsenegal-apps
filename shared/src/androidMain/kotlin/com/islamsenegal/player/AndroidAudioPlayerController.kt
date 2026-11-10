@@ -11,12 +11,15 @@ import androidx.media3.common.PlaybackException
 import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
+import com.islamsenegal.platform.AnalyticsTracker
 import com.islamsenegal.platform.AppPreferences
 import com.islamsenegal.platform.PrefsKeys
+import com.islamsenegal.platform.playbackNetworkType
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -27,9 +30,13 @@ import kotlinx.coroutines.launch
 class AndroidAudioPlayerController(
     private val context: Context,
     private val preferences: AppPreferences,
+    private val qualitySettings: AudioQualitySettings,
+    analytics: AnalyticsTracker,
 ) : AudioPlayerController {
     private val scope = CoroutineScope(Dispatchers.Main + SupervisorJob())
     private var progressJob: Job? = null
+    private val playbackMetrics = PlaybackStartMetrics(analytics::logEvent) { playbackNetworkType(context) }
+    private var sources = mutableListOf<AudioSource>()
 
     private val _currentTrack = MutableStateFlow<PlayerTrack?>(null)
     override val currentTrack: StateFlow<PlayerTrack?> = _currentTrack.asStateFlow()
@@ -86,8 +93,29 @@ class AndroidAudioPlayerController(
                 player.addListener(createPlayerListener())
             }
 
+    init {
+        scope.launch {
+            qualitySettings.quality.collect { quality ->
+                updateQueuedSources(quality)
+            }
+        }
+    }
+
     private fun createPlayerListener() =
         object : Player.Listener {
+            override fun onEvents(
+                player: Player,
+                events: Player.Events,
+            ) {
+                val transitioned = events.contains(Player.EVENT_MEDIA_ITEM_TRANSITION)
+                if (transitioned) {
+                    playbackMetrics.selectSource(sources.getOrNull(player.currentMediaItemIndex))
+                }
+                if (transitioned || events.contains(Player.EVENT_IS_PLAYING_CHANGED)) {
+                    playbackMetrics.onIsPlaying(player.isPlaying)
+                }
+            }
+
             override fun onPlaybackStateChanged(playbackState: Int) {
                 when (playbackState) {
                     Player.STATE_IDLE -> _playerState.value = PlayerState.IDLE
@@ -115,6 +143,7 @@ class AndroidAudioPlayerController(
             ) {
                 _currentIndex.value = exoPlayer.currentMediaItemIndex
                 updateCurrentTrack()
+                updateQueuedSources(qualitySettings.quality.value)
             }
 
             override fun onPlayerErrorChanged(error: PlaybackException?) {
@@ -134,6 +163,15 @@ class AndroidAudioPlayerController(
         val queueList = _queue.value
         if (index in queueList.indices) {
             _currentTrack.value = queueList[index]
+        }
+    }
+
+    private fun updateQueuedSources(quality: AudioQuality) {
+        queuedSourceUpdates(_queue.value, exoPlayer.currentMediaItemIndex, quality).forEach { (index, source) ->
+            if (sources[index] != source) {
+                sources[index] = source
+                exoPlayer.replaceMediaItem(index, mediaItem(_queue.value[index], source))
+            }
         }
     }
 
@@ -177,23 +215,13 @@ class AndroidAudioPlayerController(
         playWhenReady: Boolean,
     ) {
         _queue.value = tracks
+        sources = tracks.map { it.audioSource(qualitySettings.quality.value) }.toMutableList()
+        playbackMetrics.selectSource(null)
         _error.value = null
         startPlaybackService()
 
         val mediaItems =
-            tracks.map { track ->
-                MediaItem
-                    .Builder()
-                    .setUri(track.audioUrl)
-                    .setMediaMetadata(
-                        MediaMetadata
-                            .Builder()
-                            .setTitle(track.title)
-                            .setArtist(track.artist)
-                            .setArtworkUri(track.artworkUrl?.let { Uri.parse(it) })
-                            .build(),
-                    ).build()
-            }
+            tracks.mapIndexed { index, track -> mediaItem(track, sources[index]) }
 
         exoPlayer.setMediaItems(mediaItems, startIndex, 0)
         _progressMs.value = 0L
@@ -212,21 +240,26 @@ class AndroidAudioPlayerController(
         val updatedQueue = _queue.value + track
         _queue.value = updatedQueue
 
-        val mediaItem =
-            MediaItem
-                .Builder()
-                .setUri(track.audioUrl)
-                .setMediaMetadata(
-                    MediaMetadata
-                        .Builder()
-                        .setTitle(track.title)
-                        .setArtist(track.artist)
-                        .setArtworkUri(track.artworkUrl?.let { Uri.parse(it) })
-                        .build(),
-                ).build()
-
-        exoPlayer.addMediaItem(mediaItem)
+        val source = track.audioSource(qualitySettings.quality.value)
+        sources.add(source)
+        exoPlayer.addMediaItem(mediaItem(track, source))
     }
+
+    private fun mediaItem(
+        track: PlayerTrack,
+        source: AudioSource,
+    ): MediaItem =
+        MediaItem
+            .Builder()
+            .setUri(source.url)
+            .setMediaMetadata(
+                MediaMetadata
+                    .Builder()
+                    .setTitle(track.title)
+                    .setArtist(track.artist)
+                    .setArtworkUri(track.artworkUrl?.let { Uri.parse(it) })
+                    .build(),
+            ).build()
 
     override fun play() {
         exoPlayer.play()
@@ -294,6 +327,7 @@ class AndroidAudioPlayerController(
 
     override fun release() {
         stopProgressPolling()
+        scope.cancel()
         exoPlayer.release()
     }
 }
