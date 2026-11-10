@@ -21,7 +21,7 @@ import org.koin.dsl.module
 val commonModule =
     module {
         single { createPlatformHttpClient() }
-        single<IslamSenegalApi> { IslamSenegalApi(get()) }
+        single<IslamSenegalApi> { IslamSenegalApi(get(), getProperty("apiBaseUrl", IslamSenegalApi.DEFAULT_BASE_URL)) }
         single { get<DatabaseDriverFactory>().createDriver() }
         single { IslamSenegalDatabase(get()) }
         single { TrackShareFormatter(get()) }

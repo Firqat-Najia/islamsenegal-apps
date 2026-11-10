@@ -3,6 +3,7 @@ package com.islamsenegal
 import android.app.Application
 import co.touchlab.kermit.Logger
 import com.google.firebase.messaging.FirebaseMessaging
+import com.islamsenegal.app.BuildConfig
 import com.islamsenegal.data.remote.IslamSenegalApi
 import com.islamsenegal.di.initKoin
 import com.islamsenegal.ui.app.viewModelModule
@@ -26,6 +27,7 @@ class MainApplication :
         ) {
             androidLogger()
             androidContext(this@MainApplication)
+            BuildConfig.API_BASE_URL.takeIf(String::isNotEmpty)?.let { properties(mapOf("apiBaseUrl" to it)) }
         }
         registerFcmToken()
     }

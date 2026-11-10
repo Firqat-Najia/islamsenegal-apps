@@ -3,7 +3,10 @@ SHELL := /bin/bash
 SDK ?= $(or $(ANDROID_HOME),$(ANDROID_SDK_ROOT))
 ADB ?= $(SDK)/platform-tools/adb
 EMULATOR ?= $(SDK)/emulator/emulator
-PY ?= python3
+PY_IMAGE := islamsenegal-mobile-python
+# The script checks run in Docker so the Play client their tests import needs no local install; CI passes PY=python.
+PY ?= docker run --rm --user "$$(id -u):$$(id -g)" -e HOME=/tmp -e PYTHONDONTWRITEBYTECODE=1 -v "$(CURDIR)":/app -w /app $(PY_IMAGE) python
+FIXTURE_PORT ?= 18764
 COMPILE_SDK := $(shell sed -n 's/^android-compileSdk = "\(.*\)"/\1/p' gradle/libs.versions.toml)
 
 setup: ## Check JDK/SDK; supply Firebase placeholder only if absent
@@ -21,10 +24,13 @@ lint: ## Check versions, Kotlin style and Android lint
 fix: ## Apply Kotlin style fixes
 	./gradlew ktlintFormat
 
-ci: setup lint test ## Run Linux CI checks (Play Python dependencies required)
+ci: setup lint test $(if $(filter file,$(origin PY)),python-image) ## Run Linux CI checks
 	./gradlew :composeApp:compileDebugKotlinAndroid :composeApp:compileKotlinIosArm64
 	$(PY) scripts/check_strings.py
 	$(PY) -m unittest discover -s scripts/tests -v
+
+python-image: ## Build the Docker image that runs the script checks
+	docker build -q -t $(PY_IMAGE) -f scripts/Dockerfile scripts >/dev/null
 
 emulator: ## Boot and wait for an AVD (AVD=name; omit to list)
 	@test -n "$(AVD)" || { "$(EMULATOR)" -list-avds; exit 1; }
@@ -32,11 +38,19 @@ emulator: ## Boot and wait for an AVD (AVD=name; omit to list)
 	nohup "$(EMULATOR)" -avd "$(AVD)" >/dev/null 2>&1 &
 	"$(ADB)" wait-for-device shell 'while [ "$$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
 
-install: ## Build and install debug (ANDROID_SERIAL selects the device)
-	./gradlew :composeApp:installDebug
+install: ## Build and install debug (ANDROID_SERIAL selects the device; API=<base URL> for the fixture API)
+	./gradlew :composeApp:installDebug $(if $(API),-PapiBaseUrl=$(API))
 
 run: install ## Install and launch on ANDROID_SERIAL
 	"$(ADB)" shell am start -W -n com.islam.senegal/com.islamsenegal.MainActivity
+
+fixture-api: ## Serve fixture data to the emulator (FIXTURE_EMPTY=1 for empty states)
+	"$(ADB)" reverse tcp:$(FIXTURE_PORT) tcp:$(FIXTURE_PORT)
+	FIXTURE_PORT=$(FIXTURE_PORT) python3 tools/fixture-api/server.py
+
+screenshot: ## Save a scaled-down emulator screenshot (OUT=path.png, WIDTH=432)
+	@test -n "$(OUT)" || { echo 'Set OUT=path.png'; exit 1; }
+	ADB="$(ADB)" scripts/screenshot.sh "$(OUT)" $(WIDTH)
 
 ios-test: ## Run iOS simulator tests (Apple Silicon macOS)
 	@test "$$(uname -s)-$$(uname -m)" = Darwin-arm64 || { echo 'Requires Apple Silicon macOS and Xcode.'; exit 1; }
@@ -46,4 +60,4 @@ help:
 	@awk 'BEGIN {FS=":.*## "} /^[a-zA-Z0-9_-]+:.*## / {printf "  %-15s %s\n", $$1, $$2}' Makefile
 
 .NOTPARALLEL: ci
-.PHONY: setup test lint fix ci emulator install run ios-test help
+.PHONY: setup test lint fix ci python-image emulator install run fixture-api screenshot ios-test help

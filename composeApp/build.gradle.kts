@@ -139,6 +139,8 @@ android {
                 .toInt()
         versionCode = appBuildNumber
         versionName = appVersion
+        buildConfigField("String", "API_BASE_URL", "\"\"")
+        manifestPlaceholders["usesCleartextTraffic"] = "false"
     }
 
     // Keystore is not committed; skip release signing when it's absent (fresh clones, CI).
@@ -159,6 +161,7 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 
     packaging {
@@ -168,6 +171,11 @@ android {
     }
 
     buildTypes {
+        // Fixture API for screenshots: ./gradlew :composeApp:installDebug -PapiBaseUrl=http://127.0.0.1:18764/api/
+        debug {
+            buildConfigField("String", "API_BASE_URL", "\"${providers.gradleProperty("apiBaseUrl").getOrElse("")}\"")
+            manifestPlaceholders["usesCleartextTraffic"] = "true"
+        }
         release {
             isMinifyEnabled = true
             isShrinkResources = true

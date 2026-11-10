@@ -21,6 +21,8 @@ Kotlin Multiplatform + Compose Multiplatform rewrite of the Islam Senegal Androi
 ./gradlew ktlintFormat                                   # Auto-fix Kotlin style
 ```
 
+`make ci` runs the Linux CI checks locally; its Python script checks run in Docker (`scripts/Dockerfile`). To check UI changes or capture PR screenshots, read `docs/content/apps/mobile-screenshots.md` at the repo root: an emulator, the fixture API and scaled-down captures.
+
 Release signing is only configured when `keystore/keystore.properties` exists. Android builds need `composeApp/google-services.json` (not committed); CI copies the placeholder from `ci/`. The real one is in 1Password ("Islam Senegal - mobile google-services.json").
 
 CI (`.github/workflows/_mobile-checks.yml` at the repo root, called by `ci.yml` when `apps/mobile` changes) runs the version check, ktlint, Android lint, JVM unit tests, and compiles the app's Kotlin for Android and iOS (`compileKotlinIosArm64` runs on Linux; only linking needs macOS). The iOS simulator tests run on macOS, billed at 10x, so only on the mobile release PR and on manual CI runs (`ci.yml`, `mobile-ios`). Dependency updates come from Renovate (root `renovate.json`, rules prefixed `mobile:`). Transitive build-tool libraries are raised to patched versions in `settings.gradle.kts` (`patchedVersions`).
@@ -104,7 +106,7 @@ Located in `shared/src/.../com/islamsenegal/platform/`:
 
 ### API
 
-Base URL: `https://app.islamsenegal.com/api/`
+Base URL: `https://app.islamsenegal.com/api/`; debug builds take `-PapiBaseUrl=…` (`make install API=…`) for the fixture API.
 
 Pagination uses a custom `X-IS-TotalPages` response header. The API serves both a custom REST API (tracks, playlists, tags) and WordPress REST endpoints (posts under the same base URL).
 

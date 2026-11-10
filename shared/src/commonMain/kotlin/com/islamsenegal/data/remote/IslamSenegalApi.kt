@@ -22,9 +22,10 @@ import io.ktor.http.contentType
 
 open class IslamSenegalApi(
     private val client: HttpClient,
+    private val baseUrl: String = DEFAULT_BASE_URL,
 ) {
     companion object {
-        private const val BASE_URL = "https://app.islamsenegal.com/api/"
+        const val DEFAULT_BASE_URL = "https://app.islamsenegal.com/api/"
         private const val TOTAL_PAGES_HEADER = "X-IS-TotalPages"
     }
 
@@ -32,7 +33,7 @@ open class IslamSenegalApi(
 
     open suspend fun fetchAuthors(page: Int): PaginatedResponse<Author> {
         val response: HttpResponse =
-            client.get("${BASE_URL}author/") {
+            client.get("${baseUrl}author/") {
                 parameter("page", page)
             }
         return paginatedResponse(response, page)
@@ -43,7 +44,7 @@ open class IslamSenegalApi(
         page: Int,
     ): PaginatedResponse<AudioTrack> {
         val response: HttpResponse =
-            client.get("${BASE_URL}track/author/$authorId") {
+            client.get("${baseUrl}track/author/$authorId") {
                 parameter("page", page)
             }
         return paginatedResponse(response, page)
@@ -51,14 +52,14 @@ open class IslamSenegalApi(
 
     // --- Categories ---
 
-    open suspend fun fetchCategories(): List<Category> = client.get("${BASE_URL}category").body()
+    open suspend fun fetchCategories(): List<Category> = client.get("${baseUrl}category").body()
 
     open suspend fun fetchTracksByCategory(
         categoryId: Int,
         page: Int,
     ): PaginatedResponse<AudioTrack> {
         val response: HttpResponse =
-            client.get("${BASE_URL}track/category/$categoryId") {
+            client.get("${baseUrl}track/category/$categoryId") {
                 parameter("page", page)
             }
         return paginatedResponse(response, page)
@@ -66,7 +67,7 @@ open class IslamSenegalApi(
 
     // --- Single track ---
 
-    open suspend fun fetchTrack(id: Int): AudioTrack = client.get("${BASE_URL}track/$id").body()
+    open suspend fun fetchTrack(id: Int): AudioTrack = client.get("${baseUrl}track/$id").body()
 
     // --- Notification token ---
 
@@ -74,7 +75,7 @@ open class IslamSenegalApi(
         token: String,
         platform: String,
     ) {
-        client.post("${BASE_URL}notification-token/create") {
+        client.post("${baseUrl}notification-token/create") {
             contentType(ContentType.Application.Json)
             setBody(mapOf("token" to token, "platform" to platform))
         }
@@ -87,7 +88,7 @@ open class IslamSenegalApi(
         page: Int,
     ): PaginatedResponse<AudioTrack> {
         val response: HttpResponse =
-            client.get("${BASE_URL}track/search") {
+            client.get("${baseUrl}track/search") {
                 parameter("term", query)
                 parameter("page", page)
             }
@@ -96,7 +97,7 @@ open class IslamSenegalApi(
 
     open suspend fun fetchLatestTracks(page: Int): PaginatedResponse<AudioTrack> {
         val response: HttpResponse =
-            client.get("${BASE_URL}track/latest") {
+            client.get("${baseUrl}track/latest") {
                 parameter("page", page)
             }
         return paginatedResponse(response, page)
@@ -107,7 +108,7 @@ open class IslamSenegalApi(
         title: String,
     ): PaginatedResponse<PlaylistSummary> {
         val response =
-            client.get("${BASE_URL}playlist/library") {
+            client.get("${baseUrl}playlist/library") {
                 expectSuccess = true
                 parameter("page", page)
                 if (title.isNotEmpty()) parameter("q", title)
@@ -117,7 +118,7 @@ open class IslamSenegalApi(
 
     open suspend fun fetchPromotedPlaylists(page: Int): PaginatedResponse<PlaylistSummary> {
         val response =
-            client.get("${BASE_URL}playlist/promoted") {
+            client.get("${baseUrl}playlist/promoted") {
                 expectSuccess = true
                 parameter("page", page)
             }
@@ -126,7 +127,7 @@ open class IslamSenegalApi(
 
     open suspend fun fetchPlayablePlaylist(id: Int): PlayablePlaylist =
         client
-            .get("${BASE_URL}playlist/$id/tracks") {
+            .get("${baseUrl}playlist/$id/tracks") {
                 expectSuccess = true
             }.body()
 
@@ -134,7 +135,7 @@ open class IslamSenegalApi(
 
     open suspend fun fetchPlaylists(page: Int): PaginatedResponse<Playlist> {
         val response: HttpResponse =
-            client.get("${BASE_URL}playlist") {
+            client.get("${baseUrl}playlist") {
                 parameter("page", page)
             }
         return paginatedResponse(response, page)
@@ -142,7 +143,7 @@ open class IslamSenegalApi(
 
     open suspend fun fetchQuranReciters(page: Int): PaginatedResponse<Playlist> {
         val response: HttpResponse =
-            client.get("${BASE_URL}playlist/tag/1") {
+            client.get("${baseUrl}playlist/tag/1") {
                 expectSuccess = true
                 parameter("page", page)
             }
@@ -151,7 +152,7 @@ open class IslamSenegalApi(
 
     open suspend fun fetchFatawaCategories(): List<Playlist> =
         client
-            .get("${BASE_URL}tag/category/10") {
+            .get("${baseUrl}tag/category/10") {
                 expectSuccess = true
             }.body()
 
@@ -160,7 +161,7 @@ open class IslamSenegalApi(
         page: Int,
     ): PaginatedResponse<AudioTrack> {
         val response: HttpResponse =
-            client.get("${BASE_URL}track/category/10/tag/$tagId") {
+            client.get("${baseUrl}track/category/10/tag/$tagId") {
                 expectSuccess = true
                 parameter("page", page)
             }
@@ -172,7 +173,7 @@ open class IslamSenegalApi(
         page: Int,
     ): PlaylistTracks =
         client
-            .get("${BASE_URL}playlist/$playlistId") {
+            .get("${baseUrl}playlist/$playlistId") {
                 expectSuccess = true
                 parameter("page", page)
             }.body()
@@ -184,7 +185,7 @@ open class IslamSenegalApi(
         page: Int,
     ): List<Post> =
         client
-            .get("${BASE_URL}wp-json/wp/v2/posts") {
+            .get("${baseUrl}wp-json/wp/v2/posts") {
                 parameter("categories", categories)
                 parameter("page", page)
                 parameter("_embed", "1")
@@ -192,7 +193,7 @@ open class IslamSenegalApi(
 
     open suspend fun fetchPostBySlug(slug: String): List<Post> =
         client
-            .get("${BASE_URL}wp-json/wp/v2/posts") {
+            .get("${baseUrl}wp-json/wp/v2/posts") {
                 parameter("slug", slug)
                 parameter("_embed", "1")
             }.body()
@@ -202,7 +203,7 @@ open class IslamSenegalApi(
         page: Int,
     ): List<Post> =
         client
-            .get("${BASE_URL}wp-json/wp/v2/posts") {
+            .get("${baseUrl}wp-json/wp/v2/posts") {
                 parameter("search", query)
                 parameter("page", page)
                 parameter("_embed", "1")
@@ -210,7 +211,7 @@ open class IslamSenegalApi(
 
     open suspend fun fetchFeaturedPost(): List<Post> =
         client
-            .get("${BASE_URL}wp-json/wp/v2/posts") {
+            .get("${baseUrl}wp-json/wp/v2/posts") {
                 parameter("per_page", "1")
                 parameter("sticky", true)
                 parameter("_embed", "1")
@@ -218,7 +219,7 @@ open class IslamSenegalApi(
 
     open suspend fun getRelatedPosts(categories: String): List<Post> =
         client
-            .get("${BASE_URL}wp-json/wp/v2/posts") {
+            .get("${baseUrl}wp-json/wp/v2/posts") {
                 parameter("categories", categories)
                 parameter("per_page", "5")
                 parameter("_embed", "1")
@@ -234,7 +235,7 @@ open class IslamSenegalApi(
         authorUrl: String,
     ): Post =
         client
-            .post("${BASE_URL}wp-json/wp/v2/comments") {
+            .post("${baseUrl}wp-json/wp/v2/comments") {
                 contentType(ContentType.Application.Json)
                 setBody(
                     mapOf(
@@ -249,7 +250,7 @@ open class IslamSenegalApi(
 
     open suspend fun incrementViewCounter(postId: Int): Post =
         client
-            .post("${BASE_URL}wp-json/wp/v2/posts/$postId") {
+            .post("${baseUrl}wp-json/wp/v2/posts/$postId") {
                 contentType(ContentType.Application.Json)
                 setBody(mapOf("view_counter" to "1"))
             }.body()
@@ -259,7 +260,7 @@ open class IslamSenegalApi(
         upVote: Int,
     ): Post =
         client
-            .post("${BASE_URL}wp-json/wp/v2/posts/$postId") {
+            .post("${baseUrl}wp-json/wp/v2/posts/$postId") {
                 contentType(ContentType.Application.Json)
                 setBody(mapOf("up_vote" to upVote.toString()))
             }.body()
