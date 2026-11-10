@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
@@ -11,9 +12,11 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -34,8 +37,6 @@ import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.SkipPrevious
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -62,8 +63,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
@@ -79,9 +80,9 @@ import com.islamsenegal.data.repository.FavoriteRepository
 import com.islamsenegal.links.TrackShareFormatter
 import com.islamsenegal.platform.ShareHandler
 import com.islamsenegal.player.AudioPlayerController
-import com.islamsenegal.player.PLAYBACK_SPEEDS
 import com.islamsenegal.player.RepeatMode
 import com.islamsenegal.player.formatPlaybackSpeed
+import com.islamsenegal.player.nextPlaybackSpeed
 import com.islamsenegal.shared.Res
 import com.islamsenegal.shared.add_to_favorites
 import com.islamsenegal.shared.back_30_seconds
@@ -328,13 +329,13 @@ fun FullPlayerScreen(
                             Text(
                                 text = localizedDigits(formatDuration(displayMs)),
                                 style = MaterialTheme.typography.labelSmall,
-                                color = extended.textTertiary,
+                                color = extended.textSecondary,
                                 fontWeight = FontWeight.Medium,
                             )
                             Text(
                                 text = localizedDigits(formatDuration(durationMs)),
                                 style = MaterialTheme.typography.labelSmall,
-                                color = extended.textTertiary,
+                                color = extended.textSecondary,
                                 fontWeight = FontWeight.Medium,
                             )
                         }
@@ -385,63 +386,23 @@ fun FullPlayerScreen(
                         )
                     }
 
-                    // Playback speed
-                    var speedMenuOpen by remember { mutableStateOf(false) }
-                    Box {
-                        val speedDescription = stringResource(Res.string.playback_speed)
-                        val speedValue = localizedDigits(formatPlaybackSpeed(playbackSpeed))
-                        TextButton(
-                            onClick = { speedMenuOpen = true },
-                            modifier =
-                                Modifier.semantics {
-                                    contentDescription = speedDescription
-                                    stateDescription = speedValue
-                                },
-                        ) {
-                            Text(
-                                text = localizedDigits(formatPlaybackSpeed(playbackSpeed)),
-                                style = MaterialTheme.typography.labelLarge,
-                                fontWeight = FontWeight.SemiBold,
-                                color =
-                                    if (playbackSpeed == 1f) {
-                                        extended.textTertiary
-                                    } else {
-                                        MaterialTheme.colorScheme.primary
-                                    },
-                            )
-                        }
-                        DropdownMenu(
-                            expanded = speedMenuOpen,
-                            onDismissRequest = { speedMenuOpen = false },
-                        ) {
-                            PLAYBACK_SPEEDS.forEach { speed ->
-                                DropdownMenuItem(
-                                    modifier = Modifier.semantics { selected = speed == playbackSpeed },
-                                    text = {
-                                        Text(
-                                            text = localizedDigits(formatPlaybackSpeed(speed)),
-                                            fontWeight = if (speed == playbackSpeed) FontWeight.Bold else FontWeight.Normal,
-                                            color =
-                                                if (speed == playbackSpeed) {
-                                                    MaterialTheme.colorScheme.primary
-                                                } else {
-                                                    MaterialTheme.colorScheme.onSurface
-                                                },
-                                        )
-                                    },
-                                    leadingIcon =
-                                        if (speed == playbackSpeed) {
-                                            { Icon(Icons.Default.Check, contentDescription = null) }
-                                        } else {
-                                            null
-                                        },
-                                    onClick = {
-                                        playerController.setPlaybackSpeed(speed)
-                                        speedMenuOpen = false
-                                    },
-                                )
-                            }
-                        }
+                    val speedDescription = stringResource(Res.string.playback_speed)
+                    val speedValue = localizedDigits(formatPlaybackSpeed(playbackSpeed))
+                    TextButton(
+                        onClick = { playerController.setPlaybackSpeed(nextPlaybackSpeed(playerController.playbackSpeed.value)) },
+                        contentPadding = PaddingValues(0.dp),
+                        modifier =
+                            Modifier.widthIn(min = 48.dp).heightIn(min = 48.dp).semantics {
+                                contentDescription = speedDescription
+                                stateDescription = speedValue
+                            },
+                    ) {
+                        Text(
+                            text = speedValue,
+                            modifier = Modifier.clearAndSetSemantics {},
+                            color = extended.textSecondary,
+                            fontWeight = FontWeight.SemiBold,
+                        )
                     }
                 }
 

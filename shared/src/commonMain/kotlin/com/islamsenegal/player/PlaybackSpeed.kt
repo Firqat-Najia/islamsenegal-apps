@@ -18,6 +18,8 @@ fun seekTarget(
 
 fun speedFromStored(stored: Int): Float = PLAYBACK_SPEEDS.firstOrNull { speedToStored(it) == stored } ?: 1.0f
 
+fun nextPlaybackSpeed(current: Float): Float = PLAYBACK_SPEEDS.firstOrNull { it > current } ?: PLAYBACK_SPEEDS.first()
+
 fun speedToStored(speed: Float): Int = (speed * 100).roundToInt()
 
 /** `1f` -> "1×", `1.25f` -> "1.25×", `1.5f` -> "1.5×". */

@@ -77,6 +77,7 @@ class HomeLinksTest {
                     inbox = inbox,
                     fetchTrack = { error("Home must not fetch") },
                     openHome = { events += "clear details; Home first tab; close sheet" },
+                    openCollection = { error("Unexpected Collection navigation") },
                     openPlayer = { audio = "replaced" },
                     onFailure = { events += "error" },
                     resolveWebTrack = { error("Home must not resolve") },
@@ -101,6 +102,7 @@ class HomeLinksTest {
                         inbox = inbox,
                         fetchTrack = { withContext(NonCancellable) { late.await() } },
                         openHome = { events += "home" },
+                        openCollection = { error("Unexpected Collection navigation") },
                         openPlayer = { events += "track ${it.id}" },
                         onFailure = { events += "error" },
                         resolveWebTrack = { error("No web link") },
@@ -135,6 +137,7 @@ class HomeLinksTest {
                         PlayerTrack(it, "track", "", "audio.mp3", null)
                     },
                     openHome = {},
+                    openCollection = { error("Unexpected Collection navigation") },
                     openPlayer = { audio = "paused ${it.id}" },
                     onFailure = { failed = it },
                     resolveWebTrack = { error("No web link") },
@@ -173,6 +176,7 @@ class HomeLinksTest {
                         PlayerTrack(it, "track", "", "audio.mp3", null)
                     },
                     openHome = { events += "home" },
+                    openCollection = { error("Unexpected Collection navigation") },
                     openPlayer = { events += "paused ${it.id}" },
                     onFailure = { events += "error" },
                     resolveWebTrack = { error("No web link") },

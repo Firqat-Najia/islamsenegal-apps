@@ -11,6 +11,12 @@ class PlaybackSpeedTest {
     }
 
     @Test
+    fun speedCyclesThroughEveryStepAndWraps() {
+        val cycle = generateSequence(1f, ::nextPlaybackSpeed).take(7).toList()
+        assertEquals(listOf(1f, 1.25f, 1.5f, 1.75f, 2f, 0.75f, 1f), cycle)
+    }
+
+    @Test
     fun seekTargetMovesWithinBounds() {
         assertEquals(40_000L, seekTarget(10_000, SEEK_INCREMENT_MS, 100_000))
         assertEquals(70_000L, seekTarget(100_000, -SEEK_INCREMENT_MS, 200_000))

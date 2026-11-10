@@ -2,12 +2,15 @@ package com.islamsenegal.ui.screens.collection
 
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -15,8 +18,10 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -38,6 +43,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -45,10 +52,10 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.islamsenegal.data.models.PlayablePlaylist
 import com.islamsenegal.shared.Res
-import com.islamsenegal.shared.collection_label
 import com.islamsenegal.shared.collection_listen
 import com.islamsenegal.shared.collection_show_less
 import com.islamsenegal.shared.collection_show_more
+import com.islamsenegal.shared.share
 import com.islamsenegal.ui.app.AppTheme
 import org.jetbrains.compose.resources.stringResource
 
@@ -58,6 +65,7 @@ private const val COLLAPSED_DESCRIPTION_LINES = 3
 internal fun CollectionHeader(
     collection: PlayablePlaylist,
     onListen: () -> Unit,
+    onShare: () -> Unit,
 ) {
     val background = MaterialTheme.colorScheme.background
     Box {
@@ -91,8 +99,8 @@ internal fun CollectionHeader(
             CollectionArtwork(
                 collection.coverUrl,
                 Modifier
-                    .fillMaxWidth(0.6f)
-                    .widthIn(max = 280.dp)
+                    .widthIn(max = 216.dp)
+                    .fillMaxWidth()
                     .aspectRatio(1f)
                     .shadow(12.dp, RoundedCornerShape(20.dp))
                     .clip(RoundedCornerShape(20.dp)),
@@ -100,6 +108,7 @@ internal fun CollectionHeader(
             Spacer(Modifier.height(20.dp))
             Text(
                 text = collection.title,
+                modifier = Modifier.semantics { heading() },
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.Center,
@@ -107,22 +116,28 @@ internal fun CollectionHeader(
             )
             Spacer(Modifier.height(6.dp))
             Text(
-                text =
-                    stringResource(Res.string.collection_label) + " · " +
-                        collectionMeta(collection.trackCount, collection.durationMs),
+                text = collectionMeta(collection.trackCount, collection.durationMs),
                 style = MaterialTheme.typography.bodyMedium,
                 textAlign = TextAlign.Center,
                 color = AppTheme.extendedColors.textSecondary,
             )
             Spacer(Modifier.height(20.dp))
-            Button(
-                onClick = onListen,
-                modifier = Modifier.widthIn(min = 200.dp).height(52.dp),
-                contentPadding = ButtonDefaults.ButtonWithIconContentPadding,
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(Icons.Filled.PlayArrow, contentDescription = null, modifier = Modifier.size(24.dp))
-                Spacer(Modifier.width(ButtonDefaults.IconSpacing))
-                Text(stringResource(Res.string.collection_listen), style = MaterialTheme.typography.titleMedium)
+                Button(
+                    onClick = onListen,
+                    modifier = Modifier.weight(1f, fill = false).widthIn(min = 160.dp).heightIn(min = 52.dp),
+                    contentPadding = ButtonDefaults.ButtonWithIconContentPadding,
+                ) {
+                    Icon(Icons.Filled.PlayArrow, contentDescription = null, modifier = Modifier.size(24.dp))
+                    Spacer(Modifier.width(ButtonDefaults.IconSpacing))
+                    Text(stringResource(Res.string.collection_listen), style = MaterialTheme.typography.titleMedium)
+                }
+                FilledTonalIconButton(onClick = onShare, modifier = Modifier.size(52.dp)) {
+                    Icon(Icons.Filled.Share, contentDescription = stringResource(Res.string.share))
+                }
             }
             collection.description?.let { CollectionDescription(it) }
             Spacer(Modifier.height(12.dp))

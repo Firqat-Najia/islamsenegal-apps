@@ -98,6 +98,10 @@ fun IslamSenegalApp() {
                         popUpTo(navController.graph.id) { inclusive = false }
                     }
                 },
+                openCollection = { id ->
+                    showFullPlayer = false
+                    navController.navigate(Screen.CollectionDetail.createRoute(id))
+                },
                 openPlayer = { track ->
                     playerController.loadTrack(track, playWhenReady = false)
                     showFullPlayer = true
@@ -217,6 +221,7 @@ fun IslamSenegalApp() {
                             val id = entry.arguments?.read { getIntOrNull("collectionId") } ?: return@composable
                             val viewModel: CollectionDetailViewModel = koinViewModel { parametersOf(id) }
                             CollectionDetailScreen(
+                                collectionId = id,
                                 onBack = { navController.popBackStack() },
                                 viewModel = viewModel,
                             )
