@@ -20,10 +20,10 @@ class PlaylistRepository(
         private const val PAGE_SIZE = 20
     }
 
-    fun getPlaylistLibrary(): Flow<PagingData<PlaylistSummary>> =
+    fun getPlaylistLibrary(title: String): Flow<PagingData<PlaylistSummary>> =
         Pager(
             config = PagingConfig(pageSize = PAGE_SIZE, enablePlaceholders = false),
-            pagingSourceFactory = { PlaylistLibraryPagingSource(api::fetchPlaylistLibrary) },
+            pagingSourceFactory = { PlaylistLibraryPagingSource { page -> api.fetchPlaylistLibrary(page, title) } },
         ).flow
 
     suspend fun getPlayablePlaylist(id: Int): PlayablePlaylist = api.fetchPlayablePlaylist(id)

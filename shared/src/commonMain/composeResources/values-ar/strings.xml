@@ -85,4 +85,6 @@
     <string name="collection_listen">استمع</string>
     <string name="collection_show_more">عرض المزيد</string>
     <string name="collection_show_less">عرض أقل</string>
+    <string name="collection_search_hint">البحث في المجموعات</string>
+    <string name="collection_clear_search">مسح البحث</string>
 </resources>

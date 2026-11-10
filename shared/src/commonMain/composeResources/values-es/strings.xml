@@ -78,4 +78,6 @@
     <string name="collection_listen">Escuchar</string>
     <string name="collection_show_more">Mostrar más</string>
     <string name="collection_show_less">Mostrar menos</string>
+    <string name="collection_search_hint">Buscar colecciones</string>
+    <string name="collection_clear_search">Borrar búsqueda</string>
 </resources>

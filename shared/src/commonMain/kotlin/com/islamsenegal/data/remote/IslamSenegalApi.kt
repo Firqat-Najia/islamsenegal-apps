@@ -102,11 +102,15 @@ open class IslamSenegalApi(
         return paginatedResponse(response, page)
     }
 
-    open suspend fun fetchPlaylistLibrary(page: Int): PaginatedResponse<PlaylistSummary> {
+    open suspend fun fetchPlaylistLibrary(
+        page: Int,
+        title: String,
+    ): PaginatedResponse<PlaylistSummary> {
         val response =
             client.get("${BASE_URL}playlist/library") {
                 expectSuccess = true
                 parameter("page", page)
+                if (title.isNotEmpty()) parameter("q", title)
             }
         return paginatedResponse(response, page)
     }

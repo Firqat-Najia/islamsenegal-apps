@@ -93,4 +93,6 @@
     <string name="collection_listen">Écouter</string>
     <string name="collection_show_more">Afficher plus</string>
     <string name="collection_show_less">Afficher moins</string>
+    <string name="collection_search_hint">Rechercher une collection</string>
+    <string name="collection_clear_search">Effacer la recherche</string>
 </resources>

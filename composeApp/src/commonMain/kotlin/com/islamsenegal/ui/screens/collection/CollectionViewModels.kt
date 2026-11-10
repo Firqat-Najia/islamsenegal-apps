@@ -8,14 +8,34 @@ import com.islamsenegal.data.repository.PlaylistRepository
 import com.islamsenegal.player.AudioPlayerController
 import com.islamsenegal.player.toPlayerTrack
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
+@OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
 class CollectionLibraryViewModel(
     playlistRepository: PlaylistRepository,
 ) : ViewModel() {
-    val collections = playlistRepository.getPlaylistLibrary().cachedIn(viewModelScope)
+    private val _query = MutableStateFlow("")
+    val query = _query.asStateFlow()
+
+    val collections =
+        query
+            .map { it.trim() }
+            .distinctUntilChanged()
+            .debounce { if (it.isEmpty()) 0L else 300L }
+            .flatMapLatest { playlistRepository.getPlaylistLibrary(it) }
+            .cachedIn(viewModelScope)
+
+    fun updateQuery(value: String) {
+        _query.value = value
+    }
 }
 
 sealed interface CollectionDetailState {
