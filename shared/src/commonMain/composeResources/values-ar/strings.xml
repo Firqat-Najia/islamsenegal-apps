@@ -78,4 +78,11 @@
     <string name="add_to_favorites">إضافة إلى المفضلة</string>
     <string name="remove_from_favorites">إزالة من المفضلة</string>
     <string name="track_link_error">تعذّر فتح هذا المقطع الصوتي. تحقق من اتصالك وأعد المحاولة.</string>
+
+    <string name="collection_label">المجموعات</string>
+    <string name="collection_view_all">عرض الكل</string>
+    <string name="collection_empty">لا توجد مجموعات متاحة</string>
+    <string name="collection_listen">استمع</string>
+    <string name="collection_show_more">عرض المزيد</string>
+    <string name="collection_show_less">عرض أقل</string>
 </resources>

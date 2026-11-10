@@ -66,6 +66,7 @@ import org.koin.compose.viewmodel.koinViewModel
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PostListScreen(
+    collectionSection: @Composable () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: PostListViewModel = koinViewModel(),
     playerController: AudioPlayerController = koinInject(),
@@ -94,16 +95,20 @@ fun PostListScreen(
             loadState.refresh is androidx.paging.LoadState.Loading && pagingItems.itemCount == 0 -> {
                 LazyColumn(modifier = Modifier.fillMaxSize()) {
                     item { ShimmerHeaderItem() }
+                    item(key = "collection") { collectionSection() }
                     items(6) { ShimmerTrackItem() }
                 }
             }
 
             loadState.refresh is androidx.paging.LoadState.Error && pagingItems.itemCount == 0 -> {
                 val error = (loadState.refresh as androidx.paging.LoadState.Error).error
-                ErrorView(
-                    error = error,
-                    onRetry = { pagingItems.retry() },
-                )
+                Column(modifier = Modifier.fillMaxSize()) {
+                    collectionSection()
+                    ErrorView(
+                        error = error,
+                        onRetry = { pagingItems.retry() },
+                    )
+                }
             }
 
             else -> {
@@ -129,6 +134,8 @@ fun PostListScreen(
                             }
                         }
                     }
+
+                    item(key = "collection") { collectionSection() }
 
                     // Section title
                     if (pagingItems.itemCount > 1) {

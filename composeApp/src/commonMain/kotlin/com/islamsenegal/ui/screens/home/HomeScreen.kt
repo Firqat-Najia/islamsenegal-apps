@@ -51,6 +51,7 @@ import com.islamsenegal.shared.tab_quran
 import com.islamsenegal.ui.app.AppTheme
 import com.islamsenegal.ui.app.appBackgroundGradient
 import com.islamsenegal.ui.components.player.MiniPlayerBar
+import com.islamsenegal.ui.screens.collection.HomeCollectionSection
 import com.islamsenegal.ui.screens.fatawa.FatawaListScreen
 import com.islamsenegal.ui.screens.favorites.FavoritesTabContent
 import com.islamsenegal.ui.screens.postlist.PostListScreen
@@ -61,6 +62,7 @@ import org.koin.compose.koinInject
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
+    onCollectionsClick: () -> Unit,
     onPlaylistClick: (playlistId: Int, playlistTitle: String) -> Unit,
     onCategoryClick: (tagId: Int, categoryName: String) -> Unit,
     onFavoritesClick: () -> Unit,
@@ -243,7 +245,7 @@ fun HomeScreen(
                     .padding(padding),
         ) {
             when (selectedTab) {
-                0 -> PostListScreen()
+                0 -> PostListScreen(collectionSection = { HomeCollectionSection(onCollectionsClick) })
                 1 -> QuranListScreen(onPlaylistClick = onPlaylistClick)
                 2 -> FatawaListScreen(onCategoryClick = onCategoryClick)
                 3 -> FavoritesTabContent()

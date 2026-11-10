@@ -3,8 +3,11 @@ package com.islamsenegal.data.repository
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.PagingData
+import com.islamsenegal.data.models.PlayablePlaylist
 import com.islamsenegal.data.models.Playlist
+import com.islamsenegal.data.models.PlaylistSummary
 import com.islamsenegal.data.models.Track
+import com.islamsenegal.data.paging.PlaylistLibraryPagingSource
 import com.islamsenegal.data.paging.PlaylistPagingSource
 import com.islamsenegal.data.paging.TracklistPagingSource
 import com.islamsenegal.data.remote.IslamSenegalApi
@@ -16,6 +19,14 @@ class PlaylistRepository(
     companion object {
         private const val PAGE_SIZE = 20
     }
+
+    fun getPlaylistLibrary(): Flow<PagingData<PlaylistSummary>> =
+        Pager(
+            config = PagingConfig(pageSize = PAGE_SIZE, enablePlaceholders = false),
+            pagingSourceFactory = { PlaylistLibraryPagingSource(api::fetchPlaylistLibrary) },
+        ).flow
+
+    suspend fun getPlayablePlaylist(id: Int): PlayablePlaylist = api.fetchPlayablePlaylist(id)
 
     fun getQuranReciters(): Flow<PagingData<Playlist>> =
         Pager(

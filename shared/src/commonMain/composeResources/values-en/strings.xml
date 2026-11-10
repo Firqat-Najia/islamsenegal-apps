@@ -69,4 +69,11 @@
     <string name="add_to_favorites">Add to favorites</string>
     <string name="remove_from_favorites">Remove from favorites</string>
     <string name="track_link_error">Unable to open this audio. Check your connection and try again.</string>
+
+    <string name="collection_label">Collection</string>
+    <string name="collection_view_all">See all</string>
+    <string name="collection_empty">No collections available</string>
+    <string name="collection_listen">Listen</string>
+    <string name="collection_show_more">Show more</string>
+    <string name="collection_show_less">Show less</string>
 </resources>

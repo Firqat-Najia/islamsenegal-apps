@@ -4,7 +4,9 @@ import com.islamsenegal.data.models.AudioTrack
 import com.islamsenegal.data.models.Author
 import com.islamsenegal.data.models.Category
 import com.islamsenegal.data.models.PaginatedResponse
+import com.islamsenegal.data.models.PlayablePlaylist
 import com.islamsenegal.data.models.Playlist
+import com.islamsenegal.data.models.PlaylistSummary
 import com.islamsenegal.data.models.PlaylistTracks
 import com.islamsenegal.data.models.Post
 import io.ktor.client.HttpClient
@@ -99,6 +101,21 @@ open class IslamSenegalApi(
             }
         return paginatedResponse(response, page)
     }
+
+    open suspend fun fetchPlaylistLibrary(page: Int): PaginatedResponse<PlaylistSummary> {
+        val response =
+            client.get("${BASE_URL}playlist/library") {
+                expectSuccess = true
+                parameter("page", page)
+            }
+        return paginatedResponse(response, page)
+    }
+
+    open suspend fun fetchPlayablePlaylist(id: Int): PlayablePlaylist =
+        client
+            .get("${BASE_URL}playlist/$id/tracks") {
+                expectSuccess = true
+            }.body()
 
     // --- Playlists ---
 

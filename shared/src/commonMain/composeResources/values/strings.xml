@@ -86,4 +86,11 @@
     <string name="add_to_favorites">Ajouter aux favoris</string>
     <string name="remove_from_favorites">Retirer des favoris</string>
     <string name="track_link_error">Impossible d’ouvrir cet audio. Vérifiez votre connexion et réessayez.</string>
+
+    <string name="collection_label">Collection</string>
+    <string name="collection_view_all">Tout voir</string>
+    <string name="collection_empty">Aucune collection disponible</string>
+    <string name="collection_listen">Écouter</string>
+    <string name="collection_show_more">Afficher plus</string>
+    <string name="collection_show_less">Afficher moins</string>
 </resources>

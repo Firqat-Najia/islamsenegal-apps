@@ -9,6 +9,12 @@ sealed class Screen(
 
     data object Home : Screen("home")
 
+    data object CollectionLibrary : Screen("collections")
+
+    data object CollectionDetail : Screen("collections/{collectionId}") {
+        fun createRoute(collectionId: Int) = "collections/$collectionId"
+    }
+
     data object PostDetail : Screen("post/{trackId}") {
         fun createRoute(trackId: Int) = "post/$trackId"
     }
