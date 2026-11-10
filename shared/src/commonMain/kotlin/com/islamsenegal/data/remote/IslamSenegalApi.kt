@@ -9,6 +9,7 @@ import com.islamsenegal.data.models.PlaylistTracks
 import com.islamsenegal.data.models.Post
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
+import io.ktor.client.plugins.expectSuccess
 import io.ktor.client.request.get
 import io.ktor.client.request.parameter
 import io.ktor.client.request.post
@@ -112,12 +113,17 @@ open class IslamSenegalApi(
     open suspend fun fetchQuranReciters(page: Int): PaginatedResponse<Playlist> {
         val response: HttpResponse =
             client.get("${BASE_URL}playlist/tag/1") {
+                expectSuccess = true
                 parameter("page", page)
             }
         return paginatedResponse(response, page)
     }
 
-    open suspend fun fetchFatawaCategories(): List<Playlist> = client.get("${BASE_URL}tag/category/10").body()
+    open suspend fun fetchFatawaCategories(): List<Playlist> =
+        client
+            .get("${BASE_URL}tag/category/10") {
+                expectSuccess = true
+            }.body()
 
     open suspend fun fetchFatawaDetails(
         tagId: Int,
@@ -125,6 +131,7 @@ open class IslamSenegalApi(
     ): PaginatedResponse<AudioTrack> {
         val response: HttpResponse =
             client.get("${BASE_URL}track/category/10/tag/$tagId") {
+                expectSuccess = true
                 parameter("page", page)
             }
         return paginatedResponse(response, page)
@@ -136,6 +143,7 @@ open class IslamSenegalApi(
     ): PlaylistTracks =
         client
             .get("${BASE_URL}playlist/$playlistId") {
+                expectSuccess = true
                 parameter("page", page)
             }.body()
 

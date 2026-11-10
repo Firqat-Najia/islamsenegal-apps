@@ -1,7 +1,6 @@
 package com.islamsenegal.ui.screens.fatawa
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -33,6 +32,7 @@ import com.islamsenegal.shared.back
 import com.islamsenegal.ui.app.appBackgroundGradient
 import com.islamsenegal.ui.components.common.ErrorView
 import com.islamsenegal.ui.components.common.LocalRatingController
+import com.islamsenegal.ui.components.common.RefreshContent
 import com.islamsenegal.ui.components.common.TrackListItem
 import com.islamsenegal.ui.components.shimmer.ShimmerTrackItem
 import kotlinx.coroutines.Dispatchers
@@ -93,7 +93,8 @@ fun FatawaDetailsScreen(
         containerColor = Color.Transparent,
         modifier = modifier,
     ) { padding ->
-        Box(
+        RefreshContent(
+            pagingItems = pagingItems,
             modifier =
                 Modifier
                     .fillMaxSize()

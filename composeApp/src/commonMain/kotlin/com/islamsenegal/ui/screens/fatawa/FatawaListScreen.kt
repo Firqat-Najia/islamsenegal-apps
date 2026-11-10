@@ -19,6 +19,7 @@ import androidx.compose.ui.unit.dp
 import com.islamsenegal.shared.Res
 import com.islamsenegal.shared.tab_fatawa
 import com.islamsenegal.ui.components.common.ErrorView
+import com.islamsenegal.ui.components.common.RefreshContent
 import com.islamsenegal.ui.components.common.TopicGridItem
 import com.islamsenegal.ui.components.common.fatawaTagIcon
 import com.islamsenegal.ui.components.shimmer.ShimmerGridItem
@@ -43,49 +44,56 @@ fun FatawaListScreen(
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
         )
 
-        when {
-            uiState.isLoading -> {
-                LazyVerticalGrid(
-                    columns = GridCells.Fixed(2),
-                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                    modifier = Modifier.fillMaxSize(),
-                ) {
-                    items(6) { ShimmerGridItem() }
+        RefreshContent(
+            isRefreshing = uiState.categories != null && uiState.isLoading,
+            error = uiState.error?.takeIf { uiState.categories != null },
+            onRefresh = viewModel::loadCategories,
+            onRetry = viewModel::loadCategories,
+        ) {
+            when {
+                uiState.categories == null && uiState.isLoading -> {
+                    LazyVerticalGrid(
+                        columns = GridCells.Fixed(2),
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                        modifier = Modifier.fillMaxSize(),
+                    ) {
+                        items(6) { ShimmerGridItem() }
+                    }
                 }
-            }
 
-            uiState.error != null -> {
-                ErrorView(
-                    error = uiState.error,
-                    onRetry = { viewModel.loadCategories() },
-                )
-            }
+                uiState.categories == null && uiState.error != null -> {
+                    ErrorView(
+                        error = uiState.error,
+                        onRetry = { viewModel.loadCategories() },
+                    )
+                }
 
-            else -> {
-                LazyVerticalGrid(
-                    columns = GridCells.Fixed(2),
-                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                    modifier = Modifier.fillMaxSize(),
-                ) {
-                    items(
-                        items = uiState.categories,
-                        key = { it.id ?: 0 },
-                    ) { category ->
-                        TopicGridItem(
-                            title = category.title ?: category.name ?: "",
-                            icon = fatawaTagIcon(category.id),
-                            trackCount = category.trackCount,
-                            onClick = {
-                                onCategoryClick(
-                                    category.id ?: 0,
-                                    category.name ?: category.title ?: "",
-                                )
-                            },
-                        )
+                else -> {
+                    LazyVerticalGrid(
+                        columns = GridCells.Fixed(2),
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                        modifier = Modifier.fillMaxSize(),
+                    ) {
+                        items(
+                            items = uiState.categories.orEmpty(),
+                            key = { it.id ?: 0 },
+                        ) { category ->
+                            TopicGridItem(
+                                title = category.title ?: category.name ?: "",
+                                icon = fatawaTagIcon(category.id),
+                                trackCount = category.trackCount,
+                                onClick = {
+                                    onCategoryClick(
+                                        category.id ?: 0,
+                                        category.name ?: category.title ?: "",
+                                    )
+                                },
+                            )
+                        }
                     }
                 }
             }

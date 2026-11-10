@@ -56,6 +56,7 @@ import com.islamsenegal.ui.components.common.DownloadButton
 import com.islamsenegal.ui.components.common.EqualizerAnimation
 import com.islamsenegal.ui.components.common.ErrorView
 import com.islamsenegal.ui.components.common.LocalRatingController
+import com.islamsenegal.ui.components.common.RefreshContent
 import com.islamsenegal.ui.components.shimmer.ShimmerTrackItem
 import com.islamsenegal.ui.util.localizedDigits
 import com.islamsenegal.ui.util.localizedNumber
@@ -115,7 +116,8 @@ fun SourateListScreen(
         containerColor = Color.Transparent,
         modifier = modifier,
     ) { padding ->
-        Box(
+        RefreshContent(
+            pagingItems = pagingItems,
             modifier =
                 Modifier
                     .fillMaxSize()

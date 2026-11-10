@@ -3,15 +3,18 @@ package com.islamsenegal.data.remote
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
+import io.ktor.client.plugins.ServerResponseException
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.http.Headers
 import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpStatusCode
 import io.ktor.http.Url
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
@@ -27,12 +30,13 @@ class IslamSenegalApiTest {
     private fun apiRespondingWith(
         body: String,
         headers: Headers,
+        status: HttpStatusCode = HttpStatusCode.OK,
         onRequest: (Url) -> Unit = {},
     ): IslamSenegalApi {
         val engine =
             MockEngine { request ->
                 onRequest(request.url)
-                respond(body, headers = headers)
+                respond(body, status = status, headers = headers)
             }
         val client =
             HttpClient(engine) {
@@ -92,5 +96,18 @@ class IslamSenegalApiTest {
             assertEquals("/api/track/search", url.encodedPath)
             assertEquals("tafsir", url.parameters["term"])
             assertEquals("4", url.parameters["page"])
+        }
+
+    @Test
+    fun refreshEndpointsRejectServerErrorsBeforeDecodingTheBody() =
+        runTest {
+            val error = HttpStatusCode.InternalServerError
+            val reciterApi = apiRespondingWith("""{"error":"unavailable"}""", jsonHeaders(), status = error)
+            val listApi = apiRespondingWith("[]", jsonHeaders(), status = error)
+
+            assertFailsWith<ServerResponseException> { reciterApi.fetchPlaylistTracks(1, 1) }
+            assertFailsWith<ServerResponseException> { listApi.fetchQuranReciters(1) }
+            assertFailsWith<ServerResponseException> { listApi.fetchFatawaCategories() }
+            assertFailsWith<ServerResponseException> { listApi.fetchFatawaDetails(0, 1) }
         }
 }
