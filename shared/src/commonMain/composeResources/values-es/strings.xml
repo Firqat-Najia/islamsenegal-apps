@@ -56,6 +56,7 @@
     <string name="onboarding_subtitle">Descubre conferencias islámicas, recitaciones del Corán, fatwas y mucho más.</string>
     <string name="onboarding_get_started">Comenzar</string>
     <string name="now_playing_full">Reproduciendo</string>
+    <string name="player_about">Acerca de esta grabación</string>
     <string name="repeat_off">Repetición desactivada</string>
     <string name="repeat_one">Repetir pista</string>
     <string name="repeat_all">Repetir todo</string>

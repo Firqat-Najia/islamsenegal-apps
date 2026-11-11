@@ -277,7 +277,7 @@ private fun SourateItem(
                 Text(
                     text = localizedDigits(duration),
                     style = MaterialTheme.typography.bodySmall,
-                    color = extended.textTertiary,
+                    color = extended.textSecondary,
                     fontSize = 12.sp,
                 )
             }
@@ -307,8 +307,10 @@ private fun SourateItem(
             modifier = Modifier.size(36.dp),
         )
 
-        // Play icon (only show when not currently playing — equalizer already shown in number badge)
-        if (!isCurrentlyPlaying) {
+        // Play icon; the current track shows the equalizer in its badge instead, and keeps the slot so its icons stay aligned.
+        if (isCurrentlyPlaying) {
+            Spacer(Modifier.size(32.dp))
+        } else {
             Box(
                 modifier =
                     Modifier

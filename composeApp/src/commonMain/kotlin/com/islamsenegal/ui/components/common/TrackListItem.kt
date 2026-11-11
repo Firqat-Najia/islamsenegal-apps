@@ -2,6 +2,7 @@ package com.islamsenegal.ui.components.common
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -34,6 +35,8 @@ import com.islamsenegal.shared.Res
 import com.islamsenegal.shared.favorites
 import com.islamsenegal.shared.now_playing
 import com.islamsenegal.ui.app.AppTheme
+import com.islamsenegal.ui.util.formatDuration
+import com.islamsenegal.ui.util.localizedDigits
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -65,7 +68,7 @@ fun TrackListItem(
         // Rounded square avatar
         AsyncImage(
             model = track.imageUrl ?: track.author?.photo,
-            contentDescription = track.title,
+            contentDescription = null,
             modifier =
                 Modifier
                     .size(50.dp)
@@ -90,15 +93,33 @@ fun TrackListItem(
                     },
             )
 
-            track.authorDisplayName?.let { author ->
-                Text(
-                    text = author,
-                    style = MaterialTheme.typography.bodySmall,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    color = extended.textSecondary,
-                    fontSize = 12.sp,
-                )
+            // Author then duration; only the author is shortened, so the duration stays readable.
+            val author = track.authorDisplayName
+            val duration = track.duration?.takeIf { it > 0 }?.let { localizedDigits(formatDuration(it.toLong())) }
+            if (author != null || duration != null) {
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    author?.let {
+                        Text(
+                            text = it,
+                            modifier = Modifier.weight(1f, fill = false),
+                            style = MaterialTheme.typography.bodySmall,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            color = extended.textSecondary,
+                            fontSize = 12.sp,
+                        )
+                    }
+                    // Separate texts, so the row, not the digits, decides the order in right-to-left layouts.
+                    listOfNotNull("·".takeIf { author != null && duration != null }, duration).forEach {
+                        Text(
+                            text = it,
+                            style = MaterialTheme.typography.bodySmall,
+                            maxLines = 1,
+                            color = extended.textSecondary,
+                            fontSize = 12.sp,
+                        )
+                    }
+                }
             }
 
             if (isCurrentlyPlaying) {

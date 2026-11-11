@@ -9,13 +9,14 @@ import kotlin.test.assertNull
 
 class PlayerModelsTest {
     @Test
-    fun audioTrackMapsFieldsAndConvertsDurationToMillis() {
+    fun audioTrackMapsFieldsAndKeepsApiDurationInMillis() {
         val track =
             AudioTrack(
                 id = 5,
                 title = "Lecture",
                 audioUrl = "https://cdn/5.mp3",
-                duration = 90,
+                duration = 90_000,
+                description = "<p>Sermon</p>",
                 author = Author(fullname = "Imam", photo = "https://cdn/imam.jpg"),
             )
 
@@ -27,6 +28,7 @@ class PlayerModelsTest {
         assertEquals("https://cdn/5.mp3", playerTrack.audioUrl)
         assertEquals("https://cdn/imam.jpg", playerTrack.artworkUrl)
         assertEquals(90_000L, playerTrack.durationMs)
+        assertEquals("Sermon", playerTrack.description)
     }
 
     @Test

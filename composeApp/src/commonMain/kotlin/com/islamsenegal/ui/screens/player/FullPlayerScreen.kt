@@ -545,7 +545,8 @@ fun FullPlayerScreen(
                                         audioUrl = track.audioUrl,
                                         sdAudioUrl = track.sdAudioUrl,
                                         imageUrl = track.artworkUrl,
-                                        duration = (track.durationMs / 1000).toInt(),
+                                        duration = track.durationMs.toInt(),
+                                        description = track.description,
                                     )
                                 scope.launch(Dispatchers.IO) {
                                     favoriteRepository.toggleFavorite(audioTrack)
@@ -602,7 +603,8 @@ fun FullPlayerScreen(
                                                     audioUrl = track.audioUrl.ifEmpty { null },
                                                     sdAudioUrl = track.sdAudioUrl,
                                                     imageUrl = track.artworkUrl,
-                                                    duration = (track.durationMs / 1000).toInt(),
+                                                    duration = track.durationMs.toInt(),
+                                                    description = track.description,
                                                 )
                                             downloadRepository.downloadTrack(audioTrack)
                                         }
@@ -626,6 +628,11 @@ fun FullPlayerScreen(
                             }
                         },
                     )
+                }
+
+                currentTrack?.description?.let { description ->
+                    Spacer(Modifier.height(16.dp))
+                    TrackAbout(description)
                 }
 
                 Spacer(Modifier.height(32.dp))

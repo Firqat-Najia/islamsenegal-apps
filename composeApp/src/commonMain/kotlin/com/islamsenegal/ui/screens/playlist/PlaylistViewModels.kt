@@ -79,11 +79,6 @@ class PlaylistDetailViewModel(
     fun playFrom(index: Int) {
         val tracks = (_state.value as? PlaylistDetailState.Loaded)?.detail?.tracks.orEmpty()
         if (index !in tracks.indices) return
-        player.loadQueue(
-            tracks.map { track ->
-                track.toPlayerTrack().copy(durationMs = track.duration?.toLong() ?: 0L)
-            },
-            startIndex = index,
-        )
+        player.loadQueue(tracks.map { it.toPlayerTrack() }, startIndex = index)
     }
 }

@@ -65,6 +65,7 @@
 
     <!-- Full-screen player -->
     <string name="now_playing_full">En cours de lecture</string>
+    <string name="player_about">À propos de cet enregistrement</string>
     <string name="repeat_off">Répétition désactivée</string>
     <string name="repeat_one">Répéter un titre</string>
     <string name="repeat_all">Répéter tout</string>
