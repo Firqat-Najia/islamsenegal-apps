@@ -1,5 +1,20 @@
 # Changelog
 
+## [2.7.0](https://github.com/Firqat-Najia/islamsenegal/compare/mobile-v2.6.0...mobile-v2.7.0) (2026-11-11)
+
+
+### Features
+
+* **mobile:** default to Standard audio and measure playback network ([#264](https://github.com/Firqat-Najia/islamsenegal/issues/264)) ([01f58ad](https://github.com/Firqat-Najia/islamsenegal/commit/01f58ad332ac7916c4b6a703bfab1418cbbeed8d))
+* **mobile:** favorite playlists ([#322](https://github.com/Firqat-Najia/islamsenegal/issues/322)) ([6f6bce5](https://github.com/Firqat-Najia/islamsenegal/commit/6f6bce54dfafe9ee375a6250777a863b3f9a5021))
+* **mobile:** share collections and cycle playback speed ([#305](https://github.com/Firqat-Najia/islamsenegal/issues/305)) ([947d53b](https://github.com/Firqat-Najia/islamsenegal/commit/947d53b56bc43a72713eaa6e35e00c229d972adc))
+* **mobile:** show track durations on cards and the description in the player ([#321](https://github.com/Firqat-Najia/islamsenegal/issues/321)) ([b7cfd8a](https://github.com/Firqat-Najia/islamsenegal/commit/b7cfd8ad4c553add451f218f7cee012388c5c969))
+
+
+### Bug Fixes
+
+* **mobile:** keep playback going after a pause or a network error ([#318](https://github.com/Firqat-Najia/islamsenegal/issues/318)) ([139eedd](https://github.com/Firqat-Najia/islamsenegal/commit/139eeddd578cdedca86207bbd0679dfccc72c245))
+
 ## [2.6.0](https://github.com/Firqat-Najia/islamsenegal/compare/mobile-v2.5.0...mobile-v2.6.0) (2026-11-10)
 
 
