@@ -9,6 +9,7 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -40,14 +41,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.islamsenegal.player.AudioPlayerController
 import com.islamsenegal.player.PlayerState
+import com.islamsenegal.player.RepeatMode
 import com.islamsenegal.shared.Res
 import com.islamsenegal.shared.back_30_seconds
 import com.islamsenegal.shared.pause
@@ -55,6 +61,7 @@ import com.islamsenegal.shared.play
 import com.islamsenegal.shared.player_error
 import com.islamsenegal.shared.retry_text
 import com.islamsenegal.shared.skip_next
+import com.islamsenegal.shared.skip_previous
 import com.islamsenegal.ui.app.GoldAccent
 import com.islamsenegal.ui.app.GreenDark
 import org.jetbrains.compose.resources.stringResource
@@ -71,6 +78,25 @@ fun MiniPlayerBar(
     val progressMs by playerController.progressMs.collectAsState()
     val durationMs by playerController.durationMs.collectAsState()
     val playerState by playerController.playerState.collectAsState()
+
+    val queue by playerController.queue.collectAsState()
+    val currentIndex by playerController.currentIndex.collectAsState()
+    val repeatMode by playerController.repeatMode.collectAsState()
+
+    val previousIndex =
+        when {
+            currentIndex in 1..queue.lastIndex -> currentIndex - 1
+            currentIndex == 0 && queue.size > 1 && repeatMode == RepeatMode.ALL -> queue.lastIndex
+            else -> null
+        }
+    val nextIndex =
+        when {
+            currentIndex in 0 until queue.lastIndex -> currentIndex + 1
+            currentIndex == queue.lastIndex && queue.size > 1 && repeatMode == RepeatMode.ALL -> 0
+            else -> null
+        }
+    val previousLabel = stringResource(Res.string.skip_previous)
+    val nextLabel = stringResource(Res.string.skip_next)
 
     val isVisible = currentTrack != null && playerState != PlayerState.IDLE
     val failed = playerState == PlayerState.ERROR
@@ -105,7 +131,28 @@ fun MiniPlayerBar(
                             spotColor = Color.Black.copy(alpha = 0.08f),
                         ).clip(RoundedCornerShape(16.dp))
                         .background(GreenDark)
-                        .clickable(onClick = onExpandClick),
+                        .clickable(onClick = onExpandClick)
+                        .semantics {
+                            customActions =
+                                buildList {
+                                    previousIndex?.let { index ->
+                                        add(
+                                            CustomAccessibilityAction(previousLabel) {
+                                                playerController.seekToQueueItem(index)
+                                                true
+                                            },
+                                        )
+                                    }
+                                    nextIndex?.let { index ->
+                                        add(
+                                            CustomAccessibilityAction(nextLabel) {
+                                                playerController.seekToQueueItem(index)
+                                                true
+                                            },
+                                        )
+                                    }
+                                }
+                        },
             ) {
                 CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                     // Progress bar at top — gold on translucent white
@@ -136,47 +183,71 @@ fun MiniPlayerBar(
                             .padding(start = 12.dp, end = 4.dp, top = 10.dp, bottom = 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    // Artwork — rounded square
-                    currentTrack?.artworkUrl?.let { url ->
-                        AsyncImage(
-                            model = url,
-                            contentDescription = null,
-                            modifier =
-                                Modifier
-                                    .size(46.dp)
-                                    .clip(RoundedCornerShape(10.dp)),
-                            contentScale = ContentScale.Crop,
-                        )
-                        Spacer(Modifier.width(12.dp))
-                    }
+                    Row(
+                        modifier =
+                            Modifier
+                                .weight(1f)
+                                .pointerInput(playerController, currentTrack?.id, previousIndex, nextIndex) {
+                                    if (previousIndex == null && nextIndex == null) return@pointerInput
 
-                    // Title and artist
-                    Column(
-                        modifier = Modifier.weight(1f),
+                                    val swipeThreshold = 24.dp.toPx()
+                                    var dragDistance = 0f
+                                    detectHorizontalDragGestures(
+                                        onDragStart = { dragDistance = 0f },
+                                        onDragEnd = {
+                                            when {
+                                                dragDistance <= -swipeThreshold -> nextIndex
+                                                dragDistance >= swipeThreshold -> previousIndex
+                                                else -> null
+                                            }?.let(playerController::seekToQueueItem)
+                                        },
+                                        onHorizontalDrag = { _, distance -> dragDistance += distance },
+                                    )
+                                },
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Text(
-                            text = currentTrack?.title ?: "",
-                            style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = FontWeight.SemiBold,
-                            maxLines = 1,
-                            color = Color.White,
-                            modifier =
-                                Modifier.basicMarquee(
-                                    iterations = Int.MAX_VALUE,
-                                    repeatDelayMillis = 2000,
-                                    initialDelayMillis = 3000,
-                                    velocity = 30.dp,
-                                ),
-                        )
-                        val subtitle = if (failed) stringResource(Res.string.player_error) else currentTrack?.artist
-                        if (!subtitle.isNullOrBlank()) {
-                            Spacer(Modifier.height(2.dp))
-                            Text(
-                                text = subtitle,
-                                style = MaterialTheme.typography.labelSmall,
-                                maxLines = 1,
-                                color = Color.White.copy(alpha = 0.7f),
+                        // Artwork — rounded square
+                        currentTrack?.artworkUrl?.let { url ->
+                            AsyncImage(
+                                model = url,
+                                contentDescription = null,
+                                modifier =
+                                    Modifier
+                                        .size(46.dp)
+                                        .clip(RoundedCornerShape(10.dp)),
+                                contentScale = ContentScale.Crop,
                             )
+                            Spacer(Modifier.width(12.dp))
+                        }
+
+                        // Title and artist
+                        Column(
+                            modifier = Modifier.weight(1f),
+                        ) {
+                            Text(
+                                text = currentTrack?.title ?: "",
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                maxLines = 1,
+                                color = Color.White,
+                                modifier =
+                                    Modifier.basicMarquee(
+                                        iterations = Int.MAX_VALUE,
+                                        repeatDelayMillis = 2000,
+                                        initialDelayMillis = 3000,
+                                        velocity = 30.dp,
+                                    ),
+                            )
+                            val subtitle = if (failed) stringResource(Res.string.player_error) else currentTrack?.artist
+                            if (!subtitle.isNullOrBlank()) {
+                                Spacer(Modifier.height(2.dp))
+                                Text(
+                                    text = subtitle,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    maxLines = 1,
+                                    color = Color.White.copy(alpha = 0.7f),
+                                )
+                            }
                         }
                     }
 
