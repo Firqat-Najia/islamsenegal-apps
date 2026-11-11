@@ -46,11 +46,12 @@ fun AudioTrack.toPlayerTrack(localFilePath: String? = null): PlayerTrack =
 fun Track.toPlayerTrack(
     fallbackArtwork: String? = null,
     localFilePath: String? = null,
+    artist: String = "",
 ): PlayerTrack =
     PlayerTrack(
         id = id ?: 0,
         title = title ?: "",
-        artist = "",
+        artist = artist,
         audioUrl = localFilePath ?: audioUrl ?: "",
         sdAudioUrl = sdAudioUrl,
         artworkUrl = imageUrl ?: fallbackArtwork,

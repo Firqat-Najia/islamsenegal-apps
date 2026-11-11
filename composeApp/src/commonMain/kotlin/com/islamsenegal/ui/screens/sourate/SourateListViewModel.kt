@@ -20,10 +20,13 @@ class SourateListViewModel(
             .getPlaylistTracks(playlistId)
             .cachedIn(viewModelScope)
 
+    // Queue the loaded tracks so playback carries on to the next recitation.
     fun onTrackClicked(
-        track: Track,
-        coverUrl: String?,
+        tracks: List<Track>,
+        index: Int,
+        reciter: String,
     ) {
-        playerController.loadTrack(track.toPlayerTrack(coverUrl))
+        if (index !in tracks.indices) return
+        playerController.loadQueue(tracks.map { it.toPlayerTrack(artist = reciter) }, startIndex = index)
     }
 }

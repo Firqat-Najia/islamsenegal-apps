@@ -7,6 +7,7 @@
     <string name="tab_favorites">المفضلة</string>
     <string name="no_data">حدث خطأ غير متوقع</string>
     <string name="retry_text">إعادة المحاولة</string>
+    <string name="player_error">توقف التشغيل</string>
     <string name="by_author">بصوت &#x2068;%1$s&#x2069;</string>
     <string name="add_favorite_success">تمت الإضافة إلى المفضلة</string>
     <string name="remove_favorite">تم الحذف بنجاح</string>

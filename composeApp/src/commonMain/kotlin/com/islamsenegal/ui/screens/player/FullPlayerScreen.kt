@@ -29,6 +29,7 @@ import androidx.compose.material.icons.filled.Forward30
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Repeat
 import androidx.compose.material.icons.filled.RepeatOne
 import androidx.compose.material.icons.filled.Replay30
@@ -80,6 +81,7 @@ import com.islamsenegal.data.repository.FavoriteRepository
 import com.islamsenegal.links.TrackShareFormatter
 import com.islamsenegal.platform.ShareHandler
 import com.islamsenegal.player.AudioPlayerController
+import com.islamsenegal.player.PlayerState
 import com.islamsenegal.player.RepeatMode
 import com.islamsenegal.player.formatPlaybackSpeed
 import com.islamsenegal.player.nextPlaybackSpeed
@@ -95,10 +97,12 @@ import com.islamsenegal.shared.now_playing_full
 import com.islamsenegal.shared.pause
 import com.islamsenegal.shared.play
 import com.islamsenegal.shared.playback_speed
+import com.islamsenegal.shared.player_error
 import com.islamsenegal.shared.remove_from_favorites
 import com.islamsenegal.shared.repeat_all
 import com.islamsenegal.shared.repeat_off
 import com.islamsenegal.shared.repeat_one
+import com.islamsenegal.shared.retry_text
 import com.islamsenegal.shared.share
 import com.islamsenegal.shared.skip_next
 import com.islamsenegal.shared.skip_previous
@@ -130,6 +134,7 @@ fun FullPlayerScreen(
     val durationMs by playerController.durationMs.collectAsState()
     val repeatMode by playerController.repeatMode.collectAsState()
     val playbackSpeed by playerController.playbackSpeed.collectAsState()
+    val failed = playerController.playerState.collectAsState().value == PlayerState.ERROR
     val activeDownloads by downloadRepository.activeDownloads.collectAsState()
     val downloadedIds by downloadRepository.downloadedIds.collectAsState()
     val favoriteIds by favoriteRepository.getAllFavoriteIds().collectAsState(initial = emptySet())
@@ -267,7 +272,7 @@ fun FullPlayerScreen(
 
                 // Artist
                 Text(
-                    text = currentTrack?.artist ?: "",
+                    text = if (failed) stringResource(Res.string.player_error) else currentTrack?.artist ?: "",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.primary.copy(alpha = 0.8f),
                     maxLines = 1,
@@ -463,10 +468,19 @@ fun FullPlayerScreen(
                                     ),
                             ) {
                                 Icon(
-                                    imageVector = if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
+                                    imageVector =
+                                        when {
+                                            failed -> Icons.Default.Refresh
+                                            isPlaying -> Icons.Default.Pause
+                                            else -> Icons.Default.PlayArrow
+                                        },
                                     contentDescription =
                                         stringResource(
-                                            if (isPlaying) Res.string.pause else Res.string.play,
+                                            when {
+                                                failed -> Res.string.retry_text
+                                                isPlaying -> Res.string.pause
+                                                else -> Res.string.play
+                                            },
                                         ),
                                     modifier = Modifier.size(40.dp),
                                 )

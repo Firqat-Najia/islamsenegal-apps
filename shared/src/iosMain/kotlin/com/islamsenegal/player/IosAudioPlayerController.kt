@@ -103,6 +103,9 @@ class IosAudioPlayerController(
     private var cachedArtworkUrl: String? = null
     private var cachedArtwork: MPMediaItemArtwork? = null
 
+    // Where a reloaded item resumes once it is ready; an item can't seek before then.
+    private var pendingSeekMs: Long? = null
+
     init {
         val storedSpeed = speedFromStored(preferences.getInt(PrefsKeys.PLAYBACK_SPEED, 100))
         avPlayer.defaultRate = storedSpeed
@@ -238,9 +241,11 @@ class IosAudioPlayerController(
     private fun loadItemAtIndex(
         index: Int,
         playWhenReady: Boolean = true,
+        startPositionMs: Long = 0L,
     ) {
         val queueList = _queue.value
         if (index !in queueList.indices) return
+        pendingSeekMs = startPositionMs.takeIf { it > 0 }
 
         val track = queueList[index]
         if (!playWhenReady) {
@@ -282,6 +287,8 @@ class IosAudioPlayerController(
                 when (item.status) {
                     AVPlayerItemStatusReadyToPlay -> {
                         _playerState.value = PlayerState.READY
+                        pendingSeekMs?.let(::seekTo)
+                        pendingSeekMs = null
                         val durationSeconds = CMTimeGetSeconds(item.duration)
                         if (!durationSeconds.isNaN() && !durationSeconds.isInfinite()) {
                             _durationMs.value = (durationSeconds * 1000).toLong()
@@ -290,6 +297,7 @@ class IosAudioPlayerController(
                     }
                     AVPlayerItemStatusFailed -> {
                         _playerState.value = PlayerState.ERROR
+                        _isPlaying.value = false
                         _error.value =
                             PlayerError(
                                 message = item.error?.localizedDescription ?: "Playback failed",
@@ -362,6 +370,12 @@ class IosAudioPlayerController(
     }
 
     override fun play() {
+        if (_playerState.value == PlayerState.ERROR) {
+            // A failed item can't play again: load it anew and return to where it stopped.
+            loadItemAtIndex(_currentIndex.value, startPositionMs = _progressMs.value)
+            _isPlaying.value = true
+            return
+        }
         avPlayer.play()
         _isPlaying.value = true
         updateNowPlayingInfo()

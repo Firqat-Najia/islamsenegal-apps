@@ -23,6 +23,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Replay30
 import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material3.Icon
@@ -51,6 +52,8 @@ import com.islamsenegal.shared.Res
 import com.islamsenegal.shared.back_30_seconds
 import com.islamsenegal.shared.pause
 import com.islamsenegal.shared.play
+import com.islamsenegal.shared.player_error
+import com.islamsenegal.shared.retry_text
 import com.islamsenegal.shared.skip_next
 import com.islamsenegal.ui.app.GoldAccent
 import com.islamsenegal.ui.app.GreenDark
@@ -70,6 +73,7 @@ fun MiniPlayerBar(
     val playerState by playerController.playerState.collectAsState()
 
     val isVisible = currentTrack != null && playerState != PlayerState.IDLE
+    val failed = playerState == PlayerState.ERROR
 
     val rawProgress = if (durationMs > 0) progressMs.toFloat() / durationMs.toFloat() else 0f
     val animatedProgress by animateFloatAsState(
@@ -164,10 +168,11 @@ fun MiniPlayerBar(
                                     velocity = 30.dp,
                                 ),
                         )
-                        if (!currentTrack?.artist.isNullOrBlank()) {
+                        val subtitle = if (failed) stringResource(Res.string.player_error) else currentTrack?.artist
+                        if (!subtitle.isNullOrBlank()) {
                             Spacer(Modifier.height(2.dp))
                             Text(
-                                text = currentTrack?.artist ?: "",
+                                text = subtitle,
                                 style = MaterialTheme.typography.labelSmall,
                                 maxLines = 1,
                                 color = Color.White.copy(alpha = 0.7f),
@@ -206,10 +211,19 @@ fun MiniPlayerBar(
                                     ),
                             ) {
                                 Icon(
-                                    imageVector = if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
+                                    imageVector =
+                                        when {
+                                            failed -> Icons.Default.Refresh
+                                            isPlaying -> Icons.Default.Pause
+                                            else -> Icons.Default.PlayArrow
+                                        },
                                     contentDescription =
                                         stringResource(
-                                            if (isPlaying) Res.string.pause else Res.string.play,
+                                            when {
+                                                failed -> Res.string.retry_text
+                                                isPlaying -> Res.string.pause
+                                                else -> Res.string.play
+                                            },
                                         ),
                                     modifier = Modifier.size(24.dp),
                                 )

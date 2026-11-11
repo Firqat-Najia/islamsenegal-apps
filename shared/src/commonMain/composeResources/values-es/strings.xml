@@ -7,6 +7,7 @@
     <string name="tab_favorites">Favoritos</string>
     <string name="no_data">Se ha producido un error inesperado</string>
     <string name="retry_text">Reintentar</string>
+    <string name="player_error">Reproducción interrumpida</string>
     <string name="by_author">Por %1$s</string>
     <string name="add_favorite_success">Añadido a favoritos</string>
     <string name="remove_favorite">Eliminado correctamente</string>

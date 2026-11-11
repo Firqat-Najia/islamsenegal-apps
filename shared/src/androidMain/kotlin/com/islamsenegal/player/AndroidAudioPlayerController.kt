@@ -118,7 +118,9 @@ class AndroidAudioPlayerController(
 
             override fun onPlaybackStateChanged(playbackState: Int) {
                 when (playbackState) {
-                    Player.STATE_IDLE -> _playerState.value = PlayerState.IDLE
+                    // A failed player reports its error before it goes idle; keep the error visible.
+                    Player.STATE_IDLE ->
+                        _playerState.value = if (exoPlayer.playerError != null) PlayerState.ERROR else PlayerState.IDLE
                     Player.STATE_BUFFERING -> _playerState.value = PlayerState.LOADING
                     Player.STATE_READY -> {
                         _playerState.value = PlayerState.READY
@@ -147,14 +149,14 @@ class AndroidAudioPlayerController(
             }
 
             override fun onPlayerErrorChanged(error: PlaybackException?) {
-                if (error != null) {
-                    _playerState.value = PlayerState.ERROR
-                    _error.value =
+                _error.value =
+                    error?.let {
                         PlayerError(
-                            message = error.message ?: "Playback error",
-                            code = error.errorCodeName.hashCode(),
+                            message = it.message ?: "Playback error",
+                            code = it.errorCodeName.hashCode(),
                         )
-                }
+                    }
+                if (error != null) _playerState.value = PlayerState.ERROR
             }
         }
 
@@ -262,6 +264,11 @@ class AndroidAudioPlayerController(
             ).build()
 
     override fun play() {
+        if (exoPlayer.mediaItemCount == 0) return
+        // Android stops the idle service while playback is paused, taking the media notification with it.
+        startPlaybackService()
+        // After an error the player is idle: preparing it again retries the current track from its position.
+        if (exoPlayer.playbackState == Player.STATE_IDLE) exoPlayer.prepare()
         exoPlayer.play()
     }
 

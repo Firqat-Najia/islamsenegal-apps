@@ -173,7 +173,10 @@ fun SourateListScreen(
                                     isCurrentlyPlaying = isCurrentTrack,
                                     isPlaying = isPlaying && isCurrentTrack,
                                     downloadState = dlState,
-                                    onClick = { viewModel.onTrackClicked(it, null) },
+                                    onClick = {
+                                        val loaded = pagingItems.itemSnapshotList.items
+                                        viewModel.onTrackClicked(loaded, loaded.indexOf(it), playlistTitle)
+                                    },
                                     onFavoriteClick = {
                                         scope.launch(Dispatchers.IO) {
                                             favoriteRepository.toggleFavorite(audioTrack)
