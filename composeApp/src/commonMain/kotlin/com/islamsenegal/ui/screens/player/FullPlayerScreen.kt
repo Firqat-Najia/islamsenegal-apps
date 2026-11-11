@@ -1,6 +1,8 @@
 package com.islamsenegal.ui.screens.player
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -62,7 +64,10 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -110,6 +115,8 @@ import com.islamsenegal.ui.app.AppTheme
 import com.islamsenegal.ui.app.GreenDark
 import com.islamsenegal.ui.app.GreenPrimary
 import com.islamsenegal.ui.components.common.LocalRatingController
+import com.islamsenegal.ui.components.player.PlayerTrackTransition
+import com.islamsenegal.ui.components.player.playerTrackNavigation
 import com.islamsenegal.ui.util.formatDuration
 import com.islamsenegal.ui.util.localizedDigits
 import kotlinx.coroutines.Dispatchers
@@ -129,6 +136,7 @@ fun FullPlayerScreen(
     shareFormatter: TrackShareFormatter = koinInject(),
 ) {
     val currentTrack by playerController.currentTrack.collectAsState()
+    val navigation = playerTrackNavigation(playerController)
     val isPlaying by playerController.isPlaying.collectAsState()
     val progressMs by playerController.progressMs.collectAsState()
     val durationMs by playerController.durationMs.collectAsState()
@@ -141,22 +149,11 @@ fun FullPlayerScreen(
     val ratingController = LocalRatingController.current
     val scope = rememberCoroutineScope()
     val extended = AppTheme.extendedColors
-
-    val trackId = currentTrack?.id ?: 0
-    val isFavorite = trackId in favoriteIds
-    val currentDownloadState =
-        activeDownloads[trackId]
-            ?: if (trackId in downloadedIds) {
-                DownloadState.Completed
-            } else {
-                DownloadState.Idle
-            }
-
-    var isSeeking by remember { mutableStateOf(false) }
-    var seekPosition by remember { mutableFloatStateOf(0f) }
-
-    val progress = if (durationMs > 0) progressMs.toFloat() / durationMs.toFloat() else 0f
-    val displayProgress = if (isSeeking) seekPosition else progress.coerceIn(0f, 1f)
+    val contentPadding = Modifier.padding(horizontal = 32.dp)
+    val titleStyle = MaterialTheme.typography.headlineSmall
+    val artistStyle = MaterialTheme.typography.bodyMedium
+    val metadataHeight = with(LocalDensity.current) { titleStyle.lineHeight.toDp() * 2 + artistStyle.lineHeight.toDp() } + 6.dp
+    var scrubberPressed by remember { mutableStateOf(false) }
 
     Box(
         modifier =
@@ -226,416 +223,482 @@ fun FullPlayerScreen(
                 modifier =
                     Modifier
                         .fillMaxSize()
-                        .verticalScroll(rememberScrollState())
-                        .padding(horizontal = 32.dp),
+                        .verticalScroll(rememberScrollState()),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                // Artwork with layered shadow
-                Box(
-                    modifier =
-                        Modifier
-                            .fillMaxWidth(0.85f)
-                            .aspectRatio(1f)
-                            .shadow(
-                                elevation = 24.dp,
-                                shape = RoundedCornerShape(24.dp),
-                                ambientColor = GreenDark.copy(alpha = 0.3f),
-                                spotColor = GreenDark.copy(alpha = 0.2f),
-                            ).clip(RoundedCornerShape(24.dp))
-                            .background(extended.tealSurface),
-                ) {
-                    currentTrack?.artworkUrl?.let { url ->
-                        AsyncImage(
-                            model = url,
-                            contentDescription = currentTrack?.title,
-                            modifier = Modifier.fillMaxSize(),
-                            contentScale = ContentScale.Crop,
-                        )
-                    }
-                }
-
-                Spacer(Modifier.height(32.dp))
-
-                // Track title
-                Text(
-                    text = currentTrack?.title ?: "",
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                    textAlign = TextAlign.Center,
-                    color = MaterialTheme.colorScheme.onBackground,
+                PlayerTrackTransition(
+                    controller = playerController,
+                    track = currentTrack,
+                    navigation = navigation,
                     modifier = Modifier.fillMaxWidth(),
-                )
+                    swipeEnabled = !scrubberPressed,
+                ) { track, active ->
+                    val trackId = track?.id ?: 0
+                    val isFavorite = trackId in favoriteIds
+                    val currentDownloadState =
+                        activeDownloads[trackId]
+                            ?: if (trackId in downloadedIds) {
+                                DownloadState.Completed
+                            } else {
+                                DownloadState.Idle
+                            }
 
-                Spacer(Modifier.height(6.dp))
+                    var isSeeking by remember { mutableStateOf(false) }
+                    var seekPosition by remember { mutableFloatStateOf(0f) }
 
-                // Artist
-                Text(
-                    text = if (failed) stringResource(Res.string.player_error) else currentTrack?.artist ?: "",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.primary.copy(alpha = 0.8f),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    textAlign = TextAlign.Center,
-                    fontWeight = FontWeight.Medium,
-                    modifier = Modifier.fillMaxWidth(),
-                )
+                    val pageProgressMs = if (active) progressMs else 0L
+                    val pageDurationMs = if (active && durationMs > 0L) durationMs else track?.durationMs ?: 0L
+                    val progress = if (pageDurationMs > 0) pageProgressMs.toFloat() / pageDurationMs.toFloat() else 0f
+                    val displayProgress = if (isSeeking) seekPosition else progress.coerceIn(0f, 1f)
 
-                Spacer(Modifier.height(32.dp))
-
-                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-                    // Seek bar
-                    Column(modifier = Modifier.fillMaxWidth()) {
-                        Slider(
-                            value = displayProgress,
-                            onValueChange = {
-                                isSeeking = true
-                                seekPosition = it
-                            },
-                            onValueChangeFinished = {
-                                playerController.seekTo((seekPosition * durationMs).toLong())
-                                isSeeking = false
-                            },
-                            modifier = Modifier.fillMaxWidth(),
-                            // Thin track and small round thumb; the M3 default (16dp track, bar thumb) is too heavy here.
-                            thumb = {
-                                Box(
-                                    Modifier
-                                        .size(if (isSeeking) 18.dp else 14.dp)
-                                        .clip(CircleShape)
-                                        .background(MaterialTheme.colorScheme.primary),
-                                )
-                            },
-                            track = { sliderState ->
-                                Box(
-                                    Modifier
-                                        .fillMaxWidth()
-                                        .height(4.dp)
-                                        .clip(CircleShape)
-                                        .background(extended.tealMuted.copy(alpha = 0.35f)),
-                                ) {
-                                    Box(
-                                        Modifier
-                                            .fillMaxWidth(sliderState.value)
-                                            .fillMaxHeight()
-                                            .background(MaterialTheme.colorScheme.primary),
-                                    )
-                                }
-                            },
-                        )
-
-                        // Time labels
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                        ) {
-                            val displayMs = if (isSeeking) (seekPosition * durationMs).toLong() else progressMs
-                            Text(
-                                text = localizedDigits(formatDuration(displayMs)),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = extended.textSecondary,
-                                fontWeight = FontWeight.Medium,
-                            )
-                            Text(
-                                text = localizedDigits(formatDuration(durationMs)),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = extended.textSecondary,
-                                fontWeight = FontWeight.Medium,
-                            )
-                        }
-                    }
-                }
-
-                Spacer(Modifier.height(20.dp))
-
-                // Repeat and playback speed
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    // Repeat
-                    IconButton(
-                        onClick = {
-                            val nextMode =
-                                when (repeatMode) {
-                                    RepeatMode.OFF -> RepeatMode.ALL
-                                    RepeatMode.ALL -> RepeatMode.ONE
-                                    RepeatMode.ONE -> RepeatMode.OFF
-                                }
-                            playerController.setRepeatMode(nextMode)
-                        },
-                        modifier = Modifier.size(48.dp),
+                    Column(
+                        modifier = contentPadding.fillMaxWidth(),
+                        horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
-                        Icon(
-                            imageVector =
-                                when (repeatMode) {
-                                    RepeatMode.ONE -> Icons.Default.RepeatOne
-                                    else -> Icons.Default.Repeat
-                                },
-                            contentDescription =
-                                stringResource(
-                                    when (repeatMode) {
-                                        RepeatMode.OFF -> Res.string.repeat_off
-                                        RepeatMode.ONE -> Res.string.repeat_one
-                                        RepeatMode.ALL -> Res.string.repeat_all
-                                    },
-                                ),
-                            modifier = Modifier.size(22.dp),
-                            tint =
-                                when (repeatMode) {
-                                    RepeatMode.OFF -> extended.textTertiary
-                                    else -> MaterialTheme.colorScheme.primary
-                                },
-                        )
-                    }
-
-                    val speedDescription = stringResource(Res.string.playback_speed)
-                    val speedValue = localizedDigits(formatPlaybackSpeed(playbackSpeed))
-                    TextButton(
-                        onClick = { playerController.setPlaybackSpeed(nextPlaybackSpeed(playerController.playbackSpeed.value)) },
-                        contentPadding = PaddingValues(0.dp),
-                        modifier =
-                            Modifier.widthIn(min = 48.dp).heightIn(min = 48.dp).semantics {
-                                contentDescription = speedDescription
-                                stateDescription = speedValue
-                            },
-                    ) {
-                        Text(
-                            text = speedValue,
-                            modifier = Modifier.clearAndSetSemantics {},
-                            color = extended.textSecondary,
-                            fontWeight = FontWeight.SemiBold,
-                        )
-                    }
-                }
-
-                Spacer(Modifier.height(8.dp))
-
-                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-                    // Transport controls
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceEvenly,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        // Skip Previous
-                        IconButton(
-                            onClick = { playerController.skipToPrevious() },
-                            modifier = Modifier.size(56.dp),
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.SkipPrevious,
-                                contentDescription = stringResource(Res.string.skip_previous),
-                                modifier = Modifier.size(36.dp),
-                                tint = MaterialTheme.colorScheme.onBackground,
-                            )
-                        }
-
-                        // Back 30 seconds
-                        IconButton(
-                            onClick = { playerController.seekBack() },
-                            modifier = Modifier.size(48.dp),
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Replay30,
-                                contentDescription = stringResource(Res.string.back_30_seconds),
-                                modifier = Modifier.size(32.dp),
-                                tint = MaterialTheme.colorScheme.onBackground,
-                            )
-                        }
-
-                        // Play/Pause - primary green circle
+                        // Artwork with layered shadow
                         Box(
                             modifier =
                                 Modifier
-                                    .size(72.dp)
+                                    .fillMaxWidth(0.85f)
+                                    .aspectRatio(1f)
                                     .shadow(
-                                        elevation = 8.dp,
-                                        shape = CircleShape,
-                                        ambientColor = GreenPrimary.copy(alpha = 0.3f),
-                                    ).clip(CircleShape)
-                                    .background(MaterialTheme.colorScheme.primary),
-                            contentAlignment = Alignment.Center,
+                                        elevation = 24.dp,
+                                        shape = RoundedCornerShape(24.dp),
+                                        ambientColor = GreenDark.copy(alpha = 0.3f),
+                                        spotColor = GreenDark.copy(alpha = 0.2f),
+                                    ).clip(RoundedCornerShape(24.dp))
+                                    .background(extended.tealSurface),
                         ) {
+                            track?.artworkUrl?.let { url ->
+                                AsyncImage(
+                                    model = url,
+                                    contentDescription = track.title,
+                                    modifier = Modifier.fillMaxSize(),
+                                    contentScale = ContentScale.Crop,
+                                )
+                            }
+                        }
+
+                        Spacer(Modifier.height(32.dp))
+
+                        Column(
+                            modifier = Modifier.fillMaxWidth().heightIn(min = metadataHeight),
+                            verticalArrangement = Arrangement.Center,
+                        ) {
+                            // Track title
+                            Text(
+                                text = track?.title ?: "",
+                                style = titleStyle,
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis,
+                                textAlign = TextAlign.Center,
+                                color = MaterialTheme.colorScheme.onBackground,
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+
+                            Spacer(Modifier.height(6.dp))
+
+                            val subtitle =
+                                if (failed && active) {
+                                    stringResource(Res.string.player_error)
+                                } else {
+                                    track?.artist.orEmpty()
+                                }
+                            Text(
+                                text = subtitle,
+                                style = artistStyle,
+                                color = MaterialTheme.colorScheme.primary.copy(alpha = 0.8f),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                textAlign = TextAlign.Center,
+                                fontWeight = FontWeight.Medium,
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                        }
+
+                        Spacer(Modifier.height(32.dp))
+
+                        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                            // Seek bar
+                            Column(modifier = Modifier.fillMaxWidth()) {
+                                Slider(
+                                    value = displayProgress.coerceIn(0f, 1f),
+                                    enabled = active && pageDurationMs > 0L,
+                                    onValueChange = {
+                                        isSeeking = true
+                                        seekPosition = it
+                                    },
+                                    onValueChangeFinished = {
+                                        playerController.seekTo((seekPosition * pageDurationMs).toLong())
+                                        isSeeking = false
+                                    },
+                                    modifier =
+                                        Modifier
+                                            .fillMaxWidth()
+                                            .pointerInput(active) {
+                                                if (!active) return@pointerInput
+                                                awaitEachGesture {
+                                                    awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                                                    scrubberPressed = true
+                                                    try {
+                                                        do {
+                                                            val event = awaitPointerEvent(PointerEventPass.Final)
+                                                        } while (event.changes.any { it.pressed })
+                                                    } finally {
+                                                        scrubberPressed = false
+                                                    }
+                                                }
+                                            },
+                                    // Thin track and small round thumb; the M3 default (16dp track, bar thumb) is too heavy here.
+                                    thumb = {
+                                        Box(
+                                            Modifier
+                                                .size(if (isSeeking) 18.dp else 14.dp)
+                                                .clip(CircleShape)
+                                                .background(MaterialTheme.colorScheme.primary),
+                                        )
+                                    },
+                                    track = { sliderState ->
+                                        Box(
+                                            Modifier
+                                                .fillMaxWidth()
+                                                .height(4.dp)
+                                                .clip(CircleShape)
+                                                .background(extended.tealMuted.copy(alpha = 0.35f)),
+                                        ) {
+                                            Box(
+                                                Modifier
+                                                    .fillMaxWidth(sliderState.value)
+                                                    .fillMaxHeight()
+                                                    .background(MaterialTheme.colorScheme.primary),
+                                            )
+                                        }
+                                    },
+                                )
+
+                                // Time labels
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                ) {
+                                    val displayMs = if (isSeeking) (seekPosition * pageDurationMs).toLong() else pageProgressMs
+                                    Text(
+                                        text = localizedDigits(formatDuration(displayMs)),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = extended.textSecondary,
+                                        fontWeight = FontWeight.Medium,
+                                    )
+                                    Text(
+                                        text = localizedDigits(formatDuration(pageDurationMs)),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = extended.textSecondary,
+                                        fontWeight = FontWeight.Medium,
+                                    )
+                                }
+                            }
+                        }
+
+                        Spacer(Modifier.height(20.dp))
+
+                        // Repeat and playback speed
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            // Repeat
                             IconButton(
-                                onClick = { playerController.togglePlayPause() },
-                                modifier = Modifier.size(72.dp),
-                                colors =
-                                    IconButtonDefaults.iconButtonColors(
-                                        contentColor = Color.White,
-                                    ),
+                                enabled = active,
+                                onClick = {
+                                    val nextMode =
+                                        when (repeatMode) {
+                                            RepeatMode.OFF -> RepeatMode.ALL
+                                            RepeatMode.ALL -> RepeatMode.ONE
+                                            RepeatMode.ONE -> RepeatMode.OFF
+                                        }
+                                    playerController.setRepeatMode(nextMode)
+                                },
+                                modifier = Modifier.size(48.dp),
                             ) {
                                 Icon(
                                     imageVector =
-                                        when {
-                                            failed -> Icons.Default.Refresh
-                                            isPlaying -> Icons.Default.Pause
-                                            else -> Icons.Default.PlayArrow
+                                        when (repeatMode) {
+                                            RepeatMode.ONE -> Icons.Default.RepeatOne
+                                            else -> Icons.Default.Repeat
                                         },
                                     contentDescription =
                                         stringResource(
-                                            when {
-                                                failed -> Res.string.retry_text
-                                                isPlaying -> Res.string.pause
-                                                else -> Res.string.play
+                                            when (repeatMode) {
+                                                RepeatMode.OFF -> Res.string.repeat_off
+                                                RepeatMode.ONE -> Res.string.repeat_one
+                                                RepeatMode.ALL -> Res.string.repeat_all
                                             },
                                         ),
-                                    modifier = Modifier.size(40.dp),
+                                    modifier = Modifier.size(22.dp),
+                                    tint =
+                                        when (repeatMode) {
+                                            RepeatMode.OFF -> extended.textTertiary
+                                            else -> MaterialTheme.colorScheme.primary
+                                        },
+                                )
+                            }
+
+                            val speedDescription = stringResource(Res.string.playback_speed)
+                            val speedValue = localizedDigits(formatPlaybackSpeed(playbackSpeed))
+                            TextButton(
+                                enabled = active,
+                                onClick = { playerController.setPlaybackSpeed(nextPlaybackSpeed(playerController.playbackSpeed.value)) },
+                                contentPadding = PaddingValues(0.dp),
+                                modifier =
+                                    Modifier.widthIn(min = 48.dp).heightIn(min = 48.dp).semantics {
+                                        contentDescription = speedDescription
+                                        stateDescription = speedValue
+                                    },
+                            ) {
+                                Text(
+                                    text = speedValue,
+                                    modifier = Modifier.clearAndSetSemantics {},
+                                    color = extended.textSecondary,
+                                    fontWeight = FontWeight.SemiBold,
                                 )
                             }
                         }
 
-                        // Forward 30 seconds
-                        IconButton(
-                            onClick = { playerController.seekForward() },
-                            modifier = Modifier.size(48.dp),
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Forward30,
-                                contentDescription = stringResource(Res.string.forward_30_seconds),
-                                modifier = Modifier.size(32.dp),
-                                tint = MaterialTheme.colorScheme.onBackground,
-                            )
-                        }
+                        Spacer(Modifier.height(8.dp))
 
-                        // Skip Next
-                        IconButton(
-                            onClick = { playerController.skipToNext() },
-                            modifier = Modifier.size(56.dp),
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.SkipNext,
-                                contentDescription = stringResource(Res.string.skip_next),
-                                modifier = Modifier.size(36.dp),
-                                tint = MaterialTheme.colorScheme.onBackground,
-                            )
-                        }
-                    }
-                }
-
-                Spacer(Modifier.height(24.dp))
-
-                // Action row: Favorite, Download, Share
-                Row(
-                    modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(16.dp))
-                            .background(extended.cardBackground.copy(alpha = 0.6f))
-                            .padding(horizontal = 16.dp, vertical = 12.dp),
-                    horizontalArrangement = Arrangement.SpaceEvenly,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    // Favorite
-                    ActionButton(
-                        icon = if (isFavorite) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
-                        label =
-                            stringResource(
-                                if (isFavorite) Res.string.remove_from_favorites else Res.string.add_to_favorites,
-                            ),
-                        tint = if (isFavorite) extended.accentOrange else extended.textSecondary,
-                        onClick = {
-                            currentTrack?.let { track ->
-                                val audioTrack =
-                                    AudioTrack(
-                                        id = track.id,
-                                        title = track.title,
-                                        audioUrl = track.audioUrl,
-                                        sdAudioUrl = track.sdAudioUrl,
-                                        imageUrl = track.artworkUrl,
-                                        duration = track.durationMs.toInt(),
-                                        description = track.description,
+                        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                            // Transport controls
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceEvenly,
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                // Skip Previous
+                                IconButton(
+                                    enabled = active,
+                                    onClick = { playerController.skipToPrevious() },
+                                    modifier = Modifier.size(56.dp),
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.SkipPrevious,
+                                        contentDescription = stringResource(Res.string.skip_previous),
+                                        modifier = Modifier.size(36.dp),
+                                        tint = MaterialTheme.colorScheme.onBackground,
                                     )
-                                scope.launch(Dispatchers.IO) {
-                                    favoriteRepository.toggleFavorite(audioTrack)
                                 }
-                                if (!isFavorite) {
-                                    ratingController.onFavoriteAdded()
-                                }
-                            }
-                        },
-                    )
 
-                    // Download
-                    if (currentDownloadState is DownloadState.Downloading) {
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Box(modifier = Modifier.size(44.dp), contentAlignment = Alignment.Center) {
-                                CircularProgressIndicator(
-                                    progress = { currentDownloadState.progress },
-                                    modifier = Modifier.size(28.dp),
-                                    strokeWidth = 2.5.dp,
-                                    color = MaterialTheme.colorScheme.primary,
-                                )
-                            }
-                            Text(
-                                text = stringResource(Res.string.downloading),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.primary,
-                                maxLines = 1,
-                            )
-                        }
-                    } else {
-                        ActionButton(
-                            icon = if (currentDownloadState is DownloadState.Completed) Icons.Default.Check else Icons.Default.Download,
-                            label =
-                                stringResource(
-                                    if (currentDownloadState is DownloadState.Completed) Res.string.downloaded else Res.string.download,
-                                ),
-                            tint =
-                                if (currentDownloadState is DownloadState.Completed) {
-                                    MaterialTheme.colorScheme.primary
-                                } else {
-                                    extended.textSecondary
-                                },
-                            onClick = {
-                                currentTrack?.let { track ->
-                                    when (currentDownloadState) {
-                                        is DownloadState.Completed -> {
-                                            downloadRepository.deleteDownload(trackId)
-                                        }
-                                        is DownloadState.Idle, is DownloadState.Failed -> {
-                                            val audioTrack =
-                                                AudioTrack(
-                                                    id = track.id,
-                                                    title = track.title,
-                                                    audioUrl = track.audioUrl.ifEmpty { null },
-                                                    sdAudioUrl = track.sdAudioUrl,
-                                                    imageUrl = track.artworkUrl,
-                                                    duration = track.durationMs.toInt(),
-                                                    description = track.description,
-                                                )
-                                            downloadRepository.downloadTrack(audioTrack)
-                                        }
-                                        else -> {}
+                                // Back 30 seconds
+                                IconButton(
+                                    enabled = active,
+                                    onClick = { playerController.seekBack() },
+                                    modifier = Modifier.size(48.dp),
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.Replay30,
+                                        contentDescription = stringResource(Res.string.back_30_seconds),
+                                        modifier = Modifier.size(32.dp),
+                                        tint = MaterialTheme.colorScheme.onBackground,
+                                    )
+                                }
+
+                                // Play/Pause - primary green circle
+                                Box(
+                                    modifier =
+                                        Modifier
+                                            .size(72.dp)
+                                            .shadow(
+                                                elevation = 8.dp,
+                                                shape = CircleShape,
+                                                ambientColor = GreenPrimary.copy(alpha = 0.3f),
+                                            ).clip(CircleShape)
+                                            .background(MaterialTheme.colorScheme.primary),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    IconButton(
+                                        enabled = active,
+                                        onClick = { playerController.togglePlayPause() },
+                                        modifier = Modifier.size(72.dp),
+                                        colors =
+                                            IconButtonDefaults.iconButtonColors(
+                                                contentColor = Color.White,
+                                                disabledContentColor = Color.White,
+                                            ),
+                                    ) {
+                                        Icon(
+                                            imageVector =
+                                                when {
+                                                    active && failed -> Icons.Default.Refresh
+                                                    isPlaying -> Icons.Default.Pause
+                                                    else -> Icons.Default.PlayArrow
+                                                },
+                                            contentDescription =
+                                                stringResource(
+                                                    when {
+                                                        active && failed -> Res.string.retry_text
+                                                        isPlaying -> Res.string.pause
+                                                        else -> Res.string.play
+                                                    },
+                                                ),
+                                            modifier = Modifier.size(40.dp),
+                                        )
                                     }
                                 }
-                            },
-                        )
-                    }
 
-                    // Share
-                    ActionButton(
-                        icon = Icons.Default.Share,
-                        label = stringResource(Res.string.share),
-                        tint = extended.textSecondary,
-                        onClick = {
-                            currentTrack?.let { track ->
-                                scope.launch {
-                                    shareHandler.share(track.title, shareFormatter.format(track))
+                                // Forward 30 seconds
+                                IconButton(
+                                    enabled = active,
+                                    onClick = { playerController.seekForward() },
+                                    modifier = Modifier.size(48.dp),
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.Forward30,
+                                        contentDescription = stringResource(Res.string.forward_30_seconds),
+                                        modifier = Modifier.size(32.dp),
+                                        tint = MaterialTheme.colorScheme.onBackground,
+                                    )
+                                }
+
+                                // Skip Next
+                                IconButton(
+                                    enabled = active,
+                                    onClick = { playerController.skipToNext() },
+                                    modifier = Modifier.size(56.dp),
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.SkipNext,
+                                        contentDescription = stringResource(Res.string.skip_next),
+                                        modifier = Modifier.size(36.dp),
+                                        tint = MaterialTheme.colorScheme.onBackground,
+                                    )
                                 }
                             }
-                        },
-                    )
-                }
+                        }
 
-                currentTrack?.description?.let { description ->
-                    Spacer(Modifier.height(16.dp))
-                    TrackAbout(description)
-                }
+                        Spacer(Modifier.height(24.dp))
 
-                Spacer(Modifier.height(32.dp))
+                        // Action row: Favorite, Download, Share
+                        Row(
+                            modifier =
+                                Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(16.dp))
+                                    .background(extended.cardBackground.copy(alpha = 0.6f))
+                                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                            horizontalArrangement = Arrangement.SpaceEvenly,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            // Favorite
+                            ActionButton(
+                                enabled = active,
+                                icon = if (isFavorite) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
+                                label =
+                                    stringResource(
+                                        if (isFavorite) Res.string.remove_from_favorites else Res.string.add_to_favorites,
+                                    ),
+                                tint = if (isFavorite) extended.accentOrange else extended.textSecondary,
+                                onClick = {
+                                    if (track != null) {
+                                        val audioTrack =
+                                            AudioTrack(
+                                                id = track.id,
+                                                title = track.title,
+                                                audioUrl = track.audioUrl,
+                                                sdAudioUrl = track.sdAudioUrl,
+                                                imageUrl = track.artworkUrl,
+                                                duration = track.durationMs.toInt(),
+                                                description = track.description,
+                                            )
+                                        scope.launch(Dispatchers.IO) {
+                                            favoriteRepository.toggleFavorite(audioTrack)
+                                        }
+                                        if (!isFavorite) {
+                                            ratingController.onFavoriteAdded()
+                                        }
+                                    }
+                                },
+                            )
+
+                            // Download
+                            if (currentDownloadState is DownloadState.Downloading) {
+                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                    Box(modifier = Modifier.size(44.dp), contentAlignment = Alignment.Center) {
+                                        CircularProgressIndicator(
+                                            progress = { currentDownloadState.progress },
+                                            modifier = Modifier.size(28.dp),
+                                            strokeWidth = 2.5.dp,
+                                            color = MaterialTheme.colorScheme.primary,
+                                        )
+                                    }
+                                    Text(
+                                        text = stringResource(Res.string.downloading),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.primary,
+                                        maxLines = 1,
+                                    )
+                                }
+                            } else {
+                                val downloaded = currentDownloadState is DownloadState.Completed
+                                ActionButton(
+                                    enabled = active,
+                                    icon = if (downloaded) Icons.Default.Check else Icons.Default.Download,
+                                    label = stringResource(if (downloaded) Res.string.downloaded else Res.string.download),
+                                    tint =
+                                        if (downloaded) {
+                                            MaterialTheme.colorScheme.primary
+                                        } else {
+                                            extended.textSecondary
+                                        },
+                                    onClick = {
+                                        if (track != null) {
+                                            when (currentDownloadState) {
+                                                is DownloadState.Completed -> {
+                                                    downloadRepository.deleteDownload(trackId)
+                                                }
+                                                is DownloadState.Idle, is DownloadState.Failed -> {
+                                                    val audioTrack =
+                                                        AudioTrack(
+                                                            id = track.id,
+                                                            title = track.title,
+                                                            audioUrl = track.audioUrl.ifEmpty { null },
+                                                            sdAudioUrl = track.sdAudioUrl,
+                                                            imageUrl = track.artworkUrl,
+                                                            duration = track.durationMs.toInt(),
+                                                            description = track.description,
+                                                        )
+                                                    downloadRepository.downloadTrack(audioTrack)
+                                                }
+                                                else -> {}
+                                            }
+                                        }
+                                    },
+                                )
+                            }
+
+                            // Share
+                            ActionButton(
+                                enabled = active,
+                                icon = Icons.Default.Share,
+                                label = stringResource(Res.string.share),
+                                tint = extended.textSecondary,
+                                onClick = {
+                                    if (track != null) {
+                                        scope.launch {
+                                            shareHandler.share(track.title, shareFormatter.format(track))
+                                        }
+                                    }
+                                },
+                            )
+                        }
+
+                        track?.description?.let { description ->
+                            Spacer(Modifier.height(16.dp))
+                            TrackAbout(description, enabled = active)
+                        }
+
+                        Spacer(Modifier.height(32.dp))
+                    }
+                }
             }
         }
     }
@@ -643,6 +706,7 @@ fun FullPlayerScreen(
 
 @Composable
 private fun ActionButton(
+    enabled: Boolean,
     icon: ImageVector,
     label: String,
     tint: Color,
@@ -653,6 +717,7 @@ private fun ActionButton(
     ) {
         IconButton(
             onClick = onClick,
+            enabled = enabled,
             modifier = Modifier.size(44.dp),
         ) {
             Icon(

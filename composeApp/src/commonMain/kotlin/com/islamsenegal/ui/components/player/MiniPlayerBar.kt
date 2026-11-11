@@ -9,11 +9,11 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -39,9 +39,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.CustomAccessibilityAction
@@ -53,7 +53,6 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.islamsenegal.player.AudioPlayerController
 import com.islamsenegal.player.PlayerState
-import com.islamsenegal.player.RepeatMode
 import com.islamsenegal.shared.Res
 import com.islamsenegal.shared.back_30_seconds
 import com.islamsenegal.shared.pause
@@ -79,22 +78,7 @@ fun MiniPlayerBar(
     val durationMs by playerController.durationMs.collectAsState()
     val playerState by playerController.playerState.collectAsState()
 
-    val queue by playerController.queue.collectAsState()
-    val currentIndex by playerController.currentIndex.collectAsState()
-    val repeatMode by playerController.repeatMode.collectAsState()
-
-    val previousIndex =
-        when {
-            currentIndex in 1..queue.lastIndex -> currentIndex - 1
-            currentIndex == 0 && queue.size > 1 && repeatMode == RepeatMode.ALL -> queue.lastIndex
-            else -> null
-        }
-    val nextIndex =
-        when {
-            currentIndex in 0 until queue.lastIndex -> currentIndex + 1
-            currentIndex == queue.lastIndex && queue.size > 1 && repeatMode == RepeatMode.ALL -> 0
-            else -> null
-        }
+    val navigation = playerTrackNavigation(playerController)
     val previousLabel = stringResource(Res.string.skip_previous)
     val nextLabel = stringResource(Res.string.skip_next)
 
@@ -113,17 +97,19 @@ fun MiniPlayerBar(
         exit = slideOutVertically(targetOffsetY = { it }),
         modifier = modifier,
     ) {
-        Box(
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 12.dp, vertical = 6.dp),
-        ) {
+        PlayerTrackTransition(
+            controller = playerController,
+            track = currentTrack,
+            navigation = navigation,
+            modifier = Modifier.fillMaxWidth().clipToBounds(),
+        ) { track, active ->
+            val trackFailed = active && failed
             // Floating card — green background
             Column(
                 modifier =
                     Modifier
                         .fillMaxWidth()
+                        .padding(horizontal = 12.dp, vertical = 6.dp)
                         .shadow(
                             elevation = 8.dp,
                             shape = RoundedCornerShape(16.dp),
@@ -131,11 +117,12 @@ fun MiniPlayerBar(
                             spotColor = Color.Black.copy(alpha = 0.08f),
                         ).clip(RoundedCornerShape(16.dp))
                         .background(GreenDark)
-                        .clickable(onClick = onExpandClick)
+                        .clickable(enabled = active, onClick = onExpandClick)
                         .semantics {
                             customActions =
                                 buildList {
-                                    previousIndex?.let { index ->
+                                    if (!active) return@buildList
+                                    navigation.previousIndex?.let { index ->
                                         add(
                                             CustomAccessibilityAction(previousLabel) {
                                                 playerController.seekToQueueItem(index)
@@ -143,7 +130,7 @@ fun MiniPlayerBar(
                                             },
                                         )
                                     }
-                                    nextIndex?.let { index ->
+                                    navigation.nextIndex?.let { index ->
                                         add(
                                             CustomAccessibilityAction(nextLabel) {
                                                 playerController.seekToQueueItem(index)
@@ -166,7 +153,7 @@ fun MiniPlayerBar(
                         Box(
                             modifier =
                                 Modifier
-                                    .fillMaxWidth(animatedProgress)
+                                    .fillMaxWidth(if (active) animatedProgress else 0f)
                                     .height(5.dp)
                                     .background(
                                         GoldAccent,
@@ -184,30 +171,11 @@ fun MiniPlayerBar(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Row(
-                        modifier =
-                            Modifier
-                                .weight(1f)
-                                .pointerInput(playerController, currentTrack?.id, previousIndex, nextIndex) {
-                                    if (previousIndex == null && nextIndex == null) return@pointerInput
-
-                                    val swipeThreshold = 24.dp.toPx()
-                                    var dragDistance = 0f
-                                    detectHorizontalDragGestures(
-                                        onDragStart = { dragDistance = 0f },
-                                        onDragEnd = {
-                                            when {
-                                                dragDistance <= -swipeThreshold -> nextIndex
-                                                dragDistance >= swipeThreshold -> previousIndex
-                                                else -> null
-                                            }?.let(playerController::seekToQueueItem)
-                                        },
-                                        onHorizontalDrag = { _, distance -> dragDistance += distance },
-                                    )
-                                },
+                        modifier = Modifier.weight(1f).defaultMinSize(minHeight = 46.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         // Artwork — rounded square
-                        currentTrack?.artworkUrl?.let { url ->
+                        track?.artworkUrl?.let { url ->
                             AsyncImage(
                                 model = url,
                                 contentDescription = null,
@@ -225,7 +193,7 @@ fun MiniPlayerBar(
                             modifier = Modifier.weight(1f),
                         ) {
                             Text(
-                                text = currentTrack?.title ?: "",
+                                text = track?.title ?: "",
                                 style = MaterialTheme.typography.bodyMedium,
                                 fontWeight = FontWeight.SemiBold,
                                 maxLines = 1,
@@ -238,7 +206,12 @@ fun MiniPlayerBar(
                                         velocity = 30.dp,
                                     ),
                             )
-                            val subtitle = if (failed) stringResource(Res.string.player_error) else currentTrack?.artist
+                            val subtitle =
+                                if (trackFailed) {
+                                    stringResource(Res.string.player_error)
+                                } else {
+                                    track?.artist
+                                }
                             if (!subtitle.isNullOrBlank()) {
                                 Spacer(Modifier.height(2.dp))
                                 Text(
@@ -258,6 +231,7 @@ fun MiniPlayerBar(
                             // Back 30 seconds button
                             IconButton(
                                 onClick = { playerController.seekBack() },
+                                enabled = active,
                                 modifier = Modifier.size(42.dp),
                             ) {
                                 Icon(
@@ -271,6 +245,7 @@ fun MiniPlayerBar(
                             // Play/pause button — white circle with green icon
                             IconButton(
                                 onClick = { playerController.togglePlayPause() },
+                                enabled = active,
                                 modifier =
                                     Modifier
                                         .size(42.dp)
@@ -279,19 +254,20 @@ fun MiniPlayerBar(
                                 colors =
                                     IconButtonDefaults.iconButtonColors(
                                         contentColor = GreenDark,
+                                        disabledContentColor = GreenDark,
                                     ),
                             ) {
                                 Icon(
                                     imageVector =
                                         when {
-                                            failed -> Icons.Default.Refresh
+                                            trackFailed -> Icons.Default.Refresh
                                             isPlaying -> Icons.Default.Pause
                                             else -> Icons.Default.PlayArrow
                                         },
                                     contentDescription =
                                         stringResource(
                                             when {
-                                                failed -> Res.string.retry_text
+                                                trackFailed -> Res.string.retry_text
                                                 isPlaying -> Res.string.pause
                                                 else -> Res.string.play
                                             },
@@ -303,6 +279,7 @@ fun MiniPlayerBar(
                             // Skip next button
                             IconButton(
                                 onClick = { playerController.skipToNext() },
+                                enabled = active,
                                 modifier = Modifier.size(42.dp),
                             ) {
                                 Icon(

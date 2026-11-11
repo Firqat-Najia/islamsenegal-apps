@@ -143,6 +143,9 @@ class AndroidAudioPlayerController(
                 mediaItem: MediaItem?,
                 reason: Int,
             ) {
+                _progressMs.value = exoPlayer.currentPosition.coerceAtLeast(0)
+                _bufferedPositionMs.value = exoPlayer.bufferedPosition.coerceAtLeast(0)
+                _durationMs.value = exoPlayer.duration.coerceAtLeast(0)
                 _currentIndex.value = exoPlayer.currentMediaItemIndex
                 updateCurrentTrack()
                 updateQueuedSources(qualitySettings.quality.value)

@@ -48,12 +48,13 @@ private val url = Regex("""https?://\S+[^\s.,;:!?)»]""")
 internal fun TrackAbout(
     description: String,
     modifier: Modifier = Modifier,
+    enabled: Boolean = true,
 ) {
     val extended = AppTheme.extendedColors
     var expanded by rememberSaveable(description) { mutableStateOf(false) }
     var overflows by remember(description) { mutableStateOf(false) }
     val linkColor = MaterialTheme.colorScheme.primary
-    val text = remember(description, linkColor) { linkify(description, linkColor) }
+    val text = remember(description, linkColor, enabled) { if (enabled) linkify(description, linkColor) else AnnotatedString(description) }
     val canToggle = overflows || expanded
 
     Column(
@@ -82,7 +83,11 @@ internal fun TrackAbout(
             onTextLayout = { if (!expanded) overflows = it.hasVisualOverflow },
         )
         if (canToggle) {
-            TextButton(onClick = { expanded = !expanded }, modifier = Modifier.align(Alignment.End)) {
+            TextButton(
+                onClick = { expanded = !expanded },
+                modifier = Modifier.align(Alignment.End),
+                enabled = enabled,
+            ) {
                 Text(stringResource(if (expanded) Res.string.playlist_show_less else Res.string.playlist_show_more))
             }
         }
