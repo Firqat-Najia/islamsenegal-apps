@@ -17,12 +17,15 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -52,9 +55,11 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.islamsenegal.data.models.PlayablePlaylist
 import com.islamsenegal.shared.Res
+import com.islamsenegal.shared.add_to_favorites
 import com.islamsenegal.shared.playlist_listen
 import com.islamsenegal.shared.playlist_show_less
 import com.islamsenegal.shared.playlist_show_more
+import com.islamsenegal.shared.remove_from_favorites
 import com.islamsenegal.shared.share
 import com.islamsenegal.ui.app.AppTheme
 import org.jetbrains.compose.resources.stringResource
@@ -64,7 +69,9 @@ private const val COLLAPSED_DESCRIPTION_LINES = 3
 @Composable
 internal fun PlaylistHeader(
     playlist: PlayablePlaylist,
+    isFavorite: Boolean,
     onListen: () -> Unit,
+    onFavorite: () -> Unit,
     onShare: () -> Unit,
 ) {
     val background = MaterialTheme.colorScheme.background
@@ -134,6 +141,14 @@ internal fun PlaylistHeader(
                     Icon(Icons.Filled.PlayArrow, contentDescription = null, modifier = Modifier.size(24.dp))
                     Spacer(Modifier.width(ButtonDefaults.IconSpacing))
                     Text(stringResource(Res.string.playlist_listen), style = MaterialTheme.typography.titleMedium)
+                }
+                FilledTonalIconButton(onClick = onFavorite, modifier = Modifier.size(52.dp)) {
+                    Icon(
+                        imageVector = if (isFavorite) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
+                        contentDescription =
+                            stringResource(if (isFavorite) Res.string.remove_from_favorites else Res.string.add_to_favorites),
+                        tint = if (isFavorite) AppTheme.extendedColors.accentOrange else LocalContentColor.current,
+                    )
                 }
                 FilledTonalIconButton(onClick = onShare, modifier = Modifier.size(52.dp)) {
                     Icon(Icons.Filled.Share, contentDescription = stringResource(Res.string.share))

@@ -6,6 +6,7 @@ import com.islamsenegal.data.models.AudioTrack
 import com.islamsenegal.data.models.Author
 import com.islamsenegal.data.models.Category
 import com.islamsenegal.data.repository.FavoriteRepository
+import com.islamsenegal.db.FavoritePlaylist
 import com.islamsenegal.db.FavoriteTrack
 import com.islamsenegal.player.AudioPlayerController
 import com.islamsenegal.player.toPlayerTrack
@@ -25,6 +26,11 @@ class FavoritesViewModel(
             .map { list -> list.map { it.toAudioTrack() } }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
+    val playlists: StateFlow<List<FavoritePlaylist>> =
+        favoriteRepository
+            .getFavoritePlaylists()
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
     fun onTrackClicked(
         track: AudioTrack,
         allTracks: List<AudioTrack>,
@@ -32,6 +38,12 @@ class FavoritesViewModel(
     ) {
         val playerTracks = allTracks.map { it.toPlayerTrack() }
         playerController.loadQueue(playerTracks, startIndex = index)
+    }
+
+    fun removePlaylist(id: Int) {
+        viewModelScope.launch {
+            favoriteRepository.removeFavoritePlaylist(id)
+        }
     }
 
     fun removeFavorite(id: Int) {

@@ -28,6 +28,8 @@
     <string name="now_playing">En cours de lecture</string>
     <string name="no_favorites">Aucun favori pour le moment</string>
     <string name="no_favorites_hint">Appuyez sur ♡ à côté d'une piste pour l'ajouter à vos favoris</string>
+    <string name="favorite_playlists">Playlists</string>
+    <string name="favorite_tracks">Pistes</string>
     <string name="error_network">Erreur réseau. Veuillez vérifier votre connexion.</string>
     <string name="error_server">Erreur serveur. Veuillez réessayer plus tard.</string>
     <string name="dark_mode">Mode sombre</string>

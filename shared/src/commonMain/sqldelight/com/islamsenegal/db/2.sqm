@@ -1,0 +1,6 @@
+CREATE TABLE FavoritePlaylist (
+    id INTEGER NOT NULL PRIMARY KEY,
+    title TEXT NOT NULL,
+    coverUrl TEXT,
+    savedAt TEXT NOT NULL DEFAULT (datetime('now'))
+);

@@ -33,6 +33,8 @@ import com.islamsenegal.data.repository.DownloadRepository
 import com.islamsenegal.player.AudioPlayerController
 import com.islamsenegal.shared.Res
 import com.islamsenegal.shared.back
+import com.islamsenegal.shared.favorite_playlists
+import com.islamsenegal.shared.favorite_tracks
 import com.islamsenegal.shared.favorites
 import com.islamsenegal.shared.no_favorites
 import com.islamsenegal.shared.no_favorites_hint
@@ -50,6 +52,7 @@ import org.koin.compose.viewmodel.koinViewModel
 @Composable
 fun FavoritesScreen(
     onBack: () -> Unit,
+    onPlaylistClick: (Int) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: FavoritesViewModel = koinViewModel(),
     playerController: AudioPlayerController = koinInject(),
@@ -94,6 +97,7 @@ fun FavoritesScreen(
                 viewModel = viewModel,
                 playerController = playerController,
                 downloadRepository = downloadRepository,
+                onPlaylistClick = onPlaylistClick,
             )
         }
     }
@@ -101,6 +105,7 @@ fun FavoritesScreen(
 
 @Composable
 fun FavoritesTabContent(
+    onPlaylistClick: (Int) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: FavoritesViewModel = koinViewModel(),
     playerController: AudioPlayerController = koinInject(),
@@ -110,6 +115,7 @@ fun FavoritesTabContent(
         viewModel = viewModel,
         playerController = playerController,
         downloadRepository = downloadRepository,
+        onPlaylistClick = onPlaylistClick,
         modifier = modifier,
     )
 }
@@ -120,9 +126,11 @@ private fun FavoritesContent(
     viewModel: FavoritesViewModel,
     playerController: AudioPlayerController,
     downloadRepository: DownloadRepository,
+    onPlaylistClick: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val favoritesList by viewModel.favorites.collectAsState()
+    val playlists by viewModel.playlists.collectAsState()
     val currentTrack by playerController.currentTrack.collectAsState()
     val currentTrackId = currentTrack?.id
     val isPlaying by playerController.isPlaying.collectAsState()
@@ -130,7 +138,7 @@ private fun FavoritesContent(
     val downloadedIds by downloadRepository.downloadedIds.collectAsState()
     val scope = rememberCoroutineScope()
 
-    if (favoritesList.isEmpty()) {
+    if (favoritesList.isEmpty() && playlists.isEmpty()) {
         ErrorView(
             message = Res.string.no_favorites,
             icon = Icons.Outlined.FavoriteBorder,
@@ -138,6 +146,15 @@ private fun FavoritesContent(
         )
     } else {
         LazyColumn(modifier = modifier.fillMaxSize()) {
+            if (playlists.isNotEmpty()) {
+                item(key = "playlists") {
+                    FavoriteSectionTitle(stringResource(Res.string.favorite_playlists))
+                    FavoritePlaylistsRow(playlists, onPlaylistClick, viewModel::removePlaylist)
+                }
+                if (favoritesList.isNotEmpty()) {
+                    item(key = "tracks-title") { FavoriteSectionTitle(stringResource(Res.string.favorite_tracks)) }
+                }
+            }
             itemsIndexed(
                 items = favoritesList,
                 key = { _, track -> track.id ?: 0 },

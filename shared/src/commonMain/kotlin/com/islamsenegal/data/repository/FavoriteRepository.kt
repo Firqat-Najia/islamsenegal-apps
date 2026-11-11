@@ -4,6 +4,7 @@ import app.cash.sqldelight.coroutines.asFlow
 import app.cash.sqldelight.coroutines.mapToList
 import app.cash.sqldelight.coroutines.mapToOneOrNull
 import com.islamsenegal.data.models.AudioTrack
+import com.islamsenegal.db.FavoritePlaylist
 import com.islamsenegal.db.FavoriteTrack
 import com.islamsenegal.db.IslamSenegalDatabase
 import kotlinx.coroutines.Dispatchers
@@ -59,6 +60,33 @@ class FavoriteRepository(
             queries.deleteById(id)
         } else {
             addFavorite(track)
+        }
+    }
+
+    fun getFavoritePlaylists(): Flow<List<FavoritePlaylist>> = queries.selectFavoritePlaylists().asFlow().mapToList(Dispatchers.IO)
+
+    fun isFavoritePlaylist(id: Int): Flow<Boolean> =
+        queries
+            .isFavoritePlaylist(id.toLong())
+            .asFlow()
+            .mapToOneOrNull(Dispatchers.IO)
+            .map { it ?: false }
+
+    fun removeFavoritePlaylist(id: Int) {
+        queries.deleteFavoritePlaylist(id.toLong())
+    }
+
+    fun toggleFavoritePlaylist(
+        id: Int,
+        title: String,
+        coverUrl: String?,
+    ) {
+        queries.transaction {
+            if (queries.isFavoritePlaylist(id.toLong()).executeAsOne()) {
+                queries.deleteFavoritePlaylist(id.toLong())
+            } else {
+                queries.insertFavoritePlaylist(id.toLong(), title, coverUrl)
+            }
         }
     }
 

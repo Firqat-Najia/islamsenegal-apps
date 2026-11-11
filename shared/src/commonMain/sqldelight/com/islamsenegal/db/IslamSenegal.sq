@@ -75,3 +75,23 @@ DELETE FROM DownloadedTrack;
 
 getTotalDownloadSize:
 SELECT COALESCE(SUM(fileSizeBytes), 0) FROM DownloadedTrack;
+
+-- Playlists saved to favorites
+CREATE TABLE FavoritePlaylist (
+    id INTEGER NOT NULL PRIMARY KEY,
+    title TEXT NOT NULL,
+    coverUrl TEXT,
+    savedAt TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+selectFavoritePlaylists:
+SELECT * FROM FavoritePlaylist ORDER BY savedAt DESC, rowid DESC;
+
+isFavoritePlaylist:
+SELECT COUNT(*) > 0 FROM FavoritePlaylist WHERE id = ?;
+
+insertFavoritePlaylist:
+INSERT OR REPLACE INTO FavoritePlaylist (id, title, coverUrl) VALUES (?, ?, ?);
+
+deleteFavoritePlaylist:
+DELETE FROM FavoritePlaylist WHERE id = ?;

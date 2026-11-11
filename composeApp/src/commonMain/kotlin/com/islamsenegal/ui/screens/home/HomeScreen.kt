@@ -259,7 +259,7 @@ fun HomeScreen(
                 }
                 1 -> QuranListScreen(onPlaylistClick = onPlaylistClick)
                 2 -> FatawaListScreen(onCategoryClick = onCategoryClick)
-                3 -> FavoritesTabContent()
+                3 -> FavoritesTabContent(onPlaylistClick = onPlaylistLibraryItemClick)
             }
         }
     }

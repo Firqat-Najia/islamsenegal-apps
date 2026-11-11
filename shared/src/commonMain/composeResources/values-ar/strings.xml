@@ -27,6 +27,8 @@
     <string name="now_playing">قيد التشغيل</string>
     <string name="no_favorites">لا توجد مقاطع في المفضلة بعد</string>
     <string name="no_favorites_hint">اضغط على ♡ بجانب المقطع لإضافته إلى المفضلة</string>
+    <string name="favorite_playlists">قوائم التشغيل</string>
+    <string name="favorite_tracks">المقاطع</string>
     <string name="error_network">خطأ في الشبكة. يرجى التحقق من اتصالك.</string>
     <string name="error_server">خطأ في الخادم. يرجى المحاولة لاحقًا.</string>
     <string name="dark_mode">الوضع الداكن</string>

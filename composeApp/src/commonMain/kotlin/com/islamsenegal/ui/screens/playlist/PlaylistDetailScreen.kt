@@ -53,6 +53,7 @@ internal fun PlaylistDetailScreen(
     val currentTrack by player.currentTrack.collectAsState()
     val isPlaying by player.isPlaying.collectAsState()
     val favoriteIds by favorites.getAllFavoriteIds().collectAsState(initial = emptySet())
+    val isFavoritePlaylist by remember(playlistId) { favorites.isFavoritePlaylist(playlistId) }.collectAsState(initial = false)
     val activeDownloads by downloads.activeDownloads.collectAsState()
     val downloadedIds by downloads.downloadedIds.collectAsState()
     val rating = LocalRatingController.current
@@ -81,7 +82,15 @@ internal fun PlaylistDetailScreen(
                         item(key = "header") {
                             PlaylistHeader(
                                 playlist = current.detail,
+                                isFavorite = isFavoritePlaylist,
                                 onListen = { viewModel.playFrom(0) },
+                                onFavorite = {
+                                    val detail = current.detail
+                                    scope.launch(
+                                        Dispatchers.IO,
+                                    ) { favorites.toggleFavoritePlaylist(playlistId, detail.title, detail.coverUrl) }
+                                    if (!isFavoritePlaylist) rating.onFavoriteAdded()
+                                },
                                 onShare = {
                                     val title = current.detail.title
                                     val link = AppLinks.url(LinkTarget.Playlist(playlistId))

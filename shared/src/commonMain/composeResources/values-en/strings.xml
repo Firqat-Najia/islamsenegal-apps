@@ -27,6 +27,8 @@
     <string name="now_playing">Now playing</string>
     <string name="no_favorites">No favorites yet</string>
     <string name="no_favorites_hint">Tap ♡ next to a track to add it to your favorites</string>
+    <string name="favorite_playlists">Playlists</string>
+    <string name="favorite_tracks">Tracks</string>
     <string name="error_network">Network error. Please check your connection.</string>
     <string name="error_server">Server error. Please try again later.</string>
     <string name="dark_mode">Dark mode</string>

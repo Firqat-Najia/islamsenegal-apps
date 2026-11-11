@@ -290,6 +290,7 @@ fun IslamSenegalApp() {
                         composable(Screen.Favorites.route) {
                             FavoritesScreen(
                                 onBack = { navController.popBackStack() },
+                                onPlaylistClick = { navController.navigate(Screen.PlaylistDetail.createRoute(it)) },
                             )
                         }
 
