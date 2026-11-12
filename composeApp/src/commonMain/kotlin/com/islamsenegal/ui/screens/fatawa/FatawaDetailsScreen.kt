@@ -49,21 +49,7 @@ fun FatawaDetailsScreen(
     onBack: () -> Unit,
     viewModel: FatawaDetailsViewModel,
     modifier: Modifier = Modifier,
-    playerController: AudioPlayerController = koinInject(),
-    downloadRepository: DownloadRepository = koinInject(),
-    favoriteRepository: FavoriteRepository = koinInject(),
 ) {
-    val pagingItems = viewModel.tracks.collectAsLazyPagingItems()
-    val loadState = pagingItems.loadState
-    val currentTrack by playerController.currentTrack.collectAsState()
-    val currentTrackId = currentTrack?.id
-    val isPlaying by playerController.isPlaying.collectAsState()
-    val activeDownloads by downloadRepository.activeDownloads.collectAsState()
-    val downloadedIds by downloadRepository.downloadedIds.collectAsState()
-    val favoriteIds by favoriteRepository.getAllFavoriteIds().collectAsState(initial = emptySet())
-    val ratingController = LocalRatingController.current
-    val scope = rememberCoroutineScope()
-
     Scaffold(
         topBar = {
             TopAppBar(
@@ -94,71 +80,93 @@ fun FatawaDetailsScreen(
         containerColor = Color.Transparent,
         modifier = modifier,
     ) { padding ->
-        RefreshContent(
-            pagingItems = pagingItems,
-            modifier =
-                Modifier
-                    .fillMaxSize()
-                    .background(brush = appBackgroundGradient())
-                    .padding(padding),
-        ) {
-            when {
-                loadState.refresh is androidx.paging.LoadState.Loading && pagingItems.itemCount == 0 -> {
-                    LazyColumn(modifier = Modifier.fillMaxSize().contentWidth()) {
-                        items(8) { ShimmerTrackItem() }
+        FatawaDetailsContent(
+            viewModel = viewModel,
+            modifier = Modifier.fillMaxSize().background(brush = appBackgroundGradient()).padding(padding),
+        )
+    }
+}
+
+/** A fatawa category's tracks: the screen's body, and the detail pane beside the categories on wide windows. */
+@Composable
+fun FatawaDetailsContent(
+    viewModel: FatawaDetailsViewModel,
+    modifier: Modifier = Modifier,
+    playerController: AudioPlayerController = koinInject(),
+    downloadRepository: DownloadRepository = koinInject(),
+    favoriteRepository: FavoriteRepository = koinInject(),
+) {
+    val pagingItems = viewModel.tracks.collectAsLazyPagingItems()
+    val loadState = pagingItems.loadState
+    val currentTrack by playerController.currentTrack.collectAsState()
+    val currentTrackId = currentTrack?.id
+    val isPlaying by playerController.isPlaying.collectAsState()
+    val activeDownloads by downloadRepository.activeDownloads.collectAsState()
+    val downloadedIds by downloadRepository.downloadedIds.collectAsState()
+    val favoriteIds by favoriteRepository.getAllFavoriteIds().collectAsState(initial = emptySet())
+    val ratingController = LocalRatingController.current
+    val scope = rememberCoroutineScope()
+
+    RefreshContent(
+        pagingItems = pagingItems,
+        modifier = modifier,
+    ) {
+        when {
+            loadState.refresh is androidx.paging.LoadState.Loading && pagingItems.itemCount == 0 -> {
+                LazyColumn(modifier = Modifier.fillMaxSize().contentWidth()) {
+                    items(8) { ShimmerTrackItem() }
+                }
+            }
+
+            loadState.refresh is androidx.paging.LoadState.Error && pagingItems.itemCount == 0 -> {
+                val error = (loadState.refresh as androidx.paging.LoadState.Error).error
+                ErrorView(
+                    error = error,
+                    onRetry = { pagingItems.retry() },
+                )
+            }
+
+            else -> {
+                LazyColumn(modifier = Modifier.fillMaxSize().contentWidth()) {
+                    items(
+                        count = pagingItems.itemCount,
+                        key = { index -> index },
+                    ) { index ->
+                        val track = pagingItems[index]
+                        track?.let {
+                            val trackDlState =
+                                activeDownloads[it.id ?: 0]
+                                    ?: if ((it.id ?: 0) in downloadedIds) {
+                                        DownloadState.Completed
+                                    } else {
+                                        DownloadState.Idle
+                                    }
+                            TrackListItem(
+                                track = it,
+                                isCurrentlyPlaying = currentTrackId == it.id,
+                                onClick = { viewModel.onTrackClicked(it) },
+                                isPlaying = isPlaying && currentTrackId == it.id,
+                                isFavorite = (it.id ?: 0) in favoriteIds,
+                                onFavoriteClick = {
+                                    val isAdding = (it.id ?: 0) !in favoriteIds
+                                    scope.launch(Dispatchers.IO) {
+                                        favoriteRepository.toggleFavorite(it)
+                                    }
+                                    if (isAdding) ratingController.onFavoriteAdded()
+                                },
+                                downloadState = trackDlState,
+                                onDownloadClick = {
+                                    downloadRepository.downloadTrack(it)
+                                },
+                                onDeleteDownloadClick = {
+                                    it.id?.let { id -> downloadRepository.deleteDownload(id) }
+                                },
+                            )
+                        }
                     }
-                }
 
-                loadState.refresh is androidx.paging.LoadState.Error && pagingItems.itemCount == 0 -> {
-                    val error = (loadState.refresh as androidx.paging.LoadState.Error).error
-                    ErrorView(
-                        error = error,
-                        onRetry = { pagingItems.retry() },
-                    )
-                }
-
-                else -> {
-                    LazyColumn(modifier = Modifier.fillMaxSize().contentWidth()) {
-                        items(
-                            count = pagingItems.itemCount,
-                            key = { index -> index },
-                        ) { index ->
-                            val track = pagingItems[index]
-                            track?.let {
-                                val trackDlState =
-                                    activeDownloads[it.id ?: 0]
-                                        ?: if ((it.id ?: 0) in downloadedIds) {
-                                            DownloadState.Completed
-                                        } else {
-                                            DownloadState.Idle
-                                        }
-                                TrackListItem(
-                                    track = it,
-                                    isCurrentlyPlaying = currentTrackId == it.id,
-                                    onClick = { viewModel.onTrackClicked(it) },
-                                    isPlaying = isPlaying && currentTrackId == it.id,
-                                    isFavorite = (it.id ?: 0) in favoriteIds,
-                                    onFavoriteClick = {
-                                        val isAdding = (it.id ?: 0) !in favoriteIds
-                                        scope.launch(Dispatchers.IO) {
-                                            favoriteRepository.toggleFavorite(it)
-                                        }
-                                        if (isAdding) ratingController.onFavoriteAdded()
-                                    },
-                                    downloadState = trackDlState,
-                                    onDownloadClick = {
-                                        downloadRepository.downloadTrack(it)
-                                    },
-                                    onDeleteDownloadClick = {
-                                        it.id?.let { id -> downloadRepository.deleteDownload(id) }
-                                    },
-                                )
-                            }
-                        }
-
-                        if (loadState.append is androidx.paging.LoadState.Loading) {
-                            items(3) { ShimmerTrackItem() }
-                        }
+                    if (loadState.append is androidx.paging.LoadState.Loading) {
+                        items(3) { ShimmerTrackItem() }
                     }
                 }
             }

@@ -1,6 +1,7 @@
 package com.islamsenegal.ui.components.common
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,6 +21,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -36,6 +39,7 @@ fun PlaylistGridItem(
     playlist: Playlist,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    selected: Boolean = false,
 ) {
     Box(
         modifier =
@@ -43,6 +47,8 @@ fun PlaylistGridItem(
                 .fillMaxWidth()
                 .aspectRatio(1.1f)
                 .clip(RoundedCornerShape(16.dp))
+                .then(if (selected) Modifier.border(3.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(16.dp)) else Modifier)
+                .semantics { this.selected = selected }
                 .clickable(onClick = onClick),
     ) {
         // Background image

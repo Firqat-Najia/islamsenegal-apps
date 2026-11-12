@@ -74,19 +74,7 @@ fun SourateListScreen(
     onBack: () -> Unit,
     viewModel: SourateListViewModel,
     modifier: Modifier = Modifier,
-    favoriteRepository: FavoriteRepository = koinInject(),
-    downloadRepository: DownloadRepository = koinInject(),
-    playerController: AudioPlayerController = koinInject(),
 ) {
-    val pagingItems = viewModel.tracks.collectAsLazyPagingItems()
-    val loadState = pagingItems.loadState
-    val favoriteIds by favoriteRepository.getAllFavoriteIds().collectAsState(initial = emptySet())
-    val activeDownloads by downloadRepository.activeDownloads.collectAsState()
-    val downloadedIds by downloadRepository.downloadedIds.collectAsState()
-    val currentTrack by playerController.currentTrack.collectAsState()
-    val isPlaying by playerController.isPlaying.collectAsState()
-    val ratingController = LocalRatingController.current
-    val scope = rememberCoroutineScope()
     Scaffold(
         topBar = {
             TopAppBar(
@@ -117,87 +105,109 @@ fun SourateListScreen(
         containerColor = Color.Transparent,
         modifier = modifier,
     ) { padding ->
-        RefreshContent(
-            pagingItems = pagingItems,
-            modifier =
-                Modifier
-                    .fillMaxSize()
-                    .background(brush = appBackgroundGradient())
-                    .padding(padding),
-        ) {
-            when {
-                loadState.refresh is androidx.paging.LoadState.Loading && pagingItems.itemCount == 0 -> {
-                    LazyColumn(modifier = Modifier.fillMaxSize().contentWidth()) {
-                        items(8) { ShimmerTrackItem() }
-                    }
-                }
+        SourateListContent(
+            playlistTitle = playlistTitle,
+            viewModel = viewModel,
+            modifier = Modifier.fillMaxSize().background(brush = appBackgroundGradient()).padding(padding),
+        )
+    }
+}
 
-                loadState.refresh is androidx.paging.LoadState.Error && pagingItems.itemCount == 0 -> {
-                    val error = (loadState.refresh as androidx.paging.LoadState.Error).error
-                    ErrorView(
-                        error = error,
-                        onRetry = { pagingItems.retry() },
-                    )
+/** A reciter's tracks: the screen's body, and the detail pane beside the Quran list on wide windows. */
+@Composable
+fun SourateListContent(
+    playlistTitle: String,
+    viewModel: SourateListViewModel,
+    modifier: Modifier = Modifier,
+    favoriteRepository: FavoriteRepository = koinInject(),
+    downloadRepository: DownloadRepository = koinInject(),
+    playerController: AudioPlayerController = koinInject(),
+) {
+    val pagingItems = viewModel.tracks.collectAsLazyPagingItems()
+    val loadState = pagingItems.loadState
+    val favoriteIds by favoriteRepository.getAllFavoriteIds().collectAsState(initial = emptySet())
+    val activeDownloads by downloadRepository.activeDownloads.collectAsState()
+    val downloadedIds by downloadRepository.downloadedIds.collectAsState()
+    val currentTrack by playerController.currentTrack.collectAsState()
+    val isPlaying by playerController.isPlaying.collectAsState()
+    val ratingController = LocalRatingController.current
+    val scope = rememberCoroutineScope()
+    RefreshContent(
+        pagingItems = pagingItems,
+        modifier = modifier,
+    ) {
+        when {
+            loadState.refresh is androidx.paging.LoadState.Loading && pagingItems.itemCount == 0 -> {
+                LazyColumn(modifier = Modifier.fillMaxSize().contentWidth()) {
+                    items(8) { ShimmerTrackItem() }
                 }
+            }
 
-                else -> {
-                    LazyColumn(modifier = Modifier.fillMaxSize().contentWidth()) {
-                        items(
-                            count = pagingItems.itemCount,
-                            key = { index -> index },
-                        ) { index ->
-                            val track = pagingItems[index]
-                            track?.let {
-                                val trackId = it.id ?: 0
-                                val isFav = trackId in favoriteIds
-                                val isCurrentTrack = currentTrack?.id == it.id
-                                val dlState =
-                                    activeDownloads[trackId]
-                                        ?: if (trackId in downloadedIds) {
-                                            DownloadState.Completed
-                                        } else {
-                                            DownloadState.Idle
-                                        }
-                                val audioTrack =
-                                    AudioTrack(
-                                        id = it.id,
-                                        title = it.title,
-                                        audioUrl = it.audioUrl,
-                                        sdAudioUrl = it.sdAudioUrl,
-                                        imageUrl = it.imageUrl,
-                                        duration = it.duration,
-                                    )
-                                SourateItem(
-                                    track = it,
-                                    index = index + 1,
-                                    isFavorite = isFav,
-                                    isCurrentlyPlaying = isCurrentTrack,
-                                    isPlaying = isPlaying && isCurrentTrack,
-                                    downloadState = dlState,
-                                    onClick = {
-                                        val loaded = pagingItems.itemSnapshotList.items
-                                        viewModel.onTrackClicked(loaded, loaded.indexOf(it), playlistTitle)
-                                    },
-                                    onFavoriteClick = {
-                                        scope.launch(Dispatchers.IO) {
-                                            favoriteRepository.toggleFavorite(audioTrack)
-                                        }
-                                        if (!isFav) ratingController.onFavoriteAdded()
-                                    },
-                                    onDownloadClick = {
-                                        downloadRepository.downloadTrack(audioTrack)
-                                    },
-                                    onDeleteDownloadClick = {
-                                        downloadRepository.deleteDownload(trackId)
-                                    },
+            loadState.refresh is androidx.paging.LoadState.Error && pagingItems.itemCount == 0 -> {
+                val error = (loadState.refresh as androidx.paging.LoadState.Error).error
+                ErrorView(
+                    error = error,
+                    onRetry = { pagingItems.retry() },
+                )
+            }
+
+            else -> {
+                LazyColumn(modifier = Modifier.fillMaxSize().contentWidth()) {
+                    items(
+                        count = pagingItems.itemCount,
+                        key = { index -> index },
+                    ) { index ->
+                        val track = pagingItems[index]
+                        track?.let {
+                            val trackId = it.id ?: 0
+                            val isFav = trackId in favoriteIds
+                            val isCurrentTrack = currentTrack?.id == it.id
+                            val dlState =
+                                activeDownloads[trackId]
+                                    ?: if (trackId in downloadedIds) {
+                                        DownloadState.Completed
+                                    } else {
+                                        DownloadState.Idle
+                                    }
+                            val audioTrack =
+                                AudioTrack(
+                                    id = it.id,
+                                    title = it.title,
+                                    audioUrl = it.audioUrl,
+                                    sdAudioUrl = it.sdAudioUrl,
+                                    imageUrl = it.imageUrl,
+                                    duration = it.duration,
                                 )
-                            }
+                            SourateItem(
+                                track = it,
+                                index = index + 1,
+                                isFavorite = isFav,
+                                isCurrentlyPlaying = isCurrentTrack,
+                                isPlaying = isPlaying && isCurrentTrack,
+                                downloadState = dlState,
+                                onClick = {
+                                    val loaded = pagingItems.itemSnapshotList.items
+                                    viewModel.onTrackClicked(loaded, loaded.indexOf(it), playlistTitle)
+                                },
+                                onFavoriteClick = {
+                                    scope.launch(Dispatchers.IO) {
+                                        favoriteRepository.toggleFavorite(audioTrack)
+                                    }
+                                    if (!isFav) ratingController.onFavoriteAdded()
+                                },
+                                onDownloadClick = {
+                                    downloadRepository.downloadTrack(audioTrack)
+                                },
+                                onDeleteDownloadClick = {
+                                    downloadRepository.deleteDownload(trackId)
+                                },
+                            )
                         }
+                    }
 
-                        // Loading more indicator
-                        if (loadState.append is androidx.paging.LoadState.Loading) {
-                            items(3) { ShimmerTrackItem() }
-                        }
+                    // Loading more indicator
+                    if (loadState.append is androidx.paging.LoadState.Loading) {
+                        items(3) { ShimmerTrackItem() }
                     }
                 }
             }

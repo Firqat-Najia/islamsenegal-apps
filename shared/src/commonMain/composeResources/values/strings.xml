@@ -45,6 +45,8 @@
     <string name="back">Retour</string>
     <string name="recently_added">Ajoutés récemment</string>
     <string name="discover_reciters">Découvrir les récitateurs</string>
+    <string name="quran_choose">Choisissez un récitateur pour voir ses pistes</string>
+    <string name="fatawa_choose">Choisissez une catégorie pour voir ses fatawa</string>
 
     <!-- Download feature -->
     <string name="download">Télécharger</string>

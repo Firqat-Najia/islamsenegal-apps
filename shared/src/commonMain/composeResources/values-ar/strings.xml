@@ -45,6 +45,8 @@
     <string name="back">رجوع</string>
     <string name="recently_added">أحدث الإضافات</string>
     <string name="discover_reciters">اكتشف القرّاء</string>
+    <string name="quran_choose">اختر قارئًا لعرض مقاطعه</string>
+    <string name="fatawa_choose">اختر تصنيفًا لعرض فتاواه</string>
     <string name="download">تنزيل</string>
     <string name="downloading">جارٍ التنزيل…</string>
     <string name="downloaded">تم التنزيل</string>

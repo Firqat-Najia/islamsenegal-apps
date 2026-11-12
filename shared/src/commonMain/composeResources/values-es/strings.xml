@@ -44,6 +44,8 @@
     <string name="back">Volver</string>
     <string name="recently_added">Añadidos recientemente</string>
     <string name="discover_reciters">Descubre a los recitadores</string>
+    <string name="quran_choose">Elige un recitador para ver sus pistas</string>
+    <string name="fatawa_choose">Elige una categoría para ver sus fatwas</string>
     <string name="download">Descargar</string>
     <string name="downloading">Descargando…</string>
     <string name="downloaded">Descargado</string>

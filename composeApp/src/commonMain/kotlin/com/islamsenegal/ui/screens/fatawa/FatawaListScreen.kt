@@ -8,23 +8,32 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Forum
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.islamsenegal.shared.Res
+import com.islamsenegal.shared.fatawa_choose
 import com.islamsenegal.shared.tab_fatawa
 import com.islamsenegal.ui.components.common.ErrorView
+import com.islamsenegal.ui.components.common.ListDetail
+import com.islamsenegal.ui.components.common.ListDetailPane
 import com.islamsenegal.ui.components.common.RefreshContent
 import com.islamsenegal.ui.components.common.TopicGridItem
 import com.islamsenegal.ui.components.common.fatawaTagIcon
 import com.islamsenegal.ui.components.shimmer.ShimmerGridItem
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.parameter.parametersOf
 
 @Composable
 fun FatawaListScreen(
@@ -32,9 +41,32 @@ fun FatawaListScreen(
     modifier: Modifier = Modifier,
     viewModel: FatawaListViewModel = koinViewModel(),
 ) {
+    // The category shown beside the list on wide windows: tag id and name.
+    var selected by rememberSaveable { mutableStateOf<Pair<Int, String>?>(null) }
+    ListDetail(
+        selected = selected,
+        onSelectedChange = { selected = it },
+        onOpen = { (id, name) -> onCategoryClick(id, name) },
+        empty = { ErrorView(message = Res.string.fatawa_choose, icon = Icons.Outlined.Forum) },
+        modifier = modifier.fillMaxSize(),
+        list = { listModifier, onItemClick -> FatawaCategoryList(viewModel, selected?.first, onItemClick, listModifier) },
+        detail = { (id, name) ->
+            val category: FatawaDetailsViewModel = koinViewModel(key = "fatawa-$id") { parametersOf(id) }
+            ListDetailPane(name) { FatawaDetailsContent(category, Modifier.fillMaxSize()) }
+        },
+    )
+}
+
+@Composable
+private fun FatawaCategoryList(
+    viewModel: FatawaListViewModel,
+    selectedId: Int?,
+    onItemClick: (Pair<Int, String>) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val uiState by viewModel.uiState.collectAsState()
 
-    Column(modifier = modifier.fillMaxSize()) {
+    Column(modifier = modifier) {
         // Section header
         Text(
             text = stringResource(Res.string.tab_fatawa),
@@ -86,12 +118,8 @@ fun FatawaListScreen(
                                 title = category.title ?: category.name ?: "",
                                 icon = fatawaTagIcon(category.id),
                                 trackCount = category.trackCount,
-                                onClick = {
-                                    onCategoryClick(
-                                        category.id ?: 0,
-                                        category.name ?: category.title ?: "",
-                                    )
-                                },
+                                onClick = { onItemClick((category.id ?: 0) to (category.name ?: category.title ?: "")) },
+                                selected = category.id != null && category.id == selectedId,
                             )
                         }
                     }

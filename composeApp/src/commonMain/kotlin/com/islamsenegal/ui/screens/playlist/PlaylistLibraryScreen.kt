@@ -3,16 +3,12 @@ package com.islamsenegal.ui.screens.playlist
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -31,12 +27,9 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -58,14 +51,11 @@ import com.islamsenegal.shared.retry_text
 import com.islamsenegal.shared.search_no_results
 import com.islamsenegal.ui.app.appBackgroundGradient
 import com.islamsenegal.ui.components.common.ErrorView
+import com.islamsenegal.ui.components.common.ListDetail
 import com.islamsenegal.ui.components.shimmer.ShimmerGridItem
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
-
-// Wide enough for the 360dp list and a detail pane of at least 480dp beside it.
-private val TwoPaneMinWidth = 840.dp
-private val ListPaneWidth = 360.dp
 
 @Composable
 internal fun PlaylistLibraryScreen(
@@ -79,46 +69,22 @@ internal fun PlaylistLibraryScreen(
         topBar = { PlaylistTopBar(stringResource(Res.string.playlist_label), onBack) },
         containerColor = Color.Transparent,
     ) { padding ->
-        BoxWithConstraints(
-            Modifier
-                .fillMaxSize()
-                .background(appBackgroundGradient())
-                .padding(padding),
-        ) {
-            val twoPane = maxWidth >= TwoPaneMinWidth
-            LaunchedEffect(twoPane) {
-                // The window narrowed (rotation, split screen) with a playlist open beside the list: keep it open.
-                if (!twoPane) {
-                    selectedId?.let {
-                        selectedId = null
-                        onPlaylistClick(it)
-                    }
-                }
-            }
-            if (twoPane) {
-                Row(Modifier.fillMaxSize()) {
-                    PlaylistLibraryList(
-                        viewModel = viewModel,
-                        onPlaylistClick = { selectedId = it },
-                        selectedId = selectedId,
-                        modifier = Modifier.width(ListPaneWidth).fillMaxHeight(),
-                    )
-                    VerticalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.2f))
-                    Box(Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.Center) {
-                        when (val id = selectedId) {
-                            null -> ErrorView(message = Res.string.playlist_choose, icon = Icons.Outlined.LibraryMusic)
-                            else ->
-                                key(id) {
-                                    val detail: PlaylistDetailViewModel = koinViewModel(key = "playlist-$id") { parametersOf(id) }
-                                    PlaylistDetailContent(id, detail, Modifier.fillMaxSize())
-                                }
-                        }
-                    }
-                }
-            } else {
-                PlaylistLibraryList(viewModel, onPlaylistClick, Modifier.fillMaxSize())
-            }
-        }
+        ListDetail(
+            selected = selectedId,
+            onSelectedChange = { selectedId = it },
+            onOpen = onPlaylistClick,
+            empty = { ErrorView(message = Res.string.playlist_choose, icon = Icons.Outlined.LibraryMusic) },
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .background(appBackgroundGradient())
+                    .padding(padding),
+            list = { listModifier, onItemClick -> PlaylistLibraryList(viewModel, onItemClick, listModifier, selectedId) },
+            detail = { id ->
+                val detail: PlaylistDetailViewModel = koinViewModel(key = "playlist-$id") { parametersOf(id) }
+                PlaylistDetailContent(id, detail, Modifier.fillMaxSize())
+            },
+        )
     }
 }
 

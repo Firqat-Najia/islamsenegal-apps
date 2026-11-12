@@ -1,6 +1,7 @@
 package com.islamsenegal.ui.components.common
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -21,6 +22,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -39,6 +42,7 @@ fun TopicGridItem(
     trackCount: Int?,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    selected: Boolean = false,
 ) {
     val extended = AppTheme.extendedColors
 
@@ -49,6 +53,8 @@ fun TopicGridItem(
                 .aspectRatio(1.1f)
                 .clip(RoundedCornerShape(16.dp))
                 .background(extended.cardBackground)
+                .then(if (selected) Modifier.border(2.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(16.dp)) else Modifier)
+                .semantics { this.selected = selected }
                 .clickable(onClick = onClick)
                 .padding(12.dp),
         horizontalAlignment = Alignment.CenterHorizontally,

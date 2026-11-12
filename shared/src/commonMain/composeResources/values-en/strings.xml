@@ -44,6 +44,8 @@
     <string name="back">Back</string>
     <string name="recently_added">Recently added</string>
     <string name="discover_reciters">Discover reciters</string>
+    <string name="quran_choose">Choose a reciter to see their tracks</string>
+    <string name="fatawa_choose">Choose a category to see its fatawa</string>
     <string name="download">Download</string>
     <string name="downloading">Downloading…</string>
     <string name="downloaded">Downloaded</string>

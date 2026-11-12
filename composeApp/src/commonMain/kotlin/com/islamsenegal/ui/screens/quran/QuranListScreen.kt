@@ -7,21 +7,33 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.LibraryMusic
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import app.cash.paging.compose.collectAsLazyPagingItems
 import com.islamsenegal.shared.Res
 import com.islamsenegal.shared.discover_reciters
+import com.islamsenegal.shared.quran_choose
 import com.islamsenegal.ui.components.common.ErrorView
+import com.islamsenegal.ui.components.common.ListDetail
+import com.islamsenegal.ui.components.common.ListDetailPane
 import com.islamsenegal.ui.components.common.PlaylistGridItem
 import com.islamsenegal.ui.components.common.RefreshContent
 import com.islamsenegal.ui.components.shimmer.ShimmerGridItem
+import com.islamsenegal.ui.screens.sourate.SourateListContent
+import com.islamsenegal.ui.screens.sourate.SourateListViewModel
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.parameter.parametersOf
 
 @Composable
 fun QuranListScreen(
@@ -29,10 +41,33 @@ fun QuranListScreen(
     modifier: Modifier = Modifier,
     viewModel: QuranListViewModel = koinViewModel(),
 ) {
+    // The reciter shown beside the list on wide windows: playlist id and title.
+    var selected by rememberSaveable { mutableStateOf<Pair<Int, String>?>(null) }
+    ListDetail(
+        selected = selected,
+        onSelectedChange = { selected = it },
+        onOpen = { (id, title) -> onPlaylistClick(id, title) },
+        empty = { ErrorView(message = Res.string.quran_choose, icon = Icons.Outlined.LibraryMusic) },
+        modifier = modifier.fillMaxSize(),
+        list = { listModifier, onItemClick -> QuranReciterList(viewModel, selected?.first, onItemClick, listModifier) },
+        detail = { (id, title) ->
+            val reciter: SourateListViewModel = koinViewModel(key = "sourate-$id") { parametersOf(id) }
+            ListDetailPane(title) { SourateListContent(title, reciter, Modifier.fillMaxSize()) }
+        },
+    )
+}
+
+@Composable
+private fun QuranReciterList(
+    viewModel: QuranListViewModel,
+    selectedId: Int?,
+    onItemClick: (Pair<Int, String>) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val pagingItems = viewModel.quranReciters.collectAsLazyPagingItems()
     val loadState = pagingItems.loadState
 
-    Column(modifier = modifier.fillMaxSize()) {
+    Column(modifier = modifier) {
         // Section header
         Text(
             text = stringResource(Res.string.discover_reciters),
@@ -82,12 +117,8 @@ fun QuranListScreen(
                             playlist?.let {
                                 PlaylistGridItem(
                                     playlist = it,
-                                    onClick = {
-                                        onPlaylistClick(
-                                            it.id ?: 0,
-                                            it.title ?: it.name ?: "",
-                                        )
-                                    },
+                                    onClick = { onItemClick((it.id ?: 0) to (it.title ?: it.name ?: "")) },
+                                    selected = it.id != null && it.id == selectedId,
                                 )
                             }
                         }
