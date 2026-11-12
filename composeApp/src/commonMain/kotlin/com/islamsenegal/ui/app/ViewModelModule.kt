@@ -1,9 +1,5 @@
 package com.islamsenegal.ui.app
 
-import com.islamsenegal.ui.screens.author.AuthorListViewModel
-import com.islamsenegal.ui.screens.author.AuthorTracksViewModel
-import com.islamsenegal.ui.screens.category.CategoryListViewModel
-import com.islamsenegal.ui.screens.category.CategoryTracksViewModel
 import com.islamsenegal.ui.screens.downloads.DownloadsViewModel
 import com.islamsenegal.ui.screens.fatawa.FatawaDetailsViewModel
 import com.islamsenegal.ui.screens.fatawa.FatawaListViewModel
@@ -33,8 +29,4 @@ val viewModelModule =
         viewModel { FavoritesViewModel(get(), get()) }
         viewModel { DownloadsViewModel(get(), get()) }
         viewModel { SearchViewModel(get(), get()) }
-        viewModel { AuthorListViewModel(get()) }
-        viewModel { params -> AuthorTracksViewModel(params.get(), get(), get()) }
-        viewModel { CategoryListViewModel(get()) }
-        viewModel { params -> CategoryTracksViewModel(params.get(), get(), get()) }
     }

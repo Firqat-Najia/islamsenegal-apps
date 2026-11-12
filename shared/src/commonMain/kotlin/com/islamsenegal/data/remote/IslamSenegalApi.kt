@@ -1,8 +1,6 @@
 package com.islamsenegal.data.remote
 
 import com.islamsenegal.data.models.AudioTrack
-import com.islamsenegal.data.models.Author
-import com.islamsenegal.data.models.Category
 import com.islamsenegal.data.models.PaginatedResponse
 import com.islamsenegal.data.models.PlayablePlaylist
 import com.islamsenegal.data.models.Playlist
@@ -27,42 +25,6 @@ open class IslamSenegalApi(
     companion object {
         const val DEFAULT_BASE_URL = "https://app.islamsenegal.com/api/"
         private const val TOTAL_PAGES_HEADER = "X-IS-TotalPages"
-    }
-
-    // --- Authors ---
-
-    open suspend fun fetchAuthors(page: Int): PaginatedResponse<Author> {
-        val response: HttpResponse =
-            client.get("${baseUrl}author/") {
-                parameter("page", page)
-            }
-        return paginatedResponse(response, page)
-    }
-
-    open suspend fun fetchTracksByAuthor(
-        authorId: Int,
-        page: Int,
-    ): PaginatedResponse<AudioTrack> {
-        val response: HttpResponse =
-            client.get("${baseUrl}track/author/$authorId") {
-                parameter("page", page)
-            }
-        return paginatedResponse(response, page)
-    }
-
-    // --- Categories ---
-
-    open suspend fun fetchCategories(): List<Category> = client.get("${baseUrl}category").body()
-
-    open suspend fun fetchTracksByCategory(
-        categoryId: Int,
-        page: Int,
-    ): PaginatedResponse<AudioTrack> {
-        val response: HttpResponse =
-            client.get("${baseUrl}track/category/$categoryId") {
-                parameter("page", page)
-            }
-        return paginatedResponse(response, page)
     }
 
     // --- Single track ---

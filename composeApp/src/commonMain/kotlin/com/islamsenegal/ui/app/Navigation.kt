@@ -48,22 +48,4 @@ sealed class Screen(
     data object Downloads : Screen("downloads")
 
     data object Search : Screen("search")
-
-    data object AuthorList : Screen("authors")
-
-    data object AuthorTracks : Screen("author/{authorId}/{authorName}") {
-        fun createRoute(
-            authorId: Int,
-            authorName: String,
-        ) = "author/$authorId/${authorName.replace("/", "|")}"
-    }
-
-    data object CategoryList : Screen("categories")
-
-    data object CategoryTracks : Screen("category/{categoryId}/{categoryName}") {
-        fun createRoute(
-            categoryId: Int,
-            categoryName: String,
-        ) = "category/$categoryId/${categoryName.replace("/", "|")}"
-    }
 }

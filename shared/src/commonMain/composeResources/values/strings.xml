@@ -90,8 +90,6 @@
     <string name="share_app_message">Découvrez Islam Sénégal, l'application pour les conférences islamiques, le Coran et les Fatawa.\n\nAndroid : https://play.google.com/store/apps/details?id=islam.senegal\niOS : https://apps.apple.com/app/islam-senegal/id6478439498</string>
 
     <!-- Authors & Categories -->
-    <string name="tab_authors">Conférenciers</string>
-    <string name="tab_categories">Catégories</string>
 
     <!-- Favorite labels -->
     <string name="add_to_favorites">Ajouter aux favoris</string>
