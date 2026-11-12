@@ -26,7 +26,7 @@ val viewModelModule =
         viewModel { params -> FatawaDetailsViewModel(params.get(), get(), get()) }
         viewModel { params -> PostDetailViewModel(params.get(), get(), get()) }
         viewModel { FavoritesViewModel(get(), get()) }
-        viewModel { HistoryViewModel(get(), get(), get()) }
+        viewModel { HistoryViewModel(get(), get()) }
         viewModel { DownloadsViewModel(get(), get()) }
         viewModel { SearchViewModel(get(), get()) }
     }

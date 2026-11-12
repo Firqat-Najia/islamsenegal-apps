@@ -108,4 +108,7 @@
     <string name="playlist_show_less">عرض أقل</string>
     <string name="playlist_search_hint">البحث في قوائم التشغيل</string>
     <string name="playlist_clear_search">مسح البحث</string>
+    <string name="history_needs_connection">يحتاج هذا المقطع إلى اتصال بالإنترنت. اتصل وأعد المحاولة.</string>
+    <string name="history_unavailable">لم يعد هذا المقطع متاحًا في الفهرس.</string>
+    <string name="history_temporary_error">تعذّر تشغيل هذا المقطع الآن. أعد المحاولة.</string>
 </resources>

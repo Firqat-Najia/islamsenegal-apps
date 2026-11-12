@@ -28,7 +28,7 @@ open class IslamSenegalApi(
 
     // --- Single track ---
 
-    open suspend fun fetchTrack(id: Int): AudioTrack = client.get("${baseUrl}track/$id").body()
+    open suspend fun fetchTrack(id: Int): AudioTrack = client.get("${baseUrl}track/$id") { expectSuccess = true }.body()
 
     // --- Notification token ---
 

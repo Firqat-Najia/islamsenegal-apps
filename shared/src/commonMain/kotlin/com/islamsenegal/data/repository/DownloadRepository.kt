@@ -6,6 +6,8 @@ import com.islamsenegal.data.models.AudioTrack
 import com.islamsenegal.db.IslamSenegalDatabase
 import com.islamsenegal.platform.FileStorage
 import com.islamsenegal.player.AudioQualitySettings
+import com.islamsenegal.player.PlayerTrack
+import com.islamsenegal.player.plainDescription
 import com.islamsenegal.player.selectAudioSource
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -61,6 +63,19 @@ class DownloadRepository(
     fun isDownloaded(id: Int): Boolean = queries.isDownloaded(id.toLong()).executeAsOne()
 
     fun getLocalFilePath(id: Int): String? = queries.getLocalFilePath(id.toLong()).executeAsOneOrNull()
+
+    fun getDownloadedTrack(id: Int): PlayerTrack? =
+        queries.selectDownloadById(id.toLong()).executeAsOneOrNull()?.let {
+            PlayerTrack(
+                id = id,
+                title = it.title.orEmpty(),
+                artist = it.authorName.orEmpty(),
+                audioUrl = it.localFilePath,
+                artworkUrl = it.imageUrl ?: it.authorPhoto,
+                durationMs = it.duration ?: 0L,
+                description = plainDescription(it.description),
+            )
+        }
 
     fun downloadTrack(track: AudioTrack) {
         val trackId = track.id ?: return

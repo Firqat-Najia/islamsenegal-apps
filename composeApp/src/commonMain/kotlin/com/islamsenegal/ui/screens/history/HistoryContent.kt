@@ -29,10 +29,13 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.islamsenegal.db.ListeningHistory
+import com.islamsenegal.history.HistoryReplayError
 import com.islamsenegal.shared.Res
+import com.islamsenegal.shared.history_needs_connection
+import com.islamsenegal.shared.history_temporary_error
+import com.islamsenegal.shared.history_unavailable
 import com.islamsenegal.shared.recently_listened
 import com.islamsenegal.shared.see_all
-import com.islamsenegal.shared.track_link_error
 import com.islamsenegal.ui.screens.playlist.PlaylistArtwork
 import org.jetbrains.compose.resources.stringResource
 
@@ -105,9 +108,19 @@ private fun HistoryLabels(entry: ListeningHistory) {
 @Composable
 internal fun HistorySnackbar(viewModel: HistoryViewModel) {
     val state = remember { SnackbarHostState() }
-    val message = stringResource(Res.string.track_link_error)
-    LaunchedEffect(viewModel, message) {
-        viewModel.replayErrors.collect { state.showSnackbar(message) }
+    val connectionMessage = stringResource(Res.string.history_needs_connection)
+    val unavailableMessage = stringResource(Res.string.history_unavailable)
+    val temporaryMessage = stringResource(Res.string.history_temporary_error)
+    LaunchedEffect(viewModel, connectionMessage, unavailableMessage, temporaryMessage) {
+        viewModel.replayErrors.collect { error ->
+            state.showSnackbar(
+                when (error) {
+                    HistoryReplayError.NEEDS_CONNECTION -> connectionMessage
+                    HistoryReplayError.UNAVAILABLE -> unavailableMessage
+                    HistoryReplayError.TEMPORARY -> temporaryMessage
+                },
+            )
+        }
     }
     SnackbarHost(state)
 }

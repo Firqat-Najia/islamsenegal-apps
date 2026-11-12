@@ -101,4 +101,7 @@
     <string name="playlist_show_less">Mostrar menos</string>
     <string name="playlist_search_hint">Buscar playlists</string>
     <string name="playlist_clear_search">Borrar búsqueda</string>
+    <string name="history_needs_connection">Este audio necesita conexión. Conéctate e inténtalo de nuevo.</string>
+    <string name="history_unavailable">Este audio ya no está disponible en el catálogo.</string>
+    <string name="history_temporary_error">No se puede reproducir este audio ahora. Inténtalo de nuevo.</string>
 </resources>

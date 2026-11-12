@@ -11,12 +11,15 @@ import com.islamsenegal.data.repository.PlaylistRepository
 import com.islamsenegal.data.repository.PostRepository
 import com.islamsenegal.data.repository.TrackRepository
 import com.islamsenegal.db.IslamSenegalDatabase
+import com.islamsenegal.history.HistoryReplay
 import com.islamsenegal.history.ListeningHistoryRecorder
 import com.islamsenegal.history.ListeningHistoryRepository
 import com.islamsenegal.links.TrackShareFormatter
 import com.islamsenegal.links.WebTrackResolver
+import com.islamsenegal.platform.FileStorage
 import com.islamsenegal.player.AudioPlayerController
 import com.islamsenegal.player.AudioQualitySettings
+import com.islamsenegal.player.toPlayerTrack
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -40,6 +43,18 @@ val commonModule =
         single { PostRepository(get()) }
         single { FavoriteRepository(get()) }
         single { ListeningHistoryRepository(get()) }
+        single {
+            val downloads = get<DownloadRepository>()
+            val files = get<FileStorage>()
+            val tracks = get<TrackRepository>()
+            val player = get<AudioPlayerController>()
+            HistoryReplay(
+                getDownload = { withContext(Dispatchers.IO) { downloads.getDownloadedTrack(it) } },
+                fileExists = files::fileExists,
+                fetchTrack = { tracks.getTrack(it).toPlayerTrack() },
+                loadTrack = { player.loadTrack(it) },
+            )
+        }
         single(createdAtStart = true) {
             val repository = get<ListeningHistoryRepository>()
             ListeningHistoryRecorder(record = { track, listenedAt ->

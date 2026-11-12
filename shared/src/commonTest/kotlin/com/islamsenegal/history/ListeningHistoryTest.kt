@@ -1,16 +1,31 @@
 package com.islamsenegal.history
 
 import app.cash.sqldelight.db.SqlDriver
+import com.islamsenegal.data.remote.IslamSenegalApi
+import com.islamsenegal.data.repository.TrackRepository
 import com.islamsenegal.db.IslamSenegalDatabase
 import com.islamsenegal.player.PlaybackObservation
 import com.islamsenegal.player.PlayerTrack
+import com.islamsenegal.player.toPlayerTrack
+import io.ktor.client.HttpClient
+import io.ktor.client.engine.mock.MockEngine
+import io.ktor.client.engine.mock.respond
+import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
+import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpStatusCode
+import io.ktor.http.headersOf
+import io.ktor.serialization.kotlinx.json.json
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import kotlinx.io.IOException
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 expect fun historyTestDriver(): SqlDriver
@@ -263,6 +278,97 @@ class ListeningHistoryTest {
         }
     }
 
+    @Test
+    fun replayUsesDownloadWithoutCatalogueEvenWhenOffline() =
+        runTest {
+            scenario {
+                repository.record(track(1), 123)
+                download = track(1).copy(audioUrl = "/downloads/1.mp3")
+                offline = true
+                assertNull(replay())
+                assertEquals(0, lookups)
+                assertEquals(listOf(download), loaded)
+                assertEquals("Track 1", rows().single().title)
+            }
+        }
+
+    @Test
+    fun missingLocalFileFallsBackToCatalogueAndSingleTrackPlayback() =
+        runTest {
+            scenario {
+                download = track(1).copy(audioUrl = "/missing.mp3")
+                localFileExists = false
+                assertNull(replay())
+                assertEquals(1, lookups)
+                assertEquals(listOf("https://audio/1"), loaded.map { it.audioUrl })
+            }
+        }
+
+    @Test
+    fun offlineReplayKeepsSavedRowAndCanRetryOnline() =
+        runTest {
+            scenario {
+                repository.record(track(1), 123)
+                offline = true
+                assertEquals(HistoryReplayError.NEEDS_CONNECTION, replay())
+                assertTrue(loaded.isEmpty())
+                assertEquals("Speaker", rows().single().speaker)
+                offline = false
+                assertNull(replay())
+                assertEquals(1, loaded.size)
+                repository.remove(1)
+                assertTrue(rows().isEmpty())
+            }
+        }
+
+    @Test
+    fun onlyConfirmedNotFoundIsUnavailableAndRowStaysRemovable() =
+        runTest {
+            scenario {
+                repository.record(track(1), 123)
+                status = HttpStatusCode.NotFound
+                assertEquals(HistoryReplayError.UNAVAILABLE, replay())
+                assertTrue(loaded.isEmpty())
+                assertEquals("Track 1", rows().single().title)
+                repository.remove(1)
+                assertTrue(rows().isEmpty())
+            }
+        }
+
+    @Test
+    fun transientServiceAndMalformedResponsesKeepRowAndAllowRetry() =
+        runTest {
+            scenario {
+                repository.record(track(1), 123)
+                for (failure in listOf(HttpStatusCode.InternalServerError, HttpStatusCode.ServiceUnavailable, HttpStatusCode.Forbidden)) {
+                    status = failure
+                    assertEquals(HistoryReplayError.TEMPORARY, replay())
+                    assertEquals("Track 1", rows().single().title)
+                }
+                status = HttpStatusCode.OK
+                body = "invalid json"
+                assertEquals(HistoryReplayError.TEMPORARY, replay())
+                body = trackJson
+                assertNull(replay())
+                assertEquals(1, loaded.size)
+                repository.remove(1)
+                assertTrue(rows().isEmpty())
+            }
+        }
+
+    @Test
+    fun cancelledReplayDoesNotLoadTrackOrReportAnError() =
+        runTest {
+            val replay =
+                HistoryReplay(
+                    getDownload = { throw CancellationException() },
+                    fileExists = { true },
+                    fetchTrack = { error("Unexpected lookup") },
+                    loadTrack = { error("Unexpected playback") },
+                )
+            assertFailsWith<CancellationException> { replay.play(1) }
+        }
+
     private class Harness(
         val scope: TestScope,
         val repository: ListeningHistoryRepository,
@@ -272,6 +378,36 @@ class ListeningHistoryTest {
         private var current = track(1)
         private var duration = 60_000L
         private val events = MutableSharedFlow<PlaybackObservation>(extraBufferCapacity = 64)
+        var download: PlayerTrack? = null
+        var localFileExists = true
+        var offline = false
+        var status = HttpStatusCode.OK
+        val trackJson = """{"id":1,"title":"Track 1","audio_url":"https://audio/1"}"""
+        var body = trackJson
+        var lookups = 0
+        val loaded = mutableListOf<PlayerTrack>()
+
+        suspend fun replay(): HistoryReplayError? {
+            val client =
+                HttpClient(
+                    MockEngine {
+                        lookups++
+                        if (offline) throw IOException("Offline")
+                        respond(body, status, headersOf(HttpHeaders.ContentType, "application/json"))
+                    },
+                ) { install(ContentNegotiation) { json() } }
+            try {
+                val tracks = TrackRepository(IslamSenegalApi(client))
+                return HistoryReplay(
+                    getDownload = { download },
+                    fileExists = { localFileExists },
+                    fetchTrack = { tracks.getTrack(it).toPlayerTrack() },
+                    loadTrack = { loaded.add(it) },
+                ).play(1)
+            } finally {
+                client.close()
+            }
+        }
 
         suspend fun rows() = repository.observe().first()
 

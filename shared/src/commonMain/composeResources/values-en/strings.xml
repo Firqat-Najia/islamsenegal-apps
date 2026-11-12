@@ -99,4 +99,7 @@
     <string name="playlist_show_less">Show less</string>
     <string name="playlist_search_hint">Search playlists</string>
     <string name="playlist_clear_search">Clear search</string>
+    <string name="history_needs_connection">This audio needs a connection. Connect and try again.</string>
+    <string name="history_unavailable">This audio is no longer available in the catalogue.</string>
+    <string name="history_temporary_error">Unable to play this audio right now. Try again.</string>
 </resources>
