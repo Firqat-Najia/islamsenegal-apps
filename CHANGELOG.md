@@ -1,5 +1,29 @@
 # Changelog
 
+## [2.8.0](https://github.com/Firqat-Najia/islamsenegal/compare/mobile-v2.7.0...mobile-v2.8.0) (2026-11-12)
+
+
+### Features
+
+* **mobile:** adapt layouts for tablets and landscape ([#334](https://github.com/Firqat-Najia/islamsenegal/issues/334)) ([fb5bb26](https://github.com/Firqat-Najia/islamsenegal/commit/fb5bb266b7ec50d7320f4b9a409d65994592cfc6))
+* **mobile:** add mini-player track swipes ([#326](https://github.com/Firqat-Najia/islamsenegal/issues/326)) ([05526a5](https://github.com/Firqat-Najia/islamsenegal/commit/05526a5e271566f0b442c5f9682df00b3b3e26e3))
+* **mobile:** follow system appearance from Settings ([#342](https://github.com/Firqat-Najia/islamsenegal/issues/342)) ([05ede49](https://github.com/Firqat-Najia/islamsenegal/commit/05ede495e611ffe1310b09968e0f24ff6043aa25))
+* **mobile:** move Downloads from Settings into the Library ([#351](https://github.com/Firqat-Najia/islamsenegal/issues/351)) ([2e8027f](https://github.com/Firqat-Najia/islamsenegal/commit/2e8027f38cb5d41be91aabe51444113f19fe48e8))
+* **mobile:** record and replay recently listened tracks ([#350](https://github.com/Firqat-Najia/islamsenegal/issues/350)) ([c613663](https://github.com/Firqat-Najia/islamsenegal/commit/c61366333a85be306c8905054929ef3eb6911903))
+* **mobile:** replay history from downloads and explain failures ([#352](https://github.com/Firqat-Najia/islamsenegal/issues/352)) ([88cc43c](https://github.com/Firqat-Najia/islamsenegal/commit/88cc43cb35753de7628ca2279927d9ac7c3ed234))
+* **mobile:** share playlist detail with Quran ([#343](https://github.com/Firqat-Najia/islamsenegal/issues/343)) ([a9c82b0](https://github.com/Firqat-Najia/islamsenegal/commit/a9c82b011b143a28e5ffaddb7490a13b9c7ae3c1))
+* **mobile:** show a playlist beside the library on wide windows ([#338](https://github.com/Firqat-Najia/islamsenegal/issues/338)) ([dc40373](https://github.com/Firqat-Najia/islamsenegal/commit/dc40373bd920c2e0033416c15f8ac98d59f747c6))
+* **mobile:** show a reciter or fatawa category beside its list on wide windows ([#339](https://github.com/Firqat-Najia/islamsenegal/issues/339)) ([c53ce02](https://github.com/Firqat-Najia/islamsenegal/commit/c53ce02244ed55438770530739ce688a53291009))
+* **mobile:** slide player pages between tracks ([#331](https://github.com/Firqat-Najia/islamsenegal/issues/331)) ([b1e1880](https://github.com/Firqat-Najia/islamsenegal/commit/b1e1880e4c7c8b9006351982e399dfaed5189749))
+
+
+### Bug Fixes
+
+* **mobile:** clarify offline audio download states ([#353](https://github.com/Firqat-Najia/islamsenegal/issues/353)) ([5d0112c](https://github.com/Firqat-Najia/islamsenegal/commit/5d0112cf83611206c9e77840c0df88f3d9efe150))
+* **mobile:** harden contrast, theming and copy on onboarding, photos and favorites ([#336](https://github.com/Firqat-Najia/islamsenegal/issues/336)) ([2262131](https://github.com/Firqat-Najia/islamsenegal/commit/2262131c7a427773ed4a7ea5a1675d9f2c70b352))
+* **mobile:** pause iOS release builds ([#356](https://github.com/Firqat-Najia/islamsenegal/issues/356)) ([1325f8f](https://github.com/Firqat-Najia/islamsenegal/commit/1325f8f7bcc0f16ba8d62eef2ed2eef804232134))
+* **mobile:** raise muted icon and hint text contrast ([#333](https://github.com/Firqat-Najia/islamsenegal/issues/333)) ([321a30c](https://github.com/Firqat-Najia/islamsenegal/commit/321a30c14cf99c6e6b50f53dd77472bc117b9161))
+
 ## [2.7.0](https://github.com/Firqat-Najia/islamsenegal/compare/mobile-v2.6.0...mobile-v2.7.0) (2026-11-11)
 
 
