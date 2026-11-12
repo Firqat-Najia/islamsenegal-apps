@@ -72,6 +72,7 @@ import com.islamsenegal.shared.share_app_message
 import com.islamsenegal.ui.app.AppTheme
 import com.islamsenegal.ui.app.LocalThemeController
 import com.islamsenegal.ui.app.appBackgroundGradient
+import com.islamsenegal.ui.components.common.contentWidth
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 
@@ -169,6 +170,7 @@ fun SettingsScreen(
                 modifier =
                     Modifier
                         .fillMaxSize()
+                        .contentWidth()
                         .verticalScroll(rememberScrollState())
                         .padding(16.dp),
             ) {

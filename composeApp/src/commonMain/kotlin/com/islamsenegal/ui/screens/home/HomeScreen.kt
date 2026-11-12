@@ -2,8 +2,15 @@ package com.islamsenegal.ui.screens.home
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -24,7 +31,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -37,6 +48,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import app.cash.paging.compose.collectAsLazyPagingItems
@@ -58,6 +70,7 @@ import com.islamsenegal.ui.screens.playlist.HomePlaylistSection
 import com.islamsenegal.ui.screens.playlist.HomePlaylistsViewModel
 import com.islamsenegal.ui.screens.postlist.PostListScreen
 import com.islamsenegal.ui.screens.quran.QuranListScreen
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
@@ -80,187 +93,193 @@ fun HomeScreen(
     var selectedTab by rememberSaveable { mutableIntStateOf(0) }
     val extended = AppTheme.extendedColors
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = {
-                    Text(
-                        text = stringResource(Res.string.app_name),
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary,
+    // Window size, not device model: a tablet in split screen gets the phone bar back.
+    BoxWithConstraints(modifier) {
+        val useRail = maxWidth >= 600.dp
+        val railFreeSides = WindowInsetsSides.Vertical + WindowInsetsSides.End
+        Row(Modifier.fillMaxSize()) {
+            if (useRail) {
+                HomeNavigationRail(selectedTab = selectedTab, onSelect = { selectedTab = it })
+            }
+            Scaffold(
+                topBar = {
+                    TopAppBar(
+                        title = {
+                            Text(
+                                text = stringResource(Res.string.app_name),
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.primary,
+                            )
+                        },
+                        actions = {
+                            IconButton(onClick = onSearchClick) {
+                                Icon(
+                                    imageVector = Icons.Default.Search,
+                                    contentDescription = stringResource(Res.string.search),
+                                    tint = extended.textSecondary,
+                                )
+                            }
+                            IconButton(onClick = onSettingsClick) {
+                                Icon(
+                                    imageVector = Icons.Default.Settings,
+                                    contentDescription = stringResource(Res.string.settings),
+                                    tint = extended.textSecondary,
+                                )
+                            }
+                        },
+                        colors =
+                            TopAppBarDefaults.topAppBarColors(
+                                containerColor = Color.Transparent,
+                            ),
+                        // The rail already keeps clear of the start-side system bars.
+                        windowInsets = if (useRail) TopAppBarDefaults.windowInsets.only(railFreeSides) else TopAppBarDefaults.windowInsets,
                     )
                 },
-                actions = {
-                    IconButton(onClick = onSearchClick) {
-                        Icon(
-                            imageVector = Icons.Default.Search,
-                            contentDescription = stringResource(Res.string.search),
-                            tint = extended.textSecondary,
+                bottomBar = {
+                    Column {
+                        MiniPlayerBar(
+                            playerController = playerController,
+                            onExpandClick = onExpandPlayerClick,
+                            windowInsets = if (useRail) WindowInsets.navigationBars.only(railFreeSides) else WindowInsets(0),
                         )
-                    }
-                    IconButton(onClick = onSettingsClick) {
-                        Icon(
-                            imageVector = Icons.Default.Settings,
-                            contentDescription = stringResource(Res.string.settings),
-                            tint = extended.textSecondary,
-                        )
+                        if (!useRail) {
+                            HomeNavigationBar(selectedTab = selectedTab, onSelect = { selectedTab = it })
+                        }
                     }
                 },
-                colors =
-                    TopAppBarDefaults.topAppBarColors(
-                        containerColor = Color.Transparent,
-                    ),
-            )
-        },
-        bottomBar = {
-            Column {
-                MiniPlayerBar(
-                    playerController = playerController,
-                    onExpandClick = onExpandPlayerClick,
-                )
-                NavigationBar(
-                    containerColor = MaterialTheme.colorScheme.surface,
-                    tonalElevation = 0.dp,
+                containerColor = Color.Transparent,
+                contentWindowInsets =
+                    if (useRail) ScaffoldDefaults.contentWindowInsets.only(railFreeSides) else ScaffoldDefaults.contentWindowInsets,
+                modifier = Modifier.weight(1f),
+            ) { padding ->
+                Box(
                     modifier =
                         Modifier
-                            .shadow(
-                                elevation = 8.dp,
-                                shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
-                            ).clip(RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)),
+                            .fillMaxSize()
+                            .background(brush = appBackgroundGradient())
+                            .padding(padding),
                 ) {
-                    NavigationBarItem(
-                        selected = selectedTab == 0,
-                        onClick = { selectedTab = 0 },
-                        icon = {
-                            Icon(
-                                imageVector = if (selectedTab == 0) Icons.Filled.Home else Icons.Outlined.Home,
-                                contentDescription = stringResource(Res.string.tab_home),
+                    when (selectedTab) {
+                        0 -> {
+                            val playlistsViewModel: HomePlaylistsViewModel = koinViewModel()
+                            val promotions = playlistsViewModel.promotions.collectAsLazyPagingItems()
+                            PostListScreen(
+                                playlistSection = { HomePlaylistSection(promotions, onPlaylistsClick, onPlaylistLibraryItemClick) },
+                                onRefreshPlaylists = promotions::refresh,
                             )
-                        },
-                        label = {
-                            Text(
-                                stringResource(Res.string.tab_home),
-                                fontWeight = if (selectedTab == 0) FontWeight.SemiBold else FontWeight.Normal,
-                            )
-                        },
-                        alwaysShowLabel = true,
-                        colors =
-                            NavigationBarItemDefaults.colors(
-                                selectedIconColor = MaterialTheme.colorScheme.primary,
-                                selectedTextColor = MaterialTheme.colorScheme.primary,
-                                indicatorColor = extended.tealSurface,
-                                unselectedIconColor = extended.textSecondary,
-                                unselectedTextColor = extended.textSecondary,
-                            ),
-                    )
-                    NavigationBarItem(
-                        selected = selectedTab == 1,
-                        onClick = { selectedTab = 1 },
-                        icon = {
-                            Icon(
-                                imageVector =
-                                    if (selectedTab ==
-                                        1
-                                    ) {
-                                        Icons.AutoMirrored.Filled.MenuBook
-                                    } else {
-                                        Icons.AutoMirrored.Outlined.MenuBook
-                                    },
-                                contentDescription = stringResource(Res.string.tab_quran),
-                            )
-                        },
-                        label = {
-                            Text(
-                                stringResource(Res.string.tab_quran),
-                                fontWeight = if (selectedTab == 1) FontWeight.SemiBold else FontWeight.Normal,
-                            )
-                        },
-                        alwaysShowLabel = true,
-                        colors =
-                            NavigationBarItemDefaults.colors(
-                                selectedIconColor = MaterialTheme.colorScheme.primary,
-                                selectedTextColor = MaterialTheme.colorScheme.primary,
-                                indicatorColor = extended.tealSurface,
-                                unselectedIconColor = extended.textSecondary,
-                                unselectedTextColor = extended.textSecondary,
-                            ),
-                    )
-                    NavigationBarItem(
-                        selected = selectedTab == 2,
-                        onClick = { selectedTab = 2 },
-                        icon = {
-                            Icon(
-                                imageVector = if (selectedTab == 2) Icons.Filled.QuestionAnswer else Icons.Outlined.QuestionAnswer,
-                                contentDescription = stringResource(Res.string.tab_fatawa),
-                            )
-                        },
-                        label = {
-                            Text(
-                                stringResource(Res.string.tab_fatawa),
-                                fontWeight = if (selectedTab == 2) FontWeight.SemiBold else FontWeight.Normal,
-                            )
-                        },
-                        alwaysShowLabel = true,
-                        colors =
-                            NavigationBarItemDefaults.colors(
-                                selectedIconColor = MaterialTheme.colorScheme.primary,
-                                selectedTextColor = MaterialTheme.colorScheme.primary,
-                                indicatorColor = extended.tealSurface,
-                                unselectedIconColor = extended.textSecondary,
-                                unselectedTextColor = extended.textSecondary,
-                            ),
-                    )
-                    NavigationBarItem(
-                        selected = selectedTab == 3,
-                        onClick = { selectedTab = 3 },
-                        icon = {
-                            Icon(
-                                imageVector = if (selectedTab == 3) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
-                                contentDescription = stringResource(Res.string.tab_favorites),
-                            )
-                        },
-                        label = {
-                            Text(
-                                stringResource(Res.string.tab_favorites),
-                                fontWeight = if (selectedTab == 3) FontWeight.SemiBold else FontWeight.Normal,
-                            )
-                        },
-                        alwaysShowLabel = true,
-                        colors =
-                            NavigationBarItemDefaults.colors(
-                                selectedIconColor = MaterialTheme.colorScheme.primary,
-                                selectedTextColor = MaterialTheme.colorScheme.primary,
-                                indicatorColor = extended.tealSurface,
-                                unselectedIconColor = extended.textSecondary,
-                                unselectedTextColor = extended.textSecondary,
-                            ),
-                    )
+                        }
+                        1 -> QuranListScreen(onPlaylistClick = onPlaylistClick)
+                        2 -> FatawaListScreen(onCategoryClick = onCategoryClick)
+                        3 -> FavoritesTabContent(onPlaylistClick = onPlaylistLibraryItemClick)
+                    }
                 }
-            }
-        },
-        containerColor = Color.Transparent,
-        modifier = modifier,
-    ) { padding ->
-        Box(
-            modifier =
-                Modifier
-                    .fillMaxSize()
-                    .background(brush = appBackgroundGradient())
-                    .padding(padding),
-        ) {
-            when (selectedTab) {
-                0 -> {
-                    val playlistsViewModel: HomePlaylistsViewModel = koinViewModel()
-                    val promotions = playlistsViewModel.promotions.collectAsLazyPagingItems()
-                    PostListScreen(
-                        playlistSection = { HomePlaylistSection(promotions, onPlaylistsClick, onPlaylistLibraryItemClick) },
-                        onRefreshPlaylists = promotions::refresh,
-                    )
-                }
-                1 -> QuranListScreen(onPlaylistClick = onPlaylistClick)
-                2 -> FatawaListScreen(onCategoryClick = onCategoryClick)
-                3 -> FavoritesTabContent(onPlaylistClick = onPlaylistLibraryItemClick)
             }
         }
+    }
+}
+
+private class HomeTab(
+    val label: StringResource,
+    val selectedIcon: ImageVector,
+    val icon: ImageVector,
+)
+
+private val homeTabs =
+    listOf(
+        HomeTab(Res.string.tab_home, Icons.Filled.Home, Icons.Outlined.Home),
+        HomeTab(Res.string.tab_quran, Icons.AutoMirrored.Filled.MenuBook, Icons.AutoMirrored.Outlined.MenuBook),
+        HomeTab(Res.string.tab_fatawa, Icons.Filled.QuestionAnswer, Icons.Outlined.QuestionAnswer),
+        HomeTab(Res.string.tab_favorites, Icons.Filled.Favorite, Icons.Outlined.FavoriteBorder),
+    )
+
+@Composable
+private fun HomeTabIcon(
+    tab: HomeTab,
+    selected: Boolean,
+) {
+    // The label beside it names the tab for screen readers.
+    Icon(imageVector = if (selected) tab.selectedIcon else tab.icon, contentDescription = null)
+}
+
+@Composable
+private fun HomeTabLabel(
+    tab: HomeTab,
+    selected: Boolean,
+) {
+    Text(stringResource(tab.label), fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal)
+}
+
+@Composable
+private fun HomeNavigationBar(
+    selectedTab: Int,
+    onSelect: (Int) -> Unit,
+) {
+    val extended = AppTheme.extendedColors
+    NavigationBar(
+        containerColor = MaterialTheme.colorScheme.surface,
+        tonalElevation = 0.dp,
+        modifier =
+            Modifier
+                .shadow(
+                    elevation = 8.dp,
+                    shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
+                ).clip(RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)),
+    ) {
+        homeTabs.forEachIndexed { index, tab ->
+            val selected = selectedTab == index
+            NavigationBarItem(
+                selected = selected,
+                onClick = { onSelect(index) },
+                icon = { HomeTabIcon(tab, selected) },
+                label = { HomeTabLabel(tab, selected) },
+                alwaysShowLabel = true,
+                colors =
+                    NavigationBarItemDefaults.colors(
+                        selectedIconColor = MaterialTheme.colorScheme.primary,
+                        selectedTextColor = MaterialTheme.colorScheme.primary,
+                        indicatorColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.16f),
+                        unselectedIconColor = extended.textSecondary,
+                        unselectedTextColor = extended.textSecondary,
+                    ),
+            )
+        }
+    }
+}
+
+@Composable
+private fun HomeNavigationRail(
+    selectedTab: Int,
+    onSelect: (Int) -> Unit,
+) {
+    val extended = AppTheme.extendedColors
+    NavigationRail(
+        containerColor = MaterialTheme.colorScheme.surface,
+        modifier =
+            Modifier
+                .shadow(
+                    elevation = 8.dp,
+                    shape = RoundedCornerShape(topEnd = 24.dp, bottomEnd = 24.dp),
+                ).clip(RoundedCornerShape(topEnd = 24.dp, bottomEnd = 24.dp)),
+    ) {
+        Spacer(Modifier.weight(1f))
+        homeTabs.forEachIndexed { index, tab ->
+            val selected = selectedTab == index
+            NavigationRailItem(
+                selected = selected,
+                onClick = { onSelect(index) },
+                icon = { HomeTabIcon(tab, selected) },
+                label = { HomeTabLabel(tab, selected) },
+                modifier = Modifier.padding(vertical = 4.dp),
+                colors =
+                    NavigationRailItemDefaults.colors(
+                        selectedIconColor = MaterialTheme.colorScheme.primary,
+                        selectedTextColor = MaterialTheme.colorScheme.primary,
+                        indicatorColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.16f),
+                        unselectedIconColor = extended.textSecondary,
+                        unselectedTextColor = extended.textSecondary,
+                    ),
+            )
+        }
+        Spacer(Modifier.weight(1f))
     }
 }

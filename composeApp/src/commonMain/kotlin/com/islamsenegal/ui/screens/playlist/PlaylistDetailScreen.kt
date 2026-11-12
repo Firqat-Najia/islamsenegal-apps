@@ -19,7 +19,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.unit.dp
 import com.islamsenegal.data.download.DownloadState
 import com.islamsenegal.data.repository.DownloadRepository
 import com.islamsenegal.data.repository.FavoriteRepository
@@ -30,6 +29,7 @@ import com.islamsenegal.player.AudioPlayerController
 import com.islamsenegal.shared.Res
 import com.islamsenegal.shared.playlist_label
 import com.islamsenegal.ui.app.appBackgroundGradient
+import com.islamsenegal.ui.components.common.ContentMaxWidth
 import com.islamsenegal.ui.components.common.ErrorView
 import com.islamsenegal.ui.components.common.LocalRatingController
 import com.islamsenegal.ui.components.common.TrackListItem
@@ -78,7 +78,7 @@ internal fun PlaylistDetailScreen(
                 PlaylistDetailState.Loading -> CircularProgressIndicator()
                 is PlaylistDetailState.Failed -> ErrorView(error = current.error, onRetry = viewModel::load)
                 is PlaylistDetailState.Loaded -> {
-                    LazyColumn(Modifier.widthIn(max = 680.dp).fillMaxSize(), state = listState) {
+                    LazyColumn(Modifier.widthIn(max = ContentMaxWidth).fillMaxSize(), state = listState) {
                         item(key = "header") {
                             PlaylistHeader(
                                 playlist = current.detail,

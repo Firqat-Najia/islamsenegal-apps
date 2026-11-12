@@ -54,6 +54,7 @@ import com.islamsenegal.shared.remove_favorite
 import com.islamsenegal.shared.share
 import com.islamsenegal.ui.app.AppTheme
 import com.islamsenegal.ui.app.appBackgroundGradient
+import com.islamsenegal.ui.components.common.contentWidth
 import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -141,6 +142,7 @@ fun PostDetailScreen(
                     modifier =
                         Modifier
                             .fillMaxSize()
+                            .contentWidth()
                             .verticalScroll(rememberScrollState()),
                 ) {
                     // Header image with rounded bottom

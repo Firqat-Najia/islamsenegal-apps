@@ -44,6 +44,7 @@ import com.islamsenegal.shared.tab_authors
 import com.islamsenegal.ui.app.AppTheme
 import com.islamsenegal.ui.app.appBackgroundGradient
 import com.islamsenegal.ui.components.common.ErrorView
+import com.islamsenegal.ui.components.common.contentWidth
 import com.islamsenegal.ui.components.shimmer.ShimmerTrackItem
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -93,7 +94,7 @@ fun AuthorListScreen(
         ) {
             when {
                 loadState.refresh is androidx.paging.LoadState.Loading && pagingItems.itemCount == 0 -> {
-                    LazyColumn(modifier = Modifier.fillMaxSize()) {
+                    LazyColumn(modifier = Modifier.fillMaxSize().contentWidth()) {
                         items(10) { ShimmerTrackItem() }
                     }
                 }
@@ -105,7 +106,7 @@ fun AuthorListScreen(
 
                 else -> {
                     LazyColumn(
-                        modifier = Modifier.fillMaxSize(),
+                        modifier = Modifier.fillMaxSize().contentWidth(),
                         contentPadding = PaddingValues(vertical = 8.dp),
                     ) {
                         items(count = pagingItems.itemCount, key = { it }) { index ->

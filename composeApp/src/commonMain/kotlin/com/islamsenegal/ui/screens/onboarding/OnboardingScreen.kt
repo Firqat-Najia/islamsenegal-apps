@@ -35,6 +35,7 @@ import com.islamsenegal.shared.onboarding_title
 import com.islamsenegal.ui.app.GoldAccent
 import com.islamsenegal.ui.app.GreenDark
 import com.islamsenegal.ui.app.GreenPrimary
+import com.islamsenegal.ui.components.common.contentWidth
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.PI
 import kotlin.math.cos
@@ -52,6 +53,7 @@ fun OnboardingScreen(
             modifier
                 .fillMaxSize()
                 .background(Color(0xFFF6FAF3))
+                .contentWidth()
                 .padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {

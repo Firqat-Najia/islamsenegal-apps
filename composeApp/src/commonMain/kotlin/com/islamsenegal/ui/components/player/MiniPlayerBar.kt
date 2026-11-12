@@ -13,12 +13,14 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -63,6 +65,7 @@ import com.islamsenegal.shared.skip_next
 import com.islamsenegal.shared.skip_previous
 import com.islamsenegal.ui.app.GoldAccent
 import com.islamsenegal.ui.app.GreenDark
+import com.islamsenegal.ui.components.common.contentWidth
 import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -71,6 +74,8 @@ fun MiniPlayerBar(
     playerController: AudioPlayerController,
     onExpandClick: () -> Unit = {},
     modifier: Modifier = Modifier,
+    // System bar space to keep clear when nothing below the bar already does.
+    windowInsets: WindowInsets = WindowInsets(0),
 ) {
     val currentTrack by playerController.currentTrack.collectAsState()
     val isPlaying by playerController.isPlaying.collectAsState()
@@ -101,14 +106,14 @@ fun MiniPlayerBar(
             controller = playerController,
             track = currentTrack,
             navigation = navigation,
-            modifier = Modifier.fillMaxWidth().clipToBounds(),
+            modifier = Modifier.fillMaxWidth().windowInsetsPadding(windowInsets).clipToBounds(),
         ) { track, active ->
             val trackFailed = active && failed
             // Floating card — green background
             Column(
                 modifier =
                     Modifier
-                        .fillMaxWidth()
+                        .contentWidth()
                         .padding(horizontal = 12.dp, vertical = 6.dp)
                         .shadow(
                             elevation = 8.dp,

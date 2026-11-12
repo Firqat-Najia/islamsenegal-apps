@@ -33,6 +33,7 @@ import com.islamsenegal.shared.back
 import com.islamsenegal.shared.version
 import com.islamsenegal.ui.app.AppTheme
 import com.islamsenegal.ui.app.appBackgroundGradient
+import com.islamsenegal.ui.components.common.contentWidth
 import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -82,6 +83,7 @@ fun AboutScreen(
                 modifier =
                     Modifier
                         .fillMaxSize()
+                        .contentWidth()
                         .padding(32.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center,

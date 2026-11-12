@@ -53,6 +53,7 @@ import com.islamsenegal.ui.app.TealDark
 import com.islamsenegal.ui.components.common.ErrorView
 import com.islamsenegal.ui.components.common.LocalRatingController
 import com.islamsenegal.ui.components.common.TrackListItem
+import com.islamsenegal.ui.components.common.contentWidth
 import com.islamsenegal.ui.components.shimmer.ShimmerHeaderItem
 import com.islamsenegal.ui.components.shimmer.ShimmerTrackItem
 import com.islamsenegal.ui.util.localizedDigits
@@ -97,7 +98,7 @@ fun PostListScreen(
     ) {
         when {
             loadState.refresh is androidx.paging.LoadState.Loading && pagingItems.itemCount == 0 -> {
-                LazyColumn(modifier = Modifier.fillMaxSize()) {
+                LazyColumn(modifier = Modifier.fillMaxSize().contentWidth()) {
                     item { ShimmerHeaderItem() }
                     item(key = "playlist") { playlistSection() }
                     items(6) { ShimmerTrackItem() }
@@ -106,7 +107,7 @@ fun PostListScreen(
 
             loadState.refresh is androidx.paging.LoadState.Error && pagingItems.itemCount == 0 -> {
                 val error = (loadState.refresh as androidx.paging.LoadState.Error).error
-                Column(modifier = Modifier.fillMaxSize()) {
+                Column(modifier = Modifier.fillMaxSize().contentWidth()) {
                     playlistSection()
                     ErrorView(
                         error = error,
@@ -118,7 +119,7 @@ fun PostListScreen(
             else -> {
                 LazyColumn(
                     state = listState,
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier.fillMaxSize().contentWidth(),
                 ) {
                     // Featured header card
                     if (pagingItems.itemCount > 0) {

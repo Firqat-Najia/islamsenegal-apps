@@ -41,6 +41,7 @@ import com.islamsenegal.shared.no_favorites_hint
 import com.islamsenegal.ui.app.appBackgroundGradient
 import com.islamsenegal.ui.components.common.ErrorView
 import com.islamsenegal.ui.components.common.TrackListItem
+import com.islamsenegal.ui.components.common.contentWidth
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.launch
@@ -145,7 +146,7 @@ private fun FavoritesContent(
             hint = stringResource(Res.string.no_favorites_hint),
         )
     } else {
-        LazyColumn(modifier = modifier.fillMaxSize()) {
+        LazyColumn(modifier = modifier.fillMaxSize().contentWidth()) {
             if (playlists.isNotEmpty()) {
                 item(key = "playlists") {
                     FavoriteSectionTitle(stringResource(Res.string.favorite_playlists))

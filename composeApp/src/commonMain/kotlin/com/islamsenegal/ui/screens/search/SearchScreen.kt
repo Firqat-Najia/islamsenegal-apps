@@ -56,6 +56,7 @@ import com.islamsenegal.ui.app.appBackgroundGradient
 import com.islamsenegal.ui.components.common.ErrorView
 import com.islamsenegal.ui.components.common.LocalRatingController
 import com.islamsenegal.ui.components.common.TrackListItem
+import com.islamsenegal.ui.components.common.contentWidth
 import com.islamsenegal.ui.components.shimmer.ShimmerTrackItem
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
@@ -164,7 +165,7 @@ fun SearchScreen(
                 }
 
                 loadState.refresh is androidx.paging.LoadState.Loading && pagingItems.itemCount == 0 -> {
-                    LazyColumn(modifier = Modifier.fillMaxSize()) {
+                    LazyColumn(modifier = Modifier.fillMaxSize().contentWidth()) {
                         items(8) { ShimmerTrackItem() }
                     }
                 }
@@ -185,7 +186,7 @@ fun SearchScreen(
                 }
 
                 else -> {
-                    LazyColumn(modifier = Modifier.fillMaxSize()) {
+                    LazyColumn(modifier = Modifier.fillMaxSize().contentWidth()) {
                         items(
                             count = pagingItems.itemCount,
                             key = { index -> index },

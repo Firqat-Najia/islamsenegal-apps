@@ -36,6 +36,7 @@ import com.islamsenegal.shared.no_downloads
 import com.islamsenegal.ui.app.appBackgroundGradient
 import com.islamsenegal.ui.components.common.ErrorView
 import com.islamsenegal.ui.components.common.TrackListItem
+import com.islamsenegal.ui.components.common.contentWidth
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
@@ -94,7 +95,7 @@ fun DownloadsScreen(
                     icon = Icons.Outlined.DownloadForOffline,
                 )
             } else {
-                LazyColumn(modifier = Modifier.fillMaxSize()) {
+                LazyColumn(modifier = Modifier.fillMaxSize().contentWidth()) {
                     itemsIndexed(
                         items = downloadsList,
                         key = { _, item -> item.audioTrack.id ?: 0 },
