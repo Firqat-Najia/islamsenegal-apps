@@ -1,6 +1,8 @@
 package com.islamsenegal.platform
 
 expect class AppPreferences {
+    fun contains(key: String): Boolean
+
     fun getBoolean(
         key: String,
         defaultValue: Boolean,
@@ -25,6 +27,7 @@ expect class AppPreferences {
 object PrefsKeys {
     const val ONBOARDING_COMPLETED = "onboarding_completed"
     const val DARK_MODE = "dark_mode"
+    const val THEME_MODE = "theme_mode"
     const val FAVORITE_COUNT = "favorite_count"
     const val HAS_RATED = "has_rated"
     const val PLAYBACK_SPEED = "playback_speed"

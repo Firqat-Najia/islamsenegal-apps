@@ -1,7 +1,11 @@
 package com.islamsenegal.ui.app
 
 import androidx.compose.runtime.Composable
+import com.islamsenegal.platform.ThemeMode
 
-/** Matches the status and navigation bar icons to the app's own theme, which can differ from the system's. */
+/** Android uses the resolved palette for its bar icons. iOS uses the mode to apply or clear the window override. */
 @Composable
-expect fun SystemBarsAppearance(darkTheme: Boolean)
+expect fun SystemBarsAppearance(
+    mode: ThemeMode,
+    darkTheme: Boolean,
+)

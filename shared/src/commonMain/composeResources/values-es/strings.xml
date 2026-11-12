@@ -31,7 +31,10 @@
     <string name="favorite_tracks">Pistas</string>
     <string name="error_network">Error de red. Comprueba tu conexión.</string>
     <string name="error_server">Error del servidor. Inténtalo más tarde.</string>
-    <string name="dark_mode">Modo oscuro</string>
+    <string name="appearance">Apariencia</string>
+    <string name="appearance_system">Usar el ajuste del sistema</string>
+    <string name="appearance_dark">Oscuro</string>
+    <string name="appearance_light">Claro</string>
     <string name="version">Versión %1$s</string>
     <string name="app_description">Islam Sénégal es tu aplicación de conferencias islámicas, recitaciones del Corán y fatwas.</string>
     <string name="play">Reproducir</string>

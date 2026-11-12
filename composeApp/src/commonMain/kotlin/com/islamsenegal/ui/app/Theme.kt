@@ -6,9 +6,10 @@ import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -22,6 +23,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.sp
 import com.islamsenegal.platform.AppPreferences
 import com.islamsenegal.platform.PrefsKeys
+import com.islamsenegal.platform.ThemeMode
 import com.islamsenegal.shared.Res
 import com.islamsenegal.shared.opensans_bold
 import com.islamsenegal.shared.opensans_medium
@@ -297,20 +299,28 @@ private fun appTypography(): Typography {
 class ThemeController(
     private val appPreferences: AppPreferences,
 ) {
-    val isDarkMode: MutableState<Boolean> =
-        mutableStateOf(
-            appPreferences.getBoolean(PrefsKeys.DARK_MODE, false),
-        )
+    var mode by mutableStateOf(loadMode())
+        private set
 
-    fun toggleDarkMode() {
-        val newValue = !isDarkMode.value
-        isDarkMode.value = newValue
-        appPreferences.putBoolean(PrefsKeys.DARK_MODE, newValue)
+    fun selectMode(mode: ThemeMode) {
+        appPreferences.putInt(PrefsKeys.THEME_MODE, mode.preferenceValue)
+        this.mode = mode
     }
 
-    fun setDarkMode(enabled: Boolean) {
-        isDarkMode.value = enabled
-        appPreferences.putBoolean(PrefsKeys.DARK_MODE, enabled)
+    private fun loadMode(): ThemeMode {
+        val savedMode =
+            if (appPreferences.contains(PrefsKeys.THEME_MODE)) {
+                appPreferences.getInt(PrefsKeys.THEME_MODE, ThemeMode.SYSTEM.preferenceValue)
+            } else {
+                null
+            }
+        val legacyDarkMode =
+            if (savedMode == null && appPreferences.contains(PrefsKeys.DARK_MODE)) {
+                appPreferences.getBoolean(PrefsKeys.DARK_MODE, false)
+            } else {
+                null
+            }
+        return ThemeMode.fromPreferences(savedMode, legacyDarkMode)
     }
 }
 
@@ -324,11 +334,17 @@ fun IslamSenegalTheme(
     themeController: ThemeController? = null,
     content: @Composable () -> Unit,
 ) {
-    val darkTheme = themeController?.isDarkMode?.value ?: isSystemInDarkTheme()
+    val mode = themeController?.mode ?: ThemeMode.SYSTEM
+    val darkTheme =
+        when (mode) {
+            ThemeMode.SYSTEM -> isSystemInDarkTheme()
+            ThemeMode.DARK -> true
+            ThemeMode.LIGHT -> false
+        }
     val colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme
     val extendedColors = if (darkTheme) DarkExtendedColors else LightExtendedColors
     val typography = appTypography()
-    SystemBarsAppearance(darkTheme)
+    SystemBarsAppearance(mode, darkTheme)
 
     if (themeController != null) {
         androidx.compose.runtime.CompositionLocalProvider(

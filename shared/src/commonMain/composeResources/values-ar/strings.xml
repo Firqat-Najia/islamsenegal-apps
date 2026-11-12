@@ -31,7 +31,10 @@
     <string name="favorite_tracks">المقاطع</string>
     <string name="error_network">خطأ في الشبكة. يرجى التحقق من اتصالك.</string>
     <string name="error_server">خطأ في الخادم. يرجى المحاولة لاحقًا.</string>
-    <string name="dark_mode">الوضع الداكن</string>
+    <string name="appearance">المظهر</string>
+    <string name="appearance_system">استخدام إعداد النظام</string>
+    <string name="appearance_dark">داكن</string>
+    <string name="appearance_light">فاتح</string>
     <!-- Keep the complete version/build identifier together in left-to-right order. -->
     <string name="version">الإصدار &#x2066;%1$s&#x2069;</string>
     <string name="app_description">تطبيق Islam Sénégal للاستماع إلى المحاضرات الإسلامية وتلاوات القرآن الكريم والفتاوى.</string>

@@ -5,6 +5,8 @@ import platform.Foundation.NSUserDefaults
 actual class AppPreferences {
     private val defaults = NSUserDefaults.standardUserDefaults
 
+    actual fun contains(key: String): Boolean = defaults.objectForKey(key) != null
+
     actual fun getBoolean(
         key: String,
         defaultValue: Boolean,

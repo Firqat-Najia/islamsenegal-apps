@@ -7,6 +7,8 @@ actual class AppPreferences(
 ) {
     private val prefs = context.getSharedPreferences("islam_senegal_prefs", Context.MODE_PRIVATE)
 
+    actual fun contains(key: String): Boolean = prefs.contains(key)
+
     actual fun getBoolean(
         key: String,
         defaultValue: Boolean,

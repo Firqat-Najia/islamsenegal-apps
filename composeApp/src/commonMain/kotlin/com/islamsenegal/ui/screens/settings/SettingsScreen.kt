@@ -8,13 +8,13 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -35,8 +35,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -55,17 +53,21 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.islamsenegal.platform.ShareHandler
+import com.islamsenegal.platform.ThemeMode
 import com.islamsenegal.player.AudioQuality
 import com.islamsenegal.player.AudioQualitySettings
 import com.islamsenegal.shared.Res
 import com.islamsenegal.shared.about
+import com.islamsenegal.shared.appearance
+import com.islamsenegal.shared.appearance_dark
+import com.islamsenegal.shared.appearance_light
+import com.islamsenegal.shared.appearance_system
 import com.islamsenegal.shared.audio_quality
 import com.islamsenegal.shared.audio_quality_high
 import com.islamsenegal.shared.audio_quality_hint
 import com.islamsenegal.shared.audio_quality_standard
 import com.islamsenegal.shared.back
 import com.islamsenegal.shared.close
-import com.islamsenegal.shared.dark_mode
 import com.islamsenegal.shared.downloads
 import com.islamsenegal.shared.settings
 import com.islamsenegal.shared.share_app
@@ -86,8 +88,8 @@ fun SettingsScreen(
     modifier: Modifier = Modifier,
 ) {
     val themeController = LocalThemeController.current
-    val isDark = themeController.isDarkMode.value
-    val extended = AppTheme.extendedColors
+    val themeMode = themeController.mode
+    var showAppearanceDialog by remember { mutableStateOf(false) }
     val shareHandler: ShareHandler = koinInject()
     val shareAppTitle = stringResource(Res.string.share_app)
     val shareAppMessage = stringResource(Res.string.share_app_message)
@@ -97,6 +99,30 @@ fun SettingsScreen(
     val standardQualityLabel = stringResource(Res.string.audio_quality_standard)
     val highQualityLabel = stringResource(Res.string.audio_quality_high)
 
+    if (showAppearanceDialog) {
+        AlertDialog(
+            onDismissRequest = { showAppearanceDialog = false },
+            title = { Text(stringResource(Res.string.appearance)) },
+            text = {
+                Column(Modifier.verticalScroll(rememberScrollState()).selectableGroup()) {
+                    ThemeMode.entries.forEach { option ->
+                        SettingsChoiceRow(
+                            label = appearanceLabel(option),
+                            selected = themeMode == option,
+                            onClick = {
+                                themeController.selectMode(option)
+                                showAppearanceDialog = false
+                            },
+                        )
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showAppearanceDialog = false }) { Text(stringResource(Res.string.close)) }
+            },
+        )
+    }
+
     if (showQualityDialog) {
         AlertDialog(
             onDismissRequest = { showQualityDialog = false },
@@ -105,24 +131,14 @@ fun SettingsScreen(
                 Column(Modifier.verticalScroll(rememberScrollState()).selectableGroup()) {
                     Text(stringResource(Res.string.audio_quality_hint), modifier = Modifier.padding(bottom = 12.dp))
                     AudioQuality.entries.forEach { option ->
-                        Row(
-                            modifier =
-                                Modifier
-                                    .fillMaxWidth()
-                                    .selectable(
-                                        selected = quality == option,
-                                        role = Role.RadioButton,
-                                        onClick = {
-                                            qualitySettings.setQuality(option)
-                                            showQualityDialog = false
-                                        },
-                                    ).padding(vertical = 12.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            RadioButton(selected = quality == option, onClick = null)
-                            Spacer(Modifier.width(12.dp))
-                            Text(if (option == AudioQuality.STANDARD) standardQualityLabel else highQualityLabel)
-                        }
+                        SettingsChoiceRow(
+                            label = if (option == AudioQuality.STANDARD) standardQualityLabel else highQualityLabel,
+                            selected = quality == option,
+                            onClick = {
+                                qualitySettings.setQuality(option)
+                                showQualityDialog = false
+                            },
+                        )
                     }
                 }
             },
@@ -185,42 +201,12 @@ fun SettingsScreen(
                     elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
                 ) {
                     Column(modifier = Modifier.padding(vertical = 4.dp)) {
-                        // Dark mode toggle
-                        Row(
-                            modifier =
-                                Modifier
-                                    .fillMaxWidth()
-                                    // The whole row toggles, and announces itself as the "Dark mode" switch.
-                                    .toggleable(
-                                        value = isDark,
-                                        role = Role.Switch,
-                                        onValueChange = { themeController.setDarkMode(it) },
-                                    ).padding(horizontal = 16.dp, vertical = 14.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.DarkMode,
-                                contentDescription = null,
-                                modifier = Modifier.size(22.dp),
-                                tint = extended.textSecondary,
-                            )
-                            Spacer(Modifier.width(14.dp))
-                            Text(
-                                text = stringResource(Res.string.dark_mode),
-                                style = MaterialTheme.typography.bodyLarge,
-                                fontWeight = FontWeight.Medium,
-                                modifier = Modifier.weight(1f),
-                            )
-                            Switch(
-                                checked = isDark,
-                                onCheckedChange = null,
-                                colors =
-                                    SwitchDefaults.colors(
-                                        checkedTrackColor = MaterialTheme.colorScheme.primary,
-                                        checkedThumbColor = Color.White,
-                                    ),
-                            )
-                        }
+                        SettingsNavRow(
+                            icon = Icons.Default.DarkMode,
+                            label = stringResource(Res.string.appearance),
+                            supportingText = appearanceLabel(themeMode),
+                            onClick = { showAppearanceDialog = true },
+                        )
 
                         HorizontalDivider(
                             modifier = Modifier.padding(horizontal = 52.dp),
@@ -274,6 +260,37 @@ fun SettingsScreen(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun appearanceLabel(mode: ThemeMode): String =
+    stringResource(
+        when (mode) {
+            ThemeMode.SYSTEM -> Res.string.appearance_system
+            ThemeMode.DARK -> Res.string.appearance_dark
+            ThemeMode.LIGHT -> Res.string.appearance_light
+        },
+    )
+
+@Composable
+private fun SettingsChoiceRow(
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+) {
+    Row(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .heightIn(min = 48.dp)
+                .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
+                .padding(vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        RadioButton(selected = selected, onClick = null)
+        Spacer(Modifier.width(12.dp))
+        Text(label)
     }
 }
 
