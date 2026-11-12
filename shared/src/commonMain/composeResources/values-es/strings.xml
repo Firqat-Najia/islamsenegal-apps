@@ -84,6 +84,7 @@
     <string name="playlist_label">Playlist</string>
     <string name="playlist_view_all">Ver todo</string>
     <string name="playlist_empty">No hay playlists disponibles</string>
+    <string name="playlist_choose">Elige una playlist para ver sus pistas</string>
     <string name="playlist_listen">Escuchar</string>
     <string name="playlist_show_more">Mostrar más</string>
     <string name="playlist_show_less">Mostrar menos</string>

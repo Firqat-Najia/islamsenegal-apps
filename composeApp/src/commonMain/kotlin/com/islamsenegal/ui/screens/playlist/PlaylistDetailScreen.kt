@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.CircularProgressIndicator
@@ -44,6 +45,36 @@ internal fun PlaylistDetailScreen(
     playlistId: Int,
     onBack: () -> Unit,
     viewModel: PlaylistDetailViewModel,
+) {
+    val state by viewModel.state.collectAsState()
+    val detail = (state as? PlaylistDetailState.Loaded)?.detail
+    val listState = rememberLazyListState()
+    // The header shows the title; the bar takes it over once the header scrolls away.
+    val headerHidden by remember { derivedStateOf { listState.firstVisibleItemIndex > 0 } }
+
+    Scaffold(
+        topBar = {
+            val label = stringResource(Res.string.playlist_label)
+            PlaylistTopBar(if (headerHidden) detail?.title ?: label else label, onBack)
+        },
+        containerColor = Color.Transparent,
+    ) { padding ->
+        PlaylistDetailContent(
+            playlistId = playlistId,
+            viewModel = viewModel,
+            listState = listState,
+            modifier = Modifier.fillMaxSize().background(appBackgroundGradient()).padding(padding),
+        )
+    }
+}
+
+/** The playlist header and its tracks: the detail screen's body, and the detail pane beside the library on wide windows. */
+@Composable
+internal fun PlaylistDetailContent(
+    playlistId: Int,
+    viewModel: PlaylistDetailViewModel,
+    modifier: Modifier = Modifier,
+    listState: LazyListState = rememberLazyListState(),
     player: AudioPlayerController = koinInject(),
     favorites: FavoriteRepository = koinInject(),
     downloads: DownloadRepository = koinInject(),
@@ -58,66 +89,51 @@ internal fun PlaylistDetailScreen(
     val downloadedIds by downloads.downloadedIds.collectAsState()
     val rating = LocalRatingController.current
     val scope = rememberCoroutineScope()
-    val detail = (state as? PlaylistDetailState.Loaded)?.detail
-    val listState = rememberLazyListState()
-    // The header shows the title; the bar takes it over once the header scrolls away.
-    val headerHidden by remember { derivedStateOf { listState.firstVisibleItemIndex > 0 } }
 
-    Scaffold(
-        topBar = {
-            val label = stringResource(Res.string.playlist_label)
-            PlaylistTopBar(if (headerHidden) detail?.title ?: label else label, onBack)
-        },
-        containerColor = Color.Transparent,
-    ) { padding ->
-        Box(
-            Modifier.fillMaxSize().background(appBackgroundGradient()).padding(padding),
-            contentAlignment = Alignment.Center,
-        ) {
-            when (val current = state) {
-                PlaylistDetailState.Loading -> CircularProgressIndicator()
-                is PlaylistDetailState.Failed -> ErrorView(error = current.error, onRetry = viewModel::load)
-                is PlaylistDetailState.Loaded -> {
-                    LazyColumn(Modifier.widthIn(max = ContentMaxWidth).fillMaxSize(), state = listState) {
-                        item(key = "header") {
-                            PlaylistHeader(
-                                playlist = current.detail,
-                                isFavorite = isFavoritePlaylist,
-                                onListen = { viewModel.playFrom(0) },
-                                onFavorite = {
-                                    val detail = current.detail
-                                    scope.launch(
-                                        Dispatchers.IO,
-                                    ) { favorites.toggleFavoritePlaylist(playlistId, detail.title, detail.coverUrl) }
-                                    if (!isFavoritePlaylist) rating.onFavoriteAdded()
-                                },
-                                onShare = {
-                                    val title = current.detail.title
-                                    val link = AppLinks.url(LinkTarget.Playlist(playlistId))
-                                    shareHandler.share(title, "$title\n$link")
-                                },
-                            )
-                        }
-                        itemsIndexed(current.detail.tracks) { index, track ->
-                            val isCurrent = track.id == currentTrack?.id
-                            val isFavorite = track.id in favoriteIds
-                            TrackListItem(
-                                track = track,
-                                isCurrentlyPlaying = isCurrent,
-                                isPlaying = isPlaying && isCurrent,
-                                onClick = { viewModel.playFrom(index) },
-                                isFavorite = isFavorite,
-                                onFavoriteClick = {
-                                    scope.launch(Dispatchers.IO) { favorites.toggleFavorite(track) }
-                                    if (!isFavorite) rating.onFavoriteAdded()
-                                },
-                                downloadState =
-                                    activeDownloads[track.id]
-                                        ?: if (track.id in downloadedIds) DownloadState.Completed else DownloadState.Idle,
-                                onDownloadClick = { downloads.downloadTrack(track) },
-                                onDeleteDownloadClick = { track.id?.let { downloads.deleteDownload(it) } },
-                            )
-                        }
+    Box(modifier, contentAlignment = Alignment.Center) {
+        when (val current = state) {
+            PlaylistDetailState.Loading -> CircularProgressIndicator()
+            is PlaylistDetailState.Failed -> ErrorView(error = current.error, onRetry = viewModel::load)
+            is PlaylistDetailState.Loaded -> {
+                LazyColumn(Modifier.widthIn(max = ContentMaxWidth).fillMaxSize(), state = listState) {
+                    item(key = "header") {
+                        PlaylistHeader(
+                            playlist = current.detail,
+                            isFavorite = isFavoritePlaylist,
+                            onListen = { viewModel.playFrom(0) },
+                            onFavorite = {
+                                val detail = current.detail
+                                scope.launch(
+                                    Dispatchers.IO,
+                                ) { favorites.toggleFavoritePlaylist(playlistId, detail.title, detail.coverUrl) }
+                                if (!isFavoritePlaylist) rating.onFavoriteAdded()
+                            },
+                            onShare = {
+                                val title = current.detail.title
+                                val link = AppLinks.url(LinkTarget.Playlist(playlistId))
+                                shareHandler.share(title, "$title\n$link")
+                            },
+                        )
+                    }
+                    itemsIndexed(current.detail.tracks) { index, track ->
+                        val isCurrent = track.id == currentTrack?.id
+                        val isFavorite = track.id in favoriteIds
+                        TrackListItem(
+                            track = track,
+                            isCurrentlyPlaying = isCurrent,
+                            isPlaying = isPlaying && isCurrent,
+                            onClick = { viewModel.playFrom(index) },
+                            isFavorite = isFavorite,
+                            onFavoriteClick = {
+                                scope.launch(Dispatchers.IO) { favorites.toggleFavorite(track) }
+                                if (!isFavorite) rating.onFavoriteAdded()
+                            },
+                            downloadState =
+                                activeDownloads[track.id]
+                                    ?: if (track.id in downloadedIds) DownloadState.Completed else DownloadState.Idle,
+                            onDownloadClick = { downloads.downloadTrack(track) },
+                            onDeleteDownloadClick = { track.id?.let { downloads.deleteDownload(it) } },
+                        )
                     }
                 }
             }

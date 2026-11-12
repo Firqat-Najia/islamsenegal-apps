@@ -91,6 +91,7 @@
     <string name="playlist_label">قوائم التشغيل</string>
     <string name="playlist_view_all">عرض الكل</string>
     <string name="playlist_empty">لا توجد قوائم تشغيل متاحة</string>
+    <string name="playlist_choose">اختر قائمة تشغيل لعرض مقاطعها</string>
     <string name="playlist_listen">استمع</string>
     <string name="playlist_show_more">عرض المزيد</string>
     <string name="playlist_show_less">عرض أقل</string>
