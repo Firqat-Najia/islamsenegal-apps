@@ -26,7 +26,7 @@
     <string name="search_start_typing">Type to search</string>
     <string name="now_playing">Now playing</string>
     <string name="no_favorites">No favorites yet</string>
-    <string name="no_favorites_hint">Tap ♡ next to a track to add it to your favorites</string>
+    <string name="no_favorites_hint">Tap ♡ on a track or playlist to add it to your favorites</string>
     <string name="favorite_playlists">Playlists</string>
     <string name="favorite_tracks">Tracks</string>
     <string name="error_network">Network error. Please check your connection.</string>

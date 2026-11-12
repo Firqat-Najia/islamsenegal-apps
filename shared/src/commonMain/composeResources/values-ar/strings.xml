@@ -25,8 +25,8 @@
     <string name="search_no_results">لا توجد نتائج</string>
     <string name="search_start_typing">اكتب للبحث</string>
     <string name="now_playing">قيد التشغيل</string>
-    <string name="no_favorites">لا توجد مقاطع في المفضلة بعد</string>
-    <string name="no_favorites_hint">اضغط على ♡ بجانب المقطع لإضافته إلى المفضلة</string>
+    <string name="no_favorites">لا يوجد شيء في المفضلة بعد</string>
+    <string name="no_favorites_hint">اضغط على ♡ في مقطع أو قائمة تشغيل لإضافته إلى المفضلة</string>
     <string name="favorite_playlists">قوائم التشغيل</string>
     <string name="favorite_tracks">المقاطع</string>
     <string name="error_network">خطأ في الشبكة. يرجى التحقق من اتصالك.</string>

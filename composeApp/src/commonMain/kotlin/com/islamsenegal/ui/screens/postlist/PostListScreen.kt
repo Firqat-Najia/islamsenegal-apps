@@ -34,6 +34,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -48,12 +49,12 @@ import com.islamsenegal.data.repository.FavoriteRepository
 import com.islamsenegal.player.AudioPlayerController
 import com.islamsenegal.shared.Res
 import com.islamsenegal.shared.recently_added
-import com.islamsenegal.ui.app.OrangeAccent
 import com.islamsenegal.ui.app.TealDark
 import com.islamsenegal.ui.components.common.ErrorView
 import com.islamsenegal.ui.components.common.LocalRatingController
 import com.islamsenegal.ui.components.common.TrackListItem
 import com.islamsenegal.ui.components.common.contentWidth
+import com.islamsenegal.ui.components.common.photoTextScrim
 import com.islamsenegal.ui.components.shimmer.ShimmerHeaderItem
 import com.islamsenegal.ui.components.shimmer.ShimmerTrackItem
 import com.islamsenegal.ui.util.localizedDigits
@@ -233,35 +234,25 @@ private fun FeaturedHeaderItem(
             contentScale = ContentScale.Crop,
         )
 
-        // Dual gradient overlay - bottom heavy for text readability
+        // Soft top shade for the decorative rank numeral
         Box(
             modifier =
                 Modifier
-                    .fillMaxSize()
-                    .background(
-                        Brush.verticalGradient(
-                            colors =
-                                listOf(
-                                    TealDark.copy(alpha = 0.3f),
-                                    Color.Transparent,
-                                    TealDark.copy(alpha = 0.9f),
-                                ),
-                            startY = 0f,
-                            endY = Float.POSITIVE_INFINITY,
-                        ),
-                    ),
+                    .fillMaxWidth()
+                    .height(96.dp)
+                    .background(Brush.verticalGradient(listOf(TealDark.copy(alpha = 0.3f), Color.Transparent))),
         )
 
         // Content overlay
         Column(
-            modifier =
-                Modifier
-                    .fillMaxSize()
-                    .padding(20.dp),
+            modifier = Modifier.fillMaxSize(),
             verticalArrangement = Arrangement.SpaceBetween,
         ) {
-            // Top: featured label
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            // Top: rank numeral, decorative (the list order already says it)
+            Row(
+                modifier = Modifier.padding(20.dp).clearAndSetSemantics {},
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 Text(
                     text = "#" + localizedDigits(index.toString().padStart(2, '0')),
                     style = MaterialTheme.typography.headlineLarge,
@@ -273,7 +264,11 @@ private fun FeaturedHeaderItem(
 
             // Bottom: title, author, play button
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .photoTextScrim(fade = 32.dp)
+                        .padding(start = 20.dp, top = 32.dp, end = 20.dp, bottom = 20.dp),
                 verticalAlignment = Alignment.Bottom,
             ) {
                 Column(modifier = Modifier.weight(1f)) {
@@ -291,7 +286,7 @@ private fun FeaturedHeaderItem(
                         Text(
                             text = author,
                             style = MaterialTheme.typography.bodySmall,
-                            color = Color.White.copy(alpha = 0.75f),
+                            color = Color.White.copy(alpha = 0.85f),
                             maxLines = 1,
                         )
                     }
@@ -305,13 +300,13 @@ private fun FeaturedHeaderItem(
                         Modifier
                             .size(44.dp)
                             .clip(CircleShape)
-                            .background(OrangeAccent),
+                            .background(MaterialTheme.colorScheme.secondary),
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
                         imageVector = Icons.Default.PlayArrow,
                         contentDescription = null,
-                        tint = Color.White,
+                        tint = MaterialTheme.colorScheme.onSecondary,
                         modifier = Modifier.size(24.dp),
                     )
                 }

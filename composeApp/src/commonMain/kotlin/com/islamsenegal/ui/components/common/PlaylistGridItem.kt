@@ -18,7 +18,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.selected
@@ -30,7 +29,7 @@ import coil3.compose.AsyncImage
 import com.islamsenegal.data.models.Playlist
 import com.islamsenegal.shared.Res
 import com.islamsenegal.shared.tracks_count
-import com.islamsenegal.ui.app.TealDark
+import com.islamsenegal.ui.app.AppTheme
 import com.islamsenegal.ui.util.localizedNumber
 import org.jetbrains.compose.resources.pluralStringResource
 
@@ -47,6 +46,8 @@ fun PlaylistGridItem(
                 .fillMaxWidth()
                 .aspectRatio(1.1f)
                 .clip(RoundedCornerShape(16.dp))
+                // Shows while the cover loads, and stays when a playlist has none.
+                .background(AppTheme.extendedColors.tealMuted)
                 .then(if (selected) Modifier.border(3.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(16.dp)) else Modifier)
                 .semantics { this.selected = selected }
                 .clickable(onClick = onClick),
@@ -59,31 +60,14 @@ fun PlaylistGridItem(
             contentScale = ContentScale.Crop,
         )
 
-        // Bottom gradient overlay
-        Box(
-            modifier =
-                Modifier
-                    .fillMaxSize()
-                    .background(
-                        Brush.verticalGradient(
-                            colors =
-                                listOf(
-                                    Color.Transparent,
-                                    Color.Transparent,
-                                    TealDark.copy(alpha = 0.85f),
-                                ),
-                            startY = 0f,
-                            endY = Float.POSITIVE_INFINITY,
-                        ),
-                    ),
-        )
-
         // Title + track count at bottom
         Column(
             modifier =
                 Modifier
                     .align(Alignment.BottomStart)
-                    .padding(10.dp),
+                    .fillMaxWidth()
+                    .photoTextScrim()
+                    .padding(start = 10.dp, top = 24.dp, end = 10.dp, bottom = 10.dp),
         ) {
             Text(
                 text = playlist.title ?: playlist.name ?: "",
@@ -99,7 +83,7 @@ fun PlaylistGridItem(
                     Text(
                         text = pluralStringResource(Res.plurals.tracks_count, count, localizedNumber(count)),
                         style = MaterialTheme.typography.labelSmall,
-                        color = Color.White.copy(alpha = 0.7f),
+                        color = Color.White.copy(alpha = 0.85f),
                     )
                 }
             }

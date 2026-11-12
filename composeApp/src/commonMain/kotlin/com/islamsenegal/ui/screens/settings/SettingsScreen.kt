@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -189,7 +190,12 @@ fun SettingsScreen(
                             modifier =
                                 Modifier
                                     .fillMaxWidth()
-                                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                                    // The whole row toggles, and announces itself as the "Dark mode" switch.
+                                    .toggleable(
+                                        value = isDark,
+                                        role = Role.Switch,
+                                        onValueChange = { themeController.setDarkMode(it) },
+                                    ).padding(horizontal = 16.dp, vertical = 14.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Icon(
@@ -207,7 +213,7 @@ fun SettingsScreen(
                             )
                             Switch(
                                 checked = isDark,
-                                onCheckedChange = { themeController.setDarkMode(it) },
+                                onCheckedChange = null,
                                 colors =
                                     SwitchDefaults.colors(
                                         checkedTrackColor = MaterialTheme.colorScheme.primary,

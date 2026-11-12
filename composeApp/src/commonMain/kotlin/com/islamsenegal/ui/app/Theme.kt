@@ -41,6 +41,9 @@ val GoldAccent = Color(0xFFC49A6C)
 val GoldLight = Color(0xFFD4B08A)
 val GoldDark = Color(0xFFA67B4B)
 
+// Gold as a foreground on light surfaces (hearts, now playing): 4.2:1 or more on every light surface.
+val GoldInk = Color(0xFF8F6A40)
+
 // Backgrounds
 val SageBackground = Color(0xFFF4F8F0)
 val SageBackgroundLight = Color(0xFFF9FBF6)
@@ -86,7 +89,7 @@ val LightExtendedColors =
     AppExtendedColors(
         gradientStart = Color(0xFFEAF2E6),
         gradientEnd = Color(0xFFF6FAF3),
-        accentOrange = GoldAccent,
+        accentOrange = GoldInk,
         accentOrangeLight = GoldLight,
         cardBackground = CardWhite,
         textSecondary = TextMedium,
@@ -121,7 +124,7 @@ private val LightColorScheme =
         primaryContainer = GreenLight,
         onPrimaryContainer = Color(0xFF002200),
         secondary = GoldAccent,
-        onSecondary = Color.White,
+        onSecondary = TextDark,
         secondaryContainer = GoldLight.copy(alpha = 0.2f),
         background = SageBackground,
         onBackground = TextDark,
@@ -141,7 +144,7 @@ private val DarkColorScheme =
         primaryContainer = GreenDark,
         onPrimaryContainer = GreenMuted,
         secondary = GoldAccent,
-        onSecondary = Color.White,
+        onSecondary = TextDark,
         secondaryContainer = GoldDark.copy(alpha = 0.3f),
         background = DarkBackground,
         onBackground = Color(0xFFE0E8E0),
@@ -325,6 +328,7 @@ fun IslamSenegalTheme(
     val colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme
     val extendedColors = if (darkTheme) DarkExtendedColors else LightExtendedColors
     val typography = appTypography()
+    SystemBarsAppearance(darkTheme)
 
     if (themeController != null) {
         androidx.compose.runtime.CompositionLocalProvider(

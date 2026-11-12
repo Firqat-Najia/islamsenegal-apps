@@ -32,7 +32,7 @@ import com.islamsenegal.shared.Res
 import com.islamsenegal.shared.onboarding_get_started
 import com.islamsenegal.shared.onboarding_subtitle
 import com.islamsenegal.shared.onboarding_title
-import com.islamsenegal.ui.app.GoldAccent
+import com.islamsenegal.ui.app.AppTheme
 import com.islamsenegal.ui.app.GreenDark
 import com.islamsenegal.ui.app.GreenPrimary
 import com.islamsenegal.ui.components.common.contentWidth
@@ -52,7 +52,6 @@ fun OnboardingScreen(
         modifier =
             modifier
                 .fillMaxSize()
-                .background(Color(0xFFF6FAF3))
                 .contentWidth()
                 .padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -64,7 +63,7 @@ fun OnboardingScreen(
             text = stringResource(Res.string.onboarding_title),
             style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.Bold,
-            color = Color(0xFF1E2D1F),
+            color = MaterialTheme.colorScheme.onBackground,
             textAlign = TextAlign.Center,
             lineHeight = 36.sp,
         )
@@ -75,7 +74,7 @@ fun OnboardingScreen(
         Text(
             text = stringResource(Res.string.onboarding_subtitle),
             style = MaterialTheme.typography.bodyLarge,
-            color = Color(0xFF5A6B5C),
+            color = AppTheme.extendedColors.textSecondary,
             textAlign = TextAlign.Center,
             modifier = Modifier.padding(horizontal = 16.dp),
         )
@@ -223,8 +222,8 @@ fun OnboardingScreen(
             shape = RoundedCornerShape(16.dp),
             colors =
                 ButtonDefaults.buttonColors(
-                    containerColor = GoldAccent,
-                    contentColor = Color.White,
+                    containerColor = MaterialTheme.colorScheme.secondary,
+                    contentColor = MaterialTheme.colorScheme.onSecondary,
                 ),
             elevation =
                 ButtonDefaults.buttonElevation(

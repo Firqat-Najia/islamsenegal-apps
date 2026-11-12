@@ -29,6 +29,7 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withLink
@@ -75,8 +76,10 @@ internal fun TrackAbout(
         Spacer(Modifier.height(8.dp))
         Text(
             text = text,
-            modifier = Modifier.padding(end = 8.dp),
+            modifier = Modifier.fillMaxWidth().padding(end = 8.dp),
             style = MaterialTheme.typography.bodyMedium,
+            // Catalogue text follows its own language: a French description stays left-aligned in the Arabic UI.
+            textAlign = TextAlign.Start,
             color = extended.textSecondary,
             maxLines = if (expanded) Int.MAX_VALUE else COLLAPSED_LINES,
             overflow = TextOverflow.Ellipsis,

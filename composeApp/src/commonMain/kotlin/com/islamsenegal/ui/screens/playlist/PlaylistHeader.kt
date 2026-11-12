@@ -169,6 +169,8 @@ private fun PlaylistDescription(text: String) {
             text = text,
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onBackground,
+            // Catalogue text follows its own language: a French description stays left-aligned in the Arabic UI.
+            textAlign = TextAlign.Start,
             maxLines = if (expanded) Int.MAX_VALUE else COLLAPSED_DESCRIPTION_LINES,
             overflow = TextOverflow.Ellipsis,
             onTextLayout = { if (!expanded) overflows = it.hasVisualOverflow },

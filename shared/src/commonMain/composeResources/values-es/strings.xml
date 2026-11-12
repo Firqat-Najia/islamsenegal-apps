@@ -26,7 +26,7 @@
     <string name="search_start_typing">Escribe para buscar</string>
     <string name="now_playing">Reproduciendo</string>
     <string name="no_favorites">Aún no hay favoritos</string>
-    <string name="no_favorites_hint">Pulsa ♡ junto a una pista para añadirla a favoritos</string>
+    <string name="no_favorites_hint">Pulsa ♡ en una pista o playlist para añadirla a favoritos</string>
     <string name="favorite_playlists">Playlists</string>
     <string name="favorite_tracks">Pistas</string>
     <string name="error_network">Error de red. Comprueba tu conexión.</string>

@@ -41,16 +41,17 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.islamsenegal.shared.Res
-import com.islamsenegal.shared.add_favorite_success
+import com.islamsenegal.shared.add_to_favorites
 import com.islamsenegal.shared.back
 import com.islamsenegal.shared.by_author
 import com.islamsenegal.shared.favorites
 import com.islamsenegal.shared.play
-import com.islamsenegal.shared.remove_favorite
+import com.islamsenegal.shared.remove_from_favorites
 import com.islamsenegal.shared.share
 import com.islamsenegal.ui.app.AppTheme
 import com.islamsenegal.ui.app.appBackgroundGradient
@@ -191,7 +192,8 @@ fun PostDetailScreen(
                                 shape = RoundedCornerShape(16.dp),
                                 colors =
                                     ButtonDefaults.buttonColors(
-                                        containerColor = extended.accentOrange,
+                                        containerColor = MaterialTheme.colorScheme.secondary,
+                                        contentColor = MaterialTheme.colorScheme.onSecondary,
                                     ),
                             ) {
                                 Icon(
@@ -209,9 +211,9 @@ fun PostDetailScreen(
                             ) {
                                 Text(
                                     if (isFavorite) {
-                                        stringResource(Res.string.remove_favorite)
+                                        stringResource(Res.string.remove_from_favorites)
                                     } else {
-                                        stringResource(Res.string.add_favorite_success)
+                                        stringResource(Res.string.add_to_favorites)
                                     },
                                 )
                             }
@@ -223,8 +225,11 @@ fun PostDetailScreen(
                         track.description?.let { description ->
                             Text(
                                 text = description,
+                                modifier = Modifier.fillMaxWidth(),
                                 style = MaterialTheme.typography.bodyLarge,
                                 color = MaterialTheme.colorScheme.onSurface,
+                                // Catalogue text follows its own language: a French description stays left-aligned in the Arabic UI.
+                                textAlign = TextAlign.Start,
                             )
                         }
 
