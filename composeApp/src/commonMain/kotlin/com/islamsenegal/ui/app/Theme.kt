@@ -49,7 +49,7 @@ val CardWhite = Color(0xFFFFFFFE)
 // Text
 val TextDark = Color(0xFF1E2D1F)
 val TextMedium = Color(0xFF5A6B5C)
-val TextLight = Color(0xFF8A9A8C)
+val SageMuted = Color(0xFF6E8571)
 
 // Dark theme specific
 val DarkSurface = Color(0xFF1A2C1E)
@@ -75,7 +75,7 @@ data class AppExtendedColors(
     val accentOrangeLight: Color,
     val cardBackground: Color,
     val textSecondary: Color,
-    val textTertiary: Color,
+    val iconMuted: Color,
     val shimmerBase: Color,
     val shimmerHighlight: Color,
     val tealSurface: Color,
@@ -90,7 +90,7 @@ val LightExtendedColors =
         accentOrangeLight = GoldLight,
         cardBackground = CardWhite,
         textSecondary = TextMedium,
-        textTertiary = TextLight,
+        iconMuted = SageMuted,
         shimmerBase = GreenMuted.copy(alpha = 0.3f),
         shimmerHighlight = GreenMuted.copy(alpha = 0.1f),
         tealSurface = GreenSurface,
@@ -105,7 +105,7 @@ val DarkExtendedColors =
         accentOrangeLight = GoldLight,
         cardBackground = DarkCard,
         textSecondary = Color(0xFFB0C5B5),
-        textTertiary = Color(0xFF789A7C),
+        iconMuted = Color(0xFF789A7C),
         shimmerBase = Color(0xFF2C4A30),
         shimmerHighlight = Color(0xFF1E3622),
         tealSurface = Color(0xFF1A2C1E),

@@ -149,8 +149,8 @@ fun HomeScreen(
                                 selectedIconColor = MaterialTheme.colorScheme.primary,
                                 selectedTextColor = MaterialTheme.colorScheme.primary,
                                 indicatorColor = extended.tealSurface,
-                                unselectedIconColor = extended.textTertiary,
-                                unselectedTextColor = extended.textTertiary,
+                                unselectedIconColor = extended.textSecondary,
+                                unselectedTextColor = extended.textSecondary,
                             ),
                     )
                     NavigationBarItem(
@@ -181,8 +181,8 @@ fun HomeScreen(
                                 selectedIconColor = MaterialTheme.colorScheme.primary,
                                 selectedTextColor = MaterialTheme.colorScheme.primary,
                                 indicatorColor = extended.tealSurface,
-                                unselectedIconColor = extended.textTertiary,
-                                unselectedTextColor = extended.textTertiary,
+                                unselectedIconColor = extended.textSecondary,
+                                unselectedTextColor = extended.textSecondary,
                             ),
                     )
                     NavigationBarItem(
@@ -206,8 +206,8 @@ fun HomeScreen(
                                 selectedIconColor = MaterialTheme.colorScheme.primary,
                                 selectedTextColor = MaterialTheme.colorScheme.primary,
                                 indicatorColor = extended.tealSurface,
-                                unselectedIconColor = extended.textTertiary,
-                                unselectedTextColor = extended.textTertiary,
+                                unselectedIconColor = extended.textSecondary,
+                                unselectedTextColor = extended.textSecondary,
                             ),
                     )
                     NavigationBarItem(
@@ -231,8 +231,8 @@ fun HomeScreen(
                                 selectedIconColor = MaterialTheme.colorScheme.primary,
                                 selectedTextColor = MaterialTheme.colorScheme.primary,
                                 indicatorColor = extended.tealSurface,
-                                unselectedIconColor = extended.textTertiary,
-                                unselectedTextColor = extended.textTertiary,
+                                unselectedIconColor = extended.textSecondary,
+                                unselectedTextColor = extended.textSecondary,
                             ),
                     )
                 }

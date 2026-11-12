@@ -184,7 +184,7 @@ fun FullPlayerScreen(
                         .width(36.dp)
                         .height(4.dp)
                         .clip(RoundedCornerShape(2.dp))
-                        .background(extended.textTertiary.copy(alpha = 0.3f)),
+                        .background(extended.iconMuted.copy(alpha = 0.3f)),
             )
 
             Spacer(Modifier.height(4.dp))
@@ -420,6 +420,15 @@ fun FullPlayerScreen(
                                     playerController.setRepeatMode(nextMode)
                                 },
                                 modifier = Modifier.size(48.dp),
+                                colors =
+                                    IconButtonDefaults.iconButtonColors(
+                                        containerColor =
+                                            if (repeatMode == RepeatMode.OFF) {
+                                                Color.Transparent
+                                            } else {
+                                                MaterialTheme.colorScheme.primary.copy(alpha = 0.16f)
+                                            },
+                                    ),
                             ) {
                                 Icon(
                                     imageVector =
@@ -438,7 +447,7 @@ fun FullPlayerScreen(
                                     modifier = Modifier.size(22.dp),
                                     tint =
                                         when (repeatMode) {
-                                            RepeatMode.OFF -> extended.textTertiary
+                                            RepeatMode.OFF -> extended.iconMuted
                                             else -> MaterialTheme.colorScheme.primary
                                         },
                                 )

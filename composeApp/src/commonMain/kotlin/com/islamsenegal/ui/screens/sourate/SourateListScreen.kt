@@ -295,7 +295,7 @@ private fun SourateItem(
                         if (isFavorite) Res.string.remove_from_favorites else Res.string.add_to_favorites,
                     ),
                 modifier = Modifier.size(20.dp),
-                tint = if (isFavorite) extended.accentOrange else extended.textTertiary,
+                tint = if (isFavorite) extended.accentOrange else extended.iconMuted,
             )
         }
 

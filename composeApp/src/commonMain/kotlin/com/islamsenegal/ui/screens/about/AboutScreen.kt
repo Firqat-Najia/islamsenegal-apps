@@ -98,7 +98,7 @@ fun AboutScreen(
                 Text(
                     text = stringResource(Res.string.version, appVersionLabel()),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = extended.textTertiary,
+                    color = extended.textSecondary,
                 )
 
                 Spacer(Modifier.height(24.dp))

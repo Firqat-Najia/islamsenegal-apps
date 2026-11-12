@@ -150,7 +150,7 @@ fun TrackListItem(
                 imageVector = if (isFavorite) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
                 contentDescription = stringResource(Res.string.favorites),
                 modifier = Modifier.size(20.dp),
-                tint = if (isFavorite) extended.accentOrange else extended.textTertiary,
+                tint = if (isFavorite) extended.accentOrange else extended.iconMuted,
             )
         }
 

@@ -303,7 +303,7 @@ private fun SettingsNavRow(
                 imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
                 contentDescription = null,
                 modifier = Modifier.size(22.dp),
-                tint = extended.textTertiary,
+                tint = extended.iconMuted,
             )
         }
     }

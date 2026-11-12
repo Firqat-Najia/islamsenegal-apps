@@ -41,6 +41,7 @@ import com.islamsenegal.data.models.Author
 import com.islamsenegal.shared.Res
 import com.islamsenegal.shared.back
 import com.islamsenegal.shared.tab_authors
+import com.islamsenegal.ui.app.AppTheme
 import com.islamsenegal.ui.app.appBackgroundGradient
 import com.islamsenegal.ui.components.common.ErrorView
 import com.islamsenegal.ui.components.shimmer.ShimmerTrackItem
@@ -175,7 +176,7 @@ private fun AuthorListItem(
                 Text(
                     text = bio,
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f),
+                    color = AppTheme.extendedColors.textSecondary,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )

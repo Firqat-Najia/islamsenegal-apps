@@ -56,7 +56,7 @@ fun ErrorView(
             imageVector = icon,
             contentDescription = null,
             modifier = Modifier.size(64.dp),
-            tint = extended.textTertiary.copy(alpha = 0.6f),
+            tint = extended.iconMuted.copy(alpha = 0.6f),
         )
         Spacer(Modifier.height(20.dp))
         Text(
@@ -71,7 +71,7 @@ fun ErrorView(
                 text = hint,
                 style = MaterialTheme.typography.bodyMedium,
                 textAlign = TextAlign.Center,
-                color = extended.textTertiary,
+                color = extended.textSecondary,
             )
         }
         if (onRetry != null) {

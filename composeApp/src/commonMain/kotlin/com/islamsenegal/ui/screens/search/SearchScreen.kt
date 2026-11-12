@@ -51,6 +51,7 @@ import com.islamsenegal.shared.back
 import com.islamsenegal.shared.search_hint
 import com.islamsenegal.shared.search_no_results
 import com.islamsenegal.shared.search_start_typing
+import com.islamsenegal.ui.app.AppTheme
 import com.islamsenegal.ui.app.appBackgroundGradient
 import com.islamsenegal.ui.components.common.ErrorView
 import com.islamsenegal.ui.components.common.LocalRatingController
@@ -156,7 +157,7 @@ fun SearchScreen(
                             Text(
                                 text = stringResource(Res.string.search_start_typing),
                                 style = MaterialTheme.typography.bodyLarge,
-                                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.5f),
+                                color = AppTheme.extendedColors.textSecondary,
                             )
                         }
                     }
@@ -178,7 +179,7 @@ fun SearchScreen(
                         Text(
                             text = stringResource(Res.string.search_no_results),
                             style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.5f),
+                            color = AppTheme.extendedColors.textSecondary,
                         )
                     }
                 }

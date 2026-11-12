@@ -218,7 +218,7 @@ fun MiniPlayerBar(
                                     text = subtitle,
                                     style = MaterialTheme.typography.labelSmall,
                                     maxLines = 1,
-                                    color = Color.White.copy(alpha = 0.7f),
+                                    color = Color.White.copy(alpha = 0.85f),
                                 )
                             }
                         }
