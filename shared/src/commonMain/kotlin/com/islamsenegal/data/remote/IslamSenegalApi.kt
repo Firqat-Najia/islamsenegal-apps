@@ -5,7 +5,6 @@ import com.islamsenegal.data.models.PaginatedResponse
 import com.islamsenegal.data.models.PlayablePlaylist
 import com.islamsenegal.data.models.Playlist
 import com.islamsenegal.data.models.PlaylistSummary
-import com.islamsenegal.data.models.PlaylistTracks
 import com.islamsenegal.data.models.Post
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
@@ -129,16 +128,6 @@ open class IslamSenegalApi(
             }
         return paginatedResponse(response, page)
     }
-
-    open suspend fun fetchPlaylistTracks(
-        playlistId: Int,
-        page: Int,
-    ): PlaylistTracks =
-        client
-            .get("${baseUrl}playlist/$playlistId") {
-                expectSuccess = true
-                parameter("page", page)
-            }.body()
 
     // --- WordPress posts ---
 

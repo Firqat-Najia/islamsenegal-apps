@@ -10,6 +10,7 @@ import com.islamsenegal.player.toPlayerTrack
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.debounce
@@ -47,6 +48,8 @@ sealed interface PlaylistDetailState {
 
     data class Loaded(
         val detail: PlayablePlaylist,
+        val isRefreshing: Boolean = false,
+        val refreshError: Throwable? = null,
     ) : PlaylistDetailState
 }
 
@@ -54,31 +57,41 @@ class PlaylistDetailViewModel(
     private val playlistId: Int,
     private val playlistRepository: PlaylistRepository,
     private val player: AudioPlayerController,
+    private val fromQuran: Boolean,
 ) : ViewModel() {
     private val _state = MutableStateFlow<PlaylistDetailState>(PlaylistDetailState.Loading)
     val state = _state.asStateFlow()
+    private var loadJob: Job? = null
 
     init {
         load()
     }
 
     fun load() {
-        _state.value = PlaylistDetailState.Loading
-        viewModelScope.launch {
-            _state.value =
-                try {
-                    PlaylistDetailState.Loaded(playlistRepository.getPlayablePlaylist(playlistId))
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (e: Exception) {
-                    PlaylistDetailState.Failed(e)
-                }
-        }
+        if (loadJob?.isActive == true) return
+        val previous = _state.value as? PlaylistDetailState.Loaded
+        _state.value = previous?.copy(isRefreshing = true, refreshError = null) ?: PlaylistDetailState.Loading
+        loadJob =
+            viewModelScope.launch {
+                _state.value =
+                    try {
+                        PlaylistDetailState.Loaded(playlistRepository.getPlayablePlaylist(playlistId))
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        previous?.copy(isRefreshing = false, refreshError = e) ?: PlaylistDetailState.Failed(e)
+                    }
+            }
     }
 
     fun playFrom(index: Int) {
-        val tracks = (_state.value as? PlaylistDetailState.Loaded)?.detail?.tracks.orEmpty()
-        if (index !in tracks.indices) return
-        player.loadQueue(tracks.map { it.toPlayerTrack() }, startIndex = index)
+        val detail = (_state.value as? PlaylistDetailState.Loaded)?.detail ?: return
+        if (index !in detail.tracks.indices) return
+        val queue =
+            detail.tracks.map { track ->
+                val playerTrack = track.toPlayerTrack()
+                if (fromQuran) playerTrack.copy(artist = detail.title) else playerTrack
+            }
+        player.loadQueue(queue, startIndex = index)
     }
 }

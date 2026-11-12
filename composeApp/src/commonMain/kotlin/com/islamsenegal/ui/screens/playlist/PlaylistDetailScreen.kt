@@ -33,6 +33,7 @@ import com.islamsenegal.ui.app.appBackgroundGradient
 import com.islamsenegal.ui.components.common.ContentMaxWidth
 import com.islamsenegal.ui.components.common.ErrorView
 import com.islamsenegal.ui.components.common.LocalRatingController
+import com.islamsenegal.ui.components.common.RefreshContent
 import com.islamsenegal.ui.components.common.TrackListItem
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
@@ -68,7 +69,7 @@ internal fun PlaylistDetailScreen(
     }
 }
 
-/** The playlist header and its tracks: the detail screen's body, and the detail pane beside the library on wide windows. */
+/** Shared playlist detail for the full screen and wide-window panes. */
 @Composable
 internal fun PlaylistDetailContent(
     playlistId: Int,
@@ -95,45 +96,53 @@ internal fun PlaylistDetailContent(
             PlaylistDetailState.Loading -> CircularProgressIndicator()
             is PlaylistDetailState.Failed -> ErrorView(error = current.error, onRetry = viewModel::load)
             is PlaylistDetailState.Loaded -> {
-                LazyColumn(Modifier.widthIn(max = ContentMaxWidth).fillMaxSize(), state = listState) {
-                    item(key = "header") {
-                        PlaylistHeader(
-                            playlist = current.detail,
-                            isFavorite = isFavoritePlaylist,
-                            onListen = { viewModel.playFrom(0) },
-                            onFavorite = {
-                                val detail = current.detail
-                                scope.launch(
-                                    Dispatchers.IO,
-                                ) { favorites.toggleFavoritePlaylist(playlistId, detail.title, detail.coverUrl) }
-                                if (!isFavoritePlaylist) rating.onFavoriteAdded()
-                            },
-                            onShare = {
-                                val title = current.detail.title
-                                val link = AppLinks.url(LinkTarget.Playlist(playlistId))
-                                shareHandler.share(title, "$title\n$link")
-                            },
-                        )
-                    }
-                    itemsIndexed(current.detail.tracks) { index, track ->
-                        val isCurrent = track.id == currentTrack?.id
-                        val isFavorite = track.id in favoriteIds
-                        TrackListItem(
-                            track = track,
-                            isCurrentlyPlaying = isCurrent,
-                            isPlaying = isPlaying && isCurrent,
-                            onClick = { viewModel.playFrom(index) },
-                            isFavorite = isFavorite,
-                            onFavoriteClick = {
-                                scope.launch(Dispatchers.IO) { favorites.toggleFavorite(track) }
-                                if (!isFavorite) rating.onFavoriteAdded()
-                            },
-                            downloadState =
-                                activeDownloads[track.id]
-                                    ?: if (track.id in downloadedIds) DownloadState.Completed else DownloadState.Idle,
-                            onDownloadClick = { downloads.downloadTrack(track) },
-                            onDeleteDownloadClick = { track.id?.let { downloads.deleteDownload(it) } },
-                        )
+                RefreshContent(
+                    isRefreshing = current.isRefreshing,
+                    error = current.refreshError,
+                    onRefresh = viewModel::load,
+                    onRetry = viewModel::load,
+                    modifier = Modifier.widthIn(max = ContentMaxWidth).fillMaxSize(),
+                ) {
+                    LazyColumn(Modifier.fillMaxSize(), state = listState) {
+                        item(key = "header") {
+                            PlaylistHeader(
+                                playlist = current.detail,
+                                isFavorite = isFavoritePlaylist,
+                                onListen = { viewModel.playFrom(0) },
+                                onFavorite = {
+                                    val detail = current.detail
+                                    scope.launch(
+                                        Dispatchers.IO,
+                                    ) { favorites.toggleFavoritePlaylist(playlistId, detail.title, detail.coverUrl) }
+                                    if (!isFavoritePlaylist) rating.onFavoriteAdded()
+                                },
+                                onShare = {
+                                    val title = current.detail.title
+                                    val link = AppLinks.url(LinkTarget.Playlist(playlistId))
+                                    shareHandler.share(title, "$title\n$link")
+                                },
+                            )
+                        }
+                        itemsIndexed(current.detail.tracks) { index, track ->
+                            val isCurrent = track.id == currentTrack?.id
+                            val isFavorite = track.id in favoriteIds
+                            TrackListItem(
+                                track = track,
+                                isCurrentlyPlaying = isCurrent,
+                                isPlaying = isPlaying && isCurrent,
+                                onClick = { viewModel.playFrom(index) },
+                                isFavorite = isFavorite,
+                                onFavoriteClick = {
+                                    scope.launch(Dispatchers.IO) { favorites.toggleFavorite(track) }
+                                    if (!isFavorite) rating.onFavoriteAdded()
+                                },
+                                downloadState =
+                                    activeDownloads[track.id]
+                                        ?: if (track.id in downloadedIds) DownloadState.Completed else DownloadState.Idle,
+                                onDownloadClick = { downloads.downloadTrack(track) },
+                                onDeleteDownloadClick = { track.id?.let { downloads.deleteDownload(it) } },
+                            )
+                        }
                     }
                 }
             }

@@ -11,19 +11,15 @@ sealed class Screen(
 
     data object PlaylistLibrary : Screen("playlists")
 
-    data object PlaylistDetail : Screen("playlists/{playlistId}") {
-        fun createRoute(playlistId: Int) = "playlists/$playlistId"
+    data object PlaylistDetail : Screen("playlists/{playlistId}?fromQuran={fromQuran}") {
+        fun createRoute(
+            playlistId: Int,
+            fromQuran: Boolean = false,
+        ) = if (fromQuran) "playlists/$playlistId?fromQuran=true" else "playlists/$playlistId"
     }
 
     data object PostDetail : Screen("post/{trackId}") {
         fun createRoute(trackId: Int) = "post/$trackId"
-    }
-
-    data object SourateList : Screen("sourate/{playlistId}/{playlistTitle}") {
-        fun createRoute(
-            playlistId: Int,
-            playlistTitle: String,
-        ) = "sourate/$playlistId/${playlistTitle.replace("/", "|")}"
     }
 
     data object FatawaDetails : Screen("fatawa/{tagId}/{categoryName}") {

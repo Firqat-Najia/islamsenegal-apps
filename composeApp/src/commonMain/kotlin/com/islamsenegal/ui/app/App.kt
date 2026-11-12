@@ -57,8 +57,6 @@ import com.islamsenegal.ui.screens.postdetail.PostDetailScreen
 import com.islamsenegal.ui.screens.postdetail.PostDetailViewModel
 import com.islamsenegal.ui.screens.search.SearchScreen
 import com.islamsenegal.ui.screens.settings.SettingsScreen
-import com.islamsenegal.ui.screens.sourate.SourateListScreen
-import com.islamsenegal.ui.screens.sourate.SourateListViewModel
 import com.islamsenegal.ui.screens.youtube.YouTubeScreen
 import kotlinx.coroutines.flow.collectLatest
 import org.jetbrains.compose.resources.stringResource
@@ -175,11 +173,7 @@ fun IslamSenegalApp() {
                             HomeScreen(
                                 onPlaylistsClick = { navController.navigate(Screen.PlaylistLibrary.route) },
                                 onPlaylistLibraryItemClick = { navController.navigate(Screen.PlaylistDetail.createRoute(it)) },
-                                onPlaylistClick = { playlistId, playlistTitle ->
-                                    navController.navigate(
-                                        Screen.SourateList.createRoute(playlistId, playlistTitle),
-                                    )
-                                },
+                                onQuranPlaylistClick = { navController.navigate(Screen.PlaylistDetail.createRoute(it, fromQuran = true)) },
                                 onCategoryClick = { tagId, categoryName ->
                                     navController.navigate(
                                         Screen.FatawaDetails.createRoute(tagId, categoryName),
@@ -211,10 +205,18 @@ fun IslamSenegalApp() {
 
                         composable(
                             route = Screen.PlaylistDetail.route,
-                            arguments = listOf(navArgument("playlistId") { type = NavType.IntType }),
+                            arguments =
+                                listOf(
+                                    navArgument("playlistId") { type = NavType.IntType },
+                                    navArgument("fromQuran") {
+                                        type = NavType.BoolType
+                                        defaultValue = false
+                                    },
+                                ),
                         ) { entry ->
                             val id = entry.arguments?.read { getIntOrNull("playlistId") } ?: return@composable
-                            val viewModel: PlaylistDetailViewModel = koinViewModel { parametersOf(id) }
+                            val fromQuran = entry.arguments?.read { getBooleanOrNull("fromQuran") } ?: false
+                            val viewModel: PlaylistDetailViewModel = koinViewModel { parametersOf(id, fromQuran) }
                             PlaylistDetailScreen(
                                 playlistId = id,
                                 onBack = { navController.popBackStack() },
@@ -225,25 +227,6 @@ fun IslamSenegalApp() {
                         composable(Screen.Search.route) {
                             SearchScreen(
                                 onBack = { navController.popBackStack() },
-                            )
-                        }
-
-                        composable(
-                            route = Screen.SourateList.route,
-                            arguments =
-                                listOf(
-                                    navArgument("playlistId") { type = NavType.IntType },
-                                    navArgument("playlistTitle") { type = NavType.StringType },
-                                ),
-                        ) { backStackEntry ->
-                            val playlistId = backStackEntry.arguments?.read { getIntOrNull("playlistId") } ?: 0
-                            val playlistTitle = backStackEntry.arguments?.read { getStringOrNull("playlistTitle") }?.replace("|", "/") ?: ""
-                            val viewModel: SourateListViewModel = koinViewModel { parametersOf(playlistId) }
-
-                            SourateListScreen(
-                                playlistTitle = playlistTitle,
-                                onBack = { navController.popBackStack() },
-                                viewModel = viewModel,
                             )
                         }
 

@@ -80,7 +80,7 @@ import org.koin.compose.viewmodel.koinViewModel
 fun HomeScreen(
     onPlaylistsClick: () -> Unit,
     onPlaylistLibraryItemClick: (Int) -> Unit,
-    onPlaylistClick: (playlistId: Int, playlistTitle: String) -> Unit,
+    onQuranPlaylistClick: (Int) -> Unit,
     onCategoryClick: (tagId: Int, categoryName: String) -> Unit,
     onFavoritesClick: () -> Unit,
     onSettingsClick: () -> Unit,
@@ -168,7 +168,7 @@ fun HomeScreen(
                                 onRefreshPlaylists = promotions::refresh,
                             )
                         }
-                        1 -> QuranListScreen(onPlaylistClick = onPlaylistClick)
+                        1 -> QuranListScreen(onPlaylistClick = onQuranPlaylistClick)
                         2 -> FatawaListScreen(onCategoryClick = onCategoryClick)
                         3 -> FavoritesTabContent(onPlaylistClick = onPlaylistLibraryItemClick)
                     }

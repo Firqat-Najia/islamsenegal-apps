@@ -105,7 +105,7 @@ class IslamSenegalApiTest {
             val reciterApi = apiRespondingWith("""{"error":"unavailable"}""", jsonHeaders(), status = error)
             val listApi = apiRespondingWith("[]", jsonHeaders(), status = error)
 
-            assertFailsWith<ServerResponseException> { reciterApi.fetchPlaylistTracks(1, 1) }
+            assertFailsWith<ServerResponseException> { reciterApi.fetchPlayablePlaylist(1) }
             assertFailsWith<ServerResponseException> { listApi.fetchQuranReciters(1) }
             assertFailsWith<ServerResponseException> { listApi.fetchFatawaCategories() }
             assertFailsWith<ServerResponseException> { listApi.fetchFatawaDetails(0, 1) }
