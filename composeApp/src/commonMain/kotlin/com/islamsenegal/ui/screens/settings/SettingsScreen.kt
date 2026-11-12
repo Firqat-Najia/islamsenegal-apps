@@ -21,7 +21,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.DarkMode
-import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Share
@@ -68,7 +67,6 @@ import com.islamsenegal.shared.audio_quality_hint
 import com.islamsenegal.shared.audio_quality_standard
 import com.islamsenegal.shared.back
 import com.islamsenegal.shared.close
-import com.islamsenegal.shared.downloads
 import com.islamsenegal.shared.settings
 import com.islamsenegal.shared.share_app
 import com.islamsenegal.shared.share_app_message
@@ -83,7 +81,6 @@ import org.koin.compose.koinInject
 @Composable
 fun SettingsScreen(
     onBack: () -> Unit,
-    onDownloadsClick: () -> Unit = {},
     onAboutClick: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
@@ -218,18 +215,6 @@ fun SettingsScreen(
                             label = stringResource(Res.string.audio_quality),
                             supportingText = if (quality == AudioQuality.STANDARD) standardQualityLabel else highQualityLabel,
                             onClick = { showQualityDialog = true },
-                        )
-
-                        HorizontalDivider(
-                            modifier = Modifier.padding(horizontal = 52.dp),
-                            color = MaterialTheme.colorScheme.outline.copy(alpha = 0.2f),
-                        )
-
-                        // Downloads
-                        SettingsNavRow(
-                            icon = Icons.Default.Download,
-                            label = stringResource(Res.string.downloads),
-                            onClick = onDownloadsClick,
                         )
 
                         HorizontalDivider(

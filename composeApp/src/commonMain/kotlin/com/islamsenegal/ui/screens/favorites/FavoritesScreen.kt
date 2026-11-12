@@ -1,6 +1,7 @@
 package com.islamsenegal.ui.screens.favorites
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -9,10 +10,14 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.outlined.Headphones
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SwipeToDismissBox
@@ -28,12 +33,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import com.islamsenegal.data.download.DownloadState
 import com.islamsenegal.data.repository.DownloadRepository
 import com.islamsenegal.player.AudioPlayerController
 import com.islamsenegal.shared.Res
 import com.islamsenegal.shared.back
+import com.islamsenegal.shared.downloads
 import com.islamsenegal.shared.favorite_playlists
 import com.islamsenegal.shared.favorite_tracks
 import com.islamsenegal.shared.library_empty
@@ -59,6 +66,7 @@ fun FavoritesScreen(
     onBack: () -> Unit,
     onPlaylistClick: (Int) -> Unit,
     onHistoryClick: () -> Unit,
+    onDownloadsClick: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: FavoritesViewModel = koinViewModel(),
     playerController: AudioPlayerController = koinInject(),
@@ -105,6 +113,7 @@ fun FavoritesScreen(
                 downloadRepository = downloadRepository,
                 onPlaylistClick = onPlaylistClick,
                 onHistoryClick = onHistoryClick,
+                onDownloadsClick = onDownloadsClick,
             )
         }
     }
@@ -114,6 +123,7 @@ fun FavoritesScreen(
 fun FavoritesTabContent(
     onPlaylistClick: (Int) -> Unit,
     onHistoryClick: () -> Unit,
+    onDownloadsClick: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: FavoritesViewModel = koinViewModel(),
     playerController: AudioPlayerController = koinInject(),
@@ -125,6 +135,7 @@ fun FavoritesTabContent(
         downloadRepository = downloadRepository,
         onPlaylistClick = onPlaylistClick,
         onHistoryClick = onHistoryClick,
+        onDownloadsClick = onDownloadsClick,
         modifier = modifier,
     )
 }
@@ -137,6 +148,7 @@ private fun FavoritesContent(
     downloadRepository: DownloadRepository,
     onPlaylistClick: (Int) -> Unit,
     onHistoryClick: () -> Unit,
+    onDownloadsClick: () -> Unit,
     modifier: Modifier = Modifier,
     historyViewModel: HistoryViewModel = koinViewModel(),
 ) {
@@ -151,6 +163,13 @@ private fun FavoritesContent(
     val scope = rememberCoroutineScope()
 
     Column(modifier.fillMaxSize()) {
+        ListItem(
+            headlineContent = { Text(stringResource(Res.string.downloads)) },
+            leadingContent = { Icon(Icons.Default.Download, contentDescription = null) },
+            trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) },
+            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+            modifier = Modifier.contentWidth().clickable(role = Role.Button, onClick = onDownloadsClick),
+        )
         if (favoritesList.isEmpty() && playlists.isEmpty() && history.isEmpty()) {
             ErrorView(
                 message = Res.string.library_empty,

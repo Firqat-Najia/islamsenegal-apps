@@ -84,6 +84,7 @@ fun HomeScreen(
     onCategoryClick: (tagId: Int, categoryName: String) -> Unit,
     onFavoritesClick: () -> Unit,
     onHistoryClick: () -> Unit,
+    onDownloadsClick: () -> Unit,
     onSettingsClick: () -> Unit,
     onAboutClick: () -> Unit,
     onSearchClick: () -> Unit = {},
@@ -171,7 +172,12 @@ fun HomeScreen(
                         }
                         1 -> QuranListScreen(onPlaylistClick = onQuranPlaylistClick)
                         2 -> FatawaListScreen(onCategoryClick = onCategoryClick)
-                        3 -> FavoritesTabContent(onPlaylistClick = onPlaylistLibraryItemClick, onHistoryClick = onHistoryClick)
+                        3 ->
+                            FavoritesTabContent(
+                                onPlaylistClick = onPlaylistLibraryItemClick,
+                                onHistoryClick = onHistoryClick,
+                                onDownloadsClick = onDownloadsClick,
+                            )
                     }
                 }
             }

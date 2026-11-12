@@ -184,6 +184,7 @@ fun IslamSenegalApp() {
                                     navController.navigate(Screen.Favorites.route)
                                 },
                                 onHistoryClick = { navController.navigate(Screen.History.route) },
+                                onDownloadsClick = { navController.navigate(Screen.Downloads.route) },
                                 onSettingsClick = {
                                     navController.navigate(Screen.Settings.route)
                                 },
@@ -272,6 +273,7 @@ fun IslamSenegalApp() {
                                 onBack = { navController.popBackStack() },
                                 onPlaylistClick = { navController.navigate(Screen.PlaylistDetail.createRoute(it)) },
                                 onHistoryClick = { navController.navigate(Screen.History.route) },
+                                onDownloadsClick = { navController.navigate(Screen.Downloads.route) },
                             )
                         }
 
@@ -282,9 +284,6 @@ fun IslamSenegalApp() {
                         composable(Screen.Settings.route) {
                             SettingsScreen(
                                 onBack = { navController.popBackStack() },
-                                onDownloadsClick = {
-                                    navController.navigate(Screen.Downloads.route)
-                                },
                                 onAboutClick = {
                                     navController.navigate(Screen.About.route)
                                 },
