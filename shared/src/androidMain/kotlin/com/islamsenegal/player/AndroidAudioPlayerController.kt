@@ -21,8 +21,10 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -37,6 +39,27 @@ class AndroidAudioPlayerController(
     private var progressJob: Job? = null
     private val playbackMetrics = PlaybackStartMetrics(analytics::logEvent) { playbackNetworkType(context) }
     private var sources = mutableListOf<AudioSource>()
+    private val _playbackEvents = MutableSharedFlow<PlaybackObservation>(extraBufferCapacity = 64)
+    override val playbackEvents = _playbackEvents.asSharedFlow()
+    private var occurrence = 0L
+    private var lastObservation: PlaybackObservation? = null
+
+    private fun observePlayback(discontinuity: Boolean = false) {
+        val track = _currentTrack.value ?: return
+        val sample =
+            PlaybackObservation(
+                occurrence,
+                track,
+                exoPlayer.currentPosition.coerceAtLeast(0),
+                exoPlayer.duration.coerceAtLeast(0),
+                exoPlayer.isPlaying,
+                exoPlayer.playbackParameters.speed,
+                discontinuity = discontinuity,
+                completed = exoPlayer.playbackState == Player.STATE_ENDED,
+            )
+        lastObservation = sample
+        _playbackEvents.tryEmit(sample)
+    }
 
     private val _currentTrack = MutableStateFlow<PlayerTrack?>(null)
     override val currentTrack: StateFlow<PlayerTrack?> = _currentTrack.asStateFlow()
@@ -114,6 +137,17 @@ class AndroidAudioPlayerController(
                 if (transitioned || events.contains(Player.EVENT_IS_PLAYING_CHANGED)) {
                     playbackMetrics.onIsPlaying(player.isPlaying)
                 }
+                observePlayback()
+            }
+
+            override fun onPositionDiscontinuity(
+                oldPosition: Player.PositionInfo,
+                newPosition: Player.PositionInfo,
+                reason: Int,
+            ) {
+                if (reason == Player.DISCONTINUITY_REASON_SEEK || reason == Player.DISCONTINUITY_REASON_SEEK_ADJUSTMENT) {
+                    observePlayback(discontinuity = true)
+                }
             }
 
             override fun onPlaybackStateChanged(playbackState: Int) {
@@ -143,12 +177,19 @@ class AndroidAudioPlayerController(
                 mediaItem: MediaItem?,
                 reason: Int,
             ) {
+                if (reason == Player.MEDIA_ITEM_TRANSITION_REASON_AUTO || reason == Player.MEDIA_ITEM_TRANSITION_REASON_REPEAT) {
+                    lastObservation?.let { last ->
+                        _playbackEvents.tryEmit(last.copy(positionMs = last.durationMs, completed = true))
+                    }
+                }
+                occurrence++
                 _progressMs.value = exoPlayer.currentPosition.coerceAtLeast(0)
                 _bufferedPositionMs.value = exoPlayer.bufferedPosition.coerceAtLeast(0)
                 _durationMs.value = exoPlayer.duration.coerceAtLeast(0)
                 _currentIndex.value = exoPlayer.currentMediaItemIndex
                 updateCurrentTrack()
                 updateQueuedSources(qualitySettings.quality.value)
+                observePlayback(discontinuity = true)
             }
 
             override fun onPlayerErrorChanged(error: PlaybackException?) {
@@ -188,6 +229,7 @@ class AndroidAudioPlayerController(
                     _progressMs.value = exoPlayer.currentPosition.coerceAtLeast(0)
                     _bufferedPositionMs.value = exoPlayer.bufferedPosition.coerceAtLeast(0)
                     _durationMs.value = exoPlayer.duration.coerceAtLeast(0)
+                    observePlayback()
                     delay(250)
                 }
             }

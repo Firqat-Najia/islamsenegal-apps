@@ -76,7 +76,7 @@ Domain models (`AudioTrack`, `Track`) convert to `PlayerTrack` via extension fun
 
 ### Database (SQLDelight)
 
-Single database `IslamSenegalDatabase` with schema in `shared/src/commonMain/sqldelight/com/islamsenegal/db/IslamSenegal.sq`. Currently one table: `FavoriteTrack` for offline favorites. Package: `com.islamsenegal.db`.
+Single database `IslamSenegalDatabase` with schema in `shared/src/commonMain/sqldelight/com/islamsenegal/db/IslamSenegal.sq`. Tables store favorite tracks, favorite playlists, downloads, and listening history. Package: `com.islamsenegal.db`.
 
 ### Strings / localization
 

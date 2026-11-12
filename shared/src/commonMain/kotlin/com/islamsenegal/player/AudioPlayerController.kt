@@ -1,8 +1,11 @@
 package com.islamsenegal.player
 
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 
 interface AudioPlayerController {
+    val playbackEvents: SharedFlow<PlaybackObservation>
+
     // State (observed by UI)
     val currentTrack: StateFlow<PlayerTrack?>
     val isPlaying: StateFlow<Boolean>

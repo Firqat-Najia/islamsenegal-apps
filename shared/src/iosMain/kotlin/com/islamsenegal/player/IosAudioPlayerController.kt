@@ -9,8 +9,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -30,6 +32,7 @@ import platform.AVFoundation.AVPlayerTimeControlStatusPlaying
 import platform.AVFoundation.addPeriodicTimeObserverForInterval
 import platform.AVFoundation.audioTimePitchAlgorithm
 import platform.AVFoundation.currentItem
+import platform.AVFoundation.currentTime
 import platform.AVFoundation.defaultRate
 import platform.AVFoundation.duration
 import platform.AVFoundation.pause
@@ -65,6 +68,31 @@ class IosAudioPlayerController(
     private val scope = CoroutineScope(Dispatchers.Main + SupervisorJob())
     private var progressJob: Job? = null
     private val avPlayer = AVPlayer()
+    private val _playbackEvents = MutableSharedFlow<PlaybackObservation>(extraBufferCapacity = 64)
+    override val playbackEvents = _playbackEvents.asSharedFlow()
+    private var occurrence = 0L
+    private var seeking = false
+
+    private fun observePlayback(
+        completed: Boolean = false,
+        discontinuity: Boolean = false,
+    ) {
+        val track = _currentTrack.value ?: return
+        val position = CMTimeGetSeconds(avPlayer.currentTime())
+        if (!position.isFinite()) return
+        _playbackEvents.tryEmit(
+            PlaybackObservation(
+                occurrence,
+                track,
+                (position * 1000).toLong(),
+                _durationMs.value,
+                !seeking && avPlayer.timeControlStatus == AVPlayerTimeControlStatusPlaying,
+                _playbackSpeed.value,
+                discontinuity = seeking || discontinuity,
+                completed = completed,
+            ),
+        )
+    }
 
     private val _currentTrack = MutableStateFlow<PlayerTrack?>(null)
     override val currentTrack: StateFlow<PlayerTrack?> = _currentTrack.asStateFlow()
@@ -200,6 +228,7 @@ class IosAudioPlayerController(
                 }
 
                 _isPlaying.value = avPlayer.timeControlStatus == AVPlayerTimeControlStatusPlaying
+                observePlayback()
                 updateNowPlayingInfo()
             }
     }
@@ -209,18 +238,20 @@ class IosAudioPlayerController(
             name = AVPlayerItemDidPlayToEndTimeNotification,
             `object` = null,
             queue = null,
-        ) { _ ->
-            handleTrackEnd()
+        ) { notification ->
+            if (notification?.`object` == avPlayer.currentItem) handleTrackEnd()
         }
     }
 
     private fun handleTrackEnd() {
+        observePlayback(completed = true)
         val queueList = _queue.value
         val index = _currentIndex.value
 
         when (_repeatMode.value) {
             RepeatMode.ONE -> {
-                avPlayer.seekToTime(CMTimeMake(value = 0, timescale = 1))
+                occurrence++
+                restartCurrentItem()
                 avPlayer.play()
             }
             RepeatMode.ALL -> {
@@ -238,16 +269,29 @@ class IosAudioPlayerController(
         }
     }
 
+    private fun restartCurrentItem() {
+        avPlayer.seekToTime(CMTimeMake(value = 0, timescale = 1000), completionHandler = { finished ->
+            if (finished) {
+                scope.launch { observePlayback() }
+            }
+        })
+        _progressMs.value = 0L
+        updateNowPlayingInfo()
+    }
+
     private fun loadItemAtIndex(
         index: Int,
         playWhenReady: Boolean = true,
         startPositionMs: Long = 0L,
+        newOccurrence: Boolean = true,
     ) {
         val queueList = _queue.value
         if (index !in queueList.indices) return
         pendingSeekMs = startPositionMs.takeIf { it > 0 }
 
         val track = queueList[index]
+        if (newOccurrence) occurrence++
+        seeking = false
         if (!playWhenReady) {
             avPlayer.pause()
             _isPlaying.value = false
@@ -270,6 +314,7 @@ class IosAudioPlayerController(
         val playerItem = AVPlayerItem(uRL = url)
         playerItem.audioTimePitchAlgorithm = AVAudioTimePitchAlgorithmTimeDomain
         avPlayer.replaceCurrentItemWithPlayerItem(playerItem)
+        observePlayback(discontinuity = true)
 
         if (playWhenReady) {
             avPlayer.play()
@@ -284,6 +329,7 @@ class IosAudioPlayerController(
         scope.launch {
             // Poll for item status
             while (isActive) {
+                if (item != avPlayer.currentItem) break
                 when (item.status) {
                     AVPlayerItemStatusReadyToPlay -> {
                         _playerState.value = PlayerState.READY
@@ -372,7 +418,7 @@ class IosAudioPlayerController(
     override fun play() {
         if (_playerState.value == PlayerState.ERROR) {
             // A failed item can't play again: load it anew and return to where it stopped.
-            loadItemAtIndex(_currentIndex.value, startPositionMs = _progressMs.value)
+            loadItemAtIndex(_currentIndex.value, startPositionMs = _progressMs.value, newOccurrence = false)
             _isPlaying.value = true
             return
         }
@@ -383,6 +429,7 @@ class IosAudioPlayerController(
 
     override fun pause() {
         avPlayer.pause()
+        observePlayback()
         _isPlaying.value = false
         updateNowPlayingInfo()
     }
@@ -419,8 +466,17 @@ class IosAudioPlayerController(
     }
 
     override fun seekTo(positionMs: Long) {
+        seeking = true
+        observePlayback(discontinuity = true)
         val time = CMTimeMake(value = positionMs, timescale = 1000)
-        avPlayer.seekToTime(time)
+        avPlayer.seekToTime(time, completionHandler = { finished ->
+            if (finished) {
+                scope.launch {
+                    observePlayback(discontinuity = true)
+                    seeking = false
+                }
+            }
+        })
         _progressMs.value = positionMs
         updateNowPlayingInfo()
     }

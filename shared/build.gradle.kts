@@ -63,6 +63,10 @@ kotlin {
             implementation(libs.ktor.client.mock)
         }
 
+        androidUnitTest.dependencies {
+            implementation(libs.sqldelight.sqlite)
+        }
+
         androidMain.dependencies {
             implementation(libs.ktor.client.okhttp)
             implementation(libs.sqldelight.android)

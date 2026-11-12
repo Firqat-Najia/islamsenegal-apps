@@ -2,13 +2,14 @@ package com.islamsenegal.ui.screens.favorites
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.outlined.FavoriteBorder
+import androidx.compose.material.icons.outlined.Headphones
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -35,13 +36,16 @@ import com.islamsenegal.shared.Res
 import com.islamsenegal.shared.back
 import com.islamsenegal.shared.favorite_playlists
 import com.islamsenegal.shared.favorite_tracks
-import com.islamsenegal.shared.favorites
-import com.islamsenegal.shared.no_favorites
-import com.islamsenegal.shared.no_favorites_hint
+import com.islamsenegal.shared.library_empty
+import com.islamsenegal.shared.library_empty_hint
+import com.islamsenegal.shared.tab_library
 import com.islamsenegal.ui.app.appBackgroundGradient
 import com.islamsenegal.ui.components.common.ErrorView
 import com.islamsenegal.ui.components.common.TrackListItem
 import com.islamsenegal.ui.components.common.contentWidth
+import com.islamsenegal.ui.screens.history.HistoryShelf
+import com.islamsenegal.ui.screens.history.HistorySnackbar
+import com.islamsenegal.ui.screens.history.HistoryViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.launch
@@ -54,6 +58,7 @@ import org.koin.compose.viewmodel.koinViewModel
 fun FavoritesScreen(
     onBack: () -> Unit,
     onPlaylistClick: (Int) -> Unit,
+    onHistoryClick: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: FavoritesViewModel = koinViewModel(),
     playerController: AudioPlayerController = koinInject(),
@@ -64,7 +69,7 @@ fun FavoritesScreen(
             TopAppBar(
                 title = {
                     Text(
-                        stringResource(Res.string.favorites),
+                        stringResource(Res.string.tab_library),
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.primary,
                     )
@@ -99,6 +104,7 @@ fun FavoritesScreen(
                 playerController = playerController,
                 downloadRepository = downloadRepository,
                 onPlaylistClick = onPlaylistClick,
+                onHistoryClick = onHistoryClick,
             )
         }
     }
@@ -107,6 +113,7 @@ fun FavoritesScreen(
 @Composable
 fun FavoritesTabContent(
     onPlaylistClick: (Int) -> Unit,
+    onHistoryClick: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: FavoritesViewModel = koinViewModel(),
     playerController: AudioPlayerController = koinInject(),
@@ -117,6 +124,7 @@ fun FavoritesTabContent(
         playerController = playerController,
         downloadRepository = downloadRepository,
         onPlaylistClick = onPlaylistClick,
+        onHistoryClick = onHistoryClick,
         modifier = modifier,
     )
 }
@@ -128,8 +136,11 @@ private fun FavoritesContent(
     playerController: AudioPlayerController,
     downloadRepository: DownloadRepository,
     onPlaylistClick: (Int) -> Unit,
+    onHistoryClick: () -> Unit,
     modifier: Modifier = Modifier,
+    historyViewModel: HistoryViewModel = koinViewModel(),
 ) {
+    val history by historyViewModel.entries.collectAsState()
     val favoritesList by viewModel.favorites.collectAsState()
     val playlists by viewModel.playlists.collectAsState()
     val currentTrack by playerController.currentTrack.collectAsState()
@@ -139,74 +150,82 @@ private fun FavoritesContent(
     val downloadedIds by downloadRepository.downloadedIds.collectAsState()
     val scope = rememberCoroutineScope()
 
-    if (favoritesList.isEmpty() && playlists.isEmpty()) {
-        ErrorView(
-            message = Res.string.no_favorites,
-            icon = Icons.Outlined.FavoriteBorder,
-            hint = stringResource(Res.string.no_favorites_hint),
-        )
-    } else {
-        LazyColumn(modifier = modifier.fillMaxSize().contentWidth()) {
-            if (playlists.isNotEmpty()) {
-                item(key = "playlists") {
-                    FavoriteSectionTitle(stringResource(Res.string.favorite_playlists))
-                    FavoritePlaylistsRow(playlists, onPlaylistClick, viewModel::removePlaylist)
+    Column(modifier.fillMaxSize()) {
+        if (favoritesList.isEmpty() && playlists.isEmpty() && history.isEmpty()) {
+            ErrorView(
+                message = Res.string.library_empty,
+                icon = Icons.Outlined.Headphones,
+                hint = stringResource(Res.string.library_empty_hint),
+            )
+        } else {
+            LazyColumn(modifier = Modifier.weight(1f).contentWidth()) {
+                if (history.isNotEmpty()) {
+                    item(key = "history") {
+                        HistoryShelf(history, onHistoryClick, historyViewModel::play)
+                    }
+                }
+                if (playlists.isNotEmpty()) {
+                    item(key = "playlists") {
+                        FavoriteSectionTitle(stringResource(Res.string.favorite_playlists))
+                        FavoritePlaylistsRow(playlists, onPlaylistClick, viewModel::removePlaylist)
+                    }
                 }
                 if (favoritesList.isNotEmpty()) {
                     item(key = "tracks-title") { FavoriteSectionTitle(stringResource(Res.string.favorite_tracks)) }
                 }
-            }
-            itemsIndexed(
-                items = favoritesList,
-                key = { _, track -> track.id ?: 0 },
-            ) { index, track ->
-                val dismissState = rememberSwipeToDismissBoxState()
+                itemsIndexed(
+                    items = favoritesList,
+                    key = { _, track -> track.id ?: 0 },
+                ) { index, track ->
+                    val dismissState = rememberSwipeToDismissBoxState()
 
-                if (dismissState.currentValue == SwipeToDismissBoxValue.EndToStart) {
-                    LaunchedEffect(Unit) {
-                        track.id?.let { viewModel.removeFavorite(it) }
-                    }
-                }
-
-                val trackDlState =
-                    activeDownloads[track.id ?: 0]
-                        ?: if ((track.id ?: 0) in downloadedIds) {
-                            DownloadState.Completed
-                        } else {
-                            DownloadState.Idle
-                        }
-
-                SwipeToDismissBox(
-                    state = dismissState,
-                    backgroundContent = {},
-                    enableDismissFromStartToEnd = false,
-                    enableDismissFromEndToStart = true,
-                ) {
-                    TrackListItem(
-                        track = track,
-                        isCurrentlyPlaying = currentTrackId == track.id,
-                        onClick = {
-                            viewModel.onTrackClicked(track, favoritesList, index)
-                        },
-                        isPlaying = isPlaying && currentTrackId == track.id,
-                        isFavorite = true,
-                        onFavoriteClick = {
+                    if (dismissState.currentValue == SwipeToDismissBoxValue.EndToStart) {
+                        LaunchedEffect(Unit) {
                             track.id?.let { viewModel.removeFavorite(it) }
-                        },
-                        downloadState = trackDlState,
-                        onDownloadClick = {
-                            scope.launch(Dispatchers.IO) {
-                                downloadRepository.downloadTrack(track)
+                        }
+                    }
+
+                    val trackDlState =
+                        activeDownloads[track.id ?: 0]
+                            ?: if ((track.id ?: 0) in downloadedIds) {
+                                DownloadState.Completed
+                            } else {
+                                DownloadState.Idle
                             }
-                        },
-                        onDeleteDownloadClick = {
-                            scope.launch(Dispatchers.IO) {
-                                track.id?.let { downloadRepository.deleteDownload(it) }
-                            }
-                        },
-                    )
+
+                    SwipeToDismissBox(
+                        state = dismissState,
+                        backgroundContent = {},
+                        enableDismissFromStartToEnd = false,
+                        enableDismissFromEndToStart = true,
+                    ) {
+                        TrackListItem(
+                            track = track,
+                            isCurrentlyPlaying = currentTrackId == track.id,
+                            onClick = {
+                                viewModel.onTrackClicked(track, favoritesList, index)
+                            },
+                            isPlaying = isPlaying && currentTrackId == track.id,
+                            isFavorite = true,
+                            onFavoriteClick = {
+                                track.id?.let { viewModel.removeFavorite(it) }
+                            },
+                            downloadState = trackDlState,
+                            onDownloadClick = {
+                                scope.launch(Dispatchers.IO) {
+                                    downloadRepository.downloadTrack(track)
+                                }
+                            },
+                            onDeleteDownloadClick = {
+                                scope.launch(Dispatchers.IO) {
+                                    track.id?.let { downloadRepository.deleteDownload(it) }
+                                }
+                            },
+                        )
+                    }
                 }
             }
         }
+        HistorySnackbar(historyViewModel)
     }
 }

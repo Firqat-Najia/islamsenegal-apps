@@ -4,7 +4,17 @@
     <string name="tab_home">الرئيسية</string>
     <string name="tab_quran">القرآن الكريم</string>
     <string name="tab_fatawa">الفتاوى</string>
-    <string name="tab_favorites">المفضلة</string>
+    <string name="tab_library">مكتبتي</string>
+    <string name="recently_listened">استمعت إليها مؤخراً</string>
+    <string name="see_all">عرض الكل</string>
+    <string name="library_empty">مكتبتك بانتظارك</string>
+    <string name="library_empty_hint">ستظهر هنا المقاطع التي استمعت إليها والمفضلة لديك.</string>
+    <string name="history_empty">لم تستمع إلى أي مقطع بعد</string>
+    <string name="history_menu">خيارات السجل</string>
+    <string name="history_remove">إزالة من السجل</string>
+    <string name="history_clear">مسح السجل</string>
+    <string name="history_clear_confirmation">هل تريد مسح جميع المقاطع من سجل الاستماع؟</string>
+    <string name="history_cancel">إلغاء</string>
     <string name="no_data">حدث خطأ غير متوقع</string>
     <string name="retry_text">إعادة المحاولة</string>
     <string name="player_error">توقف التشغيل</string>
@@ -25,8 +35,6 @@
     <string name="search_no_results">لا توجد نتائج</string>
     <string name="search_start_typing">اكتب للبحث</string>
     <string name="now_playing">قيد التشغيل</string>
-    <string name="no_favorites">لا يوجد شيء في المفضلة بعد</string>
-    <string name="no_favorites_hint">اضغط على ♡ في مقطع أو قائمة تشغيل لإضافته إلى المفضلة</string>
     <string name="favorite_playlists">قوائم التشغيل</string>
     <string name="favorite_tracks">المقاطع</string>
     <string name="error_network">خطأ في الشبكة. يرجى التحقق من اتصالك.</string>

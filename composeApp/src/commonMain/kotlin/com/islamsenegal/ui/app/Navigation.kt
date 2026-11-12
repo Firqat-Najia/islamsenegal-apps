@@ -31,6 +31,8 @@ sealed class Screen(
 
     data object Favorites : Screen("favorites")
 
+    data object History : Screen("history")
+
     data object Settings : Screen("settings")
 
     data object About : Screen("about")

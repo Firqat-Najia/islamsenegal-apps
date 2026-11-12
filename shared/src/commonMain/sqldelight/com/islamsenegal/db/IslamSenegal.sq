@@ -95,3 +95,29 @@ INSERT OR REPLACE INTO FavoritePlaylist (id, title, coverUrl) VALUES (?, ?, ?);
 
 deleteFavoritePlaylist:
 DELETE FROM FavoritePlaylist WHERE id = ?;
+
+CREATE TABLE ListeningHistory (
+    trackId INTEGER NOT NULL UNIQUE,
+    title TEXT NOT NULL,
+    speaker TEXT NOT NULL,
+    artworkUrl TEXT,
+    listenedAt INTEGER NOT NULL
+);
+
+selectHistory:
+SELECT * FROM ListeningHistory ORDER BY listenedAt DESC, rowid DESC;
+
+upsertHistory:
+INSERT OR REPLACE INTO ListeningHistory (trackId, title, speaker, artworkUrl, listenedAt)
+VALUES (:trackId, :title, :speaker, :artworkUrl, :listenedAt);
+
+pruneHistory:
+DELETE FROM ListeningHistory WHERE trackId NOT IN (
+    SELECT trackId FROM ListeningHistory ORDER BY listenedAt DESC, rowid DESC LIMIT :retention
+);
+
+removeHistory:
+DELETE FROM ListeningHistory WHERE trackId = :trackId;
+
+clearHistory:
+DELETE FROM ListeningHistory;

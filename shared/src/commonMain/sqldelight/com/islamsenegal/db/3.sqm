@@ -1,0 +1,7 @@
+CREATE TABLE ListeningHistory (
+    trackId INTEGER NOT NULL UNIQUE,
+    title TEXT NOT NULL,
+    speaker TEXT NOT NULL,
+    artworkUrl TEXT,
+    listenedAt INTEGER NOT NULL
+);

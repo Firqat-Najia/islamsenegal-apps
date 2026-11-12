@@ -4,7 +4,17 @@
     <string name="tab_home">Inicio</string>
     <string name="tab_quran">Corán</string>
     <string name="tab_fatawa">Fatwas</string>
-    <string name="tab_favorites">Favoritos</string>
+    <string name="tab_library">Biblioteca</string>
+    <string name="recently_listened">Escuchados recientemente</string>
+    <string name="see_all">Ver todo</string>
+    <string name="library_empty">Tu biblioteca te espera</string>
+    <string name="library_empty_hint">Los audios escuchados y tus favoritos aparecerán aquí.</string>
+    <string name="history_empty">Aún no has escuchado ningún audio</string>
+    <string name="history_menu">Opciones del historial</string>
+    <string name="history_remove">Quitar del historial</string>
+    <string name="history_clear">Borrar historial</string>
+    <string name="history_clear_confirmation">¿Borrar todos los audios de tu historial de escucha?</string>
+    <string name="history_cancel">Cancelar</string>
     <string name="no_data">Se ha producido un error inesperado</string>
     <string name="retry_text">Reintentar</string>
     <string name="player_error">Reproducción interrumpida</string>
@@ -25,8 +35,6 @@
     <string name="search_no_results">No se han encontrado resultados</string>
     <string name="search_start_typing">Escribe para buscar</string>
     <string name="now_playing">Reproduciendo</string>
-    <string name="no_favorites">Aún no hay favoritos</string>
-    <string name="no_favorites_hint">Pulsa ♡ en una pista o playlist para añadirla a favoritos</string>
     <string name="favorite_playlists">Playlists</string>
     <string name="favorite_tracks">Pistas</string>
     <string name="error_network">Error de red. Comprueba tu conexión.</string>

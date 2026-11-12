@@ -4,6 +4,7 @@ import com.islamsenegal.ui.screens.downloads.DownloadsViewModel
 import com.islamsenegal.ui.screens.fatawa.FatawaDetailsViewModel
 import com.islamsenegal.ui.screens.fatawa.FatawaListViewModel
 import com.islamsenegal.ui.screens.favorites.FavoritesViewModel
+import com.islamsenegal.ui.screens.history.HistoryViewModel
 import com.islamsenegal.ui.screens.playlist.HomePlaylistsViewModel
 import com.islamsenegal.ui.screens.playlist.PlaylistDetailViewModel
 import com.islamsenegal.ui.screens.playlist.PlaylistLibraryViewModel
@@ -25,6 +26,7 @@ val viewModelModule =
         viewModel { params -> FatawaDetailsViewModel(params.get(), get(), get()) }
         viewModel { params -> PostDetailViewModel(params.get(), get(), get()) }
         viewModel { FavoritesViewModel(get(), get()) }
+        viewModel { HistoryViewModel(get(), get(), get()) }
         viewModel { DownloadsViewModel(get(), get()) }
         viewModel { SearchViewModel(get(), get()) }
     }

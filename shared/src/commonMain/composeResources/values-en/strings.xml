@@ -4,7 +4,17 @@
     <string name="tab_home">Home</string>
     <string name="tab_quran">Quran</string>
     <string name="tab_fatawa">Fatawa</string>
-    <string name="tab_favorites">Favorites</string>
+    <string name="tab_library">Library</string>
+    <string name="recently_listened">Recently listened</string>
+    <string name="see_all">See all</string>
+    <string name="library_empty">Your Library awaits</string>
+    <string name="library_empty_hint">Listened tracks and your favorites will appear here.</string>
+    <string name="history_empty">No listened tracks yet</string>
+    <string name="history_menu">History options</string>
+    <string name="history_remove">Remove from history</string>
+    <string name="history_clear">Clear history</string>
+    <string name="history_clear_confirmation">Clear all tracks from your listening history?</string>
+    <string name="history_cancel">Cancel</string>
     <string name="no_data">An unexpected error occurred</string>
     <string name="retry_text">Try again</string>
     <string name="player_error">Playback stopped</string>
@@ -25,8 +35,6 @@
     <string name="search_no_results">No results found</string>
     <string name="search_start_typing">Type to search</string>
     <string name="now_playing">Now playing</string>
-    <string name="no_favorites">No favorites yet</string>
-    <string name="no_favorites_hint">Tap ♡ on a track or playlist to add it to your favorites</string>
     <string name="favorite_playlists">Playlists</string>
     <string name="favorite_tracks">Tracks</string>
     <string name="error_network">Network error. Please check your connection.</string>

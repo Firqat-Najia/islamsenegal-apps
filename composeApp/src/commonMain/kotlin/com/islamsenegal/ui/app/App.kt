@@ -47,6 +47,7 @@ import com.islamsenegal.ui.screens.downloads.DownloadsScreen
 import com.islamsenegal.ui.screens.fatawa.FatawaDetailsScreen
 import com.islamsenegal.ui.screens.fatawa.FatawaDetailsViewModel
 import com.islamsenegal.ui.screens.favorites.FavoritesScreen
+import com.islamsenegal.ui.screens.history.HistoryScreen
 import com.islamsenegal.ui.screens.home.HomeScreen
 import com.islamsenegal.ui.screens.onboarding.OnboardingScreen
 import com.islamsenegal.ui.screens.player.FullPlayerScreen
@@ -182,6 +183,7 @@ fun IslamSenegalApp() {
                                 onFavoritesClick = {
                                     navController.navigate(Screen.Favorites.route)
                                 },
+                                onHistoryClick = { navController.navigate(Screen.History.route) },
                                 onSettingsClick = {
                                     navController.navigate(Screen.Settings.route)
                                 },
@@ -269,7 +271,12 @@ fun IslamSenegalApp() {
                             FavoritesScreen(
                                 onBack = { navController.popBackStack() },
                                 onPlaylistClick = { navController.navigate(Screen.PlaylistDetail.createRoute(it)) },
+                                onHistoryClick = { navController.navigate(Screen.History.route) },
                             )
+                        }
+
+                        composable(Screen.History.route) {
+                            HistoryScreen(onBack = { navController.popBackStack() })
                         }
 
                         composable(Screen.Settings.route) {

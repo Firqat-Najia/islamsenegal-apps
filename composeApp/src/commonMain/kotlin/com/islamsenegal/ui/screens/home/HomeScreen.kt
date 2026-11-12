@@ -16,12 +16,12 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
-import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.Headphones
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.QuestionAnswer
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.outlined.FavoriteBorder
+import androidx.compose.material.icons.outlined.Headphones
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.QuestionAnswer
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -58,8 +58,8 @@ import com.islamsenegal.shared.app_name
 import com.islamsenegal.shared.search
 import com.islamsenegal.shared.settings
 import com.islamsenegal.shared.tab_fatawa
-import com.islamsenegal.shared.tab_favorites
 import com.islamsenegal.shared.tab_home
+import com.islamsenegal.shared.tab_library
 import com.islamsenegal.shared.tab_quran
 import com.islamsenegal.ui.app.AppTheme
 import com.islamsenegal.ui.app.appBackgroundGradient
@@ -83,6 +83,7 @@ fun HomeScreen(
     onQuranPlaylistClick: (Int) -> Unit,
     onCategoryClick: (tagId: Int, categoryName: String) -> Unit,
     onFavoritesClick: () -> Unit,
+    onHistoryClick: () -> Unit,
     onSettingsClick: () -> Unit,
     onAboutClick: () -> Unit,
     onSearchClick: () -> Unit = {},
@@ -170,7 +171,7 @@ fun HomeScreen(
                         }
                         1 -> QuranListScreen(onPlaylistClick = onQuranPlaylistClick)
                         2 -> FatawaListScreen(onCategoryClick = onCategoryClick)
-                        3 -> FavoritesTabContent(onPlaylistClick = onPlaylistLibraryItemClick)
+                        3 -> FavoritesTabContent(onPlaylistClick = onPlaylistLibraryItemClick, onHistoryClick = onHistoryClick)
                     }
                 }
             }
@@ -189,7 +190,7 @@ private val homeTabs =
         HomeTab(Res.string.tab_home, Icons.Filled.Home, Icons.Outlined.Home),
         HomeTab(Res.string.tab_quran, Icons.AutoMirrored.Filled.MenuBook, Icons.AutoMirrored.Outlined.MenuBook),
         HomeTab(Res.string.tab_fatawa, Icons.Filled.QuestionAnswer, Icons.Outlined.QuestionAnswer),
-        HomeTab(Res.string.tab_favorites, Icons.Filled.Favorite, Icons.Outlined.FavoriteBorder),
+        HomeTab(Res.string.tab_library, Icons.Filled.Headphones, Icons.Outlined.Headphones),
     )
 
 @Composable
