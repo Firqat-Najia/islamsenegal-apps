@@ -31,8 +31,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Forward30
 import androidx.compose.material.icons.filled.KeyboardArrowDown
@@ -45,6 +44,7 @@ import androidx.compose.material.icons.filled.Replay30
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.SkipPrevious
+import androidx.compose.material.icons.outlined.DownloadForOffline
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -78,6 +78,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
@@ -99,10 +100,10 @@ import com.islamsenegal.player.formatPlaybackSpeed
 import com.islamsenegal.player.nextPlaybackSpeed
 import com.islamsenegal.shared.Res
 import com.islamsenegal.shared.add_to_favorites
+import com.islamsenegal.shared.available_offline
 import com.islamsenegal.shared.back_30_seconds
 import com.islamsenegal.shared.collapse_player
 import com.islamsenegal.shared.download
-import com.islamsenegal.shared.downloaded
 import com.islamsenegal.shared.downloading
 import com.islamsenegal.shared.forward_30_seconds
 import com.islamsenegal.shared.now_playing_full
@@ -110,6 +111,7 @@ import com.islamsenegal.shared.pause
 import com.islamsenegal.shared.play
 import com.islamsenegal.shared.playback_speed
 import com.islamsenegal.shared.player_error
+import com.islamsenegal.shared.remove_download
 import com.islamsenegal.shared.remove_from_favorites
 import com.islamsenegal.shared.repeat_all
 import com.islamsenegal.shared.repeat_off
@@ -625,13 +627,12 @@ fun FullPlayerScreen(
                                         .fillMaxWidth()
                                         .clip(RoundedCornerShape(16.dp))
                                         .background(extended.cardBackground.copy(alpha = 0.6f))
-                                        .padding(horizontal = 16.dp, vertical = 12.dp),
-                                horizontalArrangement = Arrangement.SpaceEvenly,
-                                verticalAlignment = Alignment.CenterVertically,
+                                        .padding(horizontal = 8.dp, vertical = 12.dp),
                             ) {
                                 // Favorite
                                 ActionButton(
                                     enabled = active,
+                                    modifier = Modifier.weight(1f),
                                     icon = if (isFavorite) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
                                     label =
                                         stringResource(
@@ -662,8 +663,11 @@ fun FullPlayerScreen(
 
                                 // Download
                                 if (currentDownloadState is DownloadState.Downloading) {
-                                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                        Box(modifier = Modifier.size(44.dp), contentAlignment = Alignment.Center) {
+                                    Column(
+                                        modifier = Modifier.weight(1f),
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                    ) {
+                                        Box(modifier = Modifier.size(48.dp), contentAlignment = Alignment.Center) {
                                             CircularProgressIndicator(
                                                 progress = { currentDownloadState.progress },
                                                 modifier = Modifier.size(28.dp),
@@ -675,15 +679,21 @@ fun FullPlayerScreen(
                                             text = stringResource(Res.string.downloading),
                                             style = MaterialTheme.typography.labelSmall,
                                             color = MaterialTheme.colorScheme.primary,
-                                            maxLines = 1,
+                                            modifier = Modifier.padding(horizontal = 4.dp),
+                                            textAlign = TextAlign.Center,
                                         )
                                     }
                                 } else {
                                     val downloaded = currentDownloadState is DownloadState.Completed
                                     ActionButton(
                                         enabled = active,
-                                        icon = if (downloaded) Icons.Default.Check else Icons.Default.Download,
-                                        label = stringResource(if (downloaded) Res.string.downloaded else Res.string.download),
+                                        modifier = Modifier.weight(1f),
+                                        icon = if (downloaded) Icons.Filled.CheckCircle else Icons.Outlined.DownloadForOffline,
+                                        label =
+                                            stringResource(
+                                                if (downloaded) Res.string.available_offline else Res.string.download,
+                                            ),
+                                        onClickLabel = if (downloaded) stringResource(Res.string.remove_download) else null,
                                         tint =
                                             if (downloaded) {
                                                 MaterialTheme.colorScheme.primary
@@ -719,6 +729,7 @@ fun FullPlayerScreen(
                                 // Share
                                 ActionButton(
                                     enabled = active,
+                                    modifier = Modifier.weight(1f),
                                     icon = Icons.Default.Share,
                                     label = stringResource(Res.string.share),
                                     tint = extended.textSecondary,
@@ -772,15 +783,21 @@ private fun ActionButton(
     icon: ImageVector,
     label: String,
     tint: Color,
+    modifier: Modifier = Modifier,
+    onClickLabel: String? = null,
     onClick: () -> Unit,
 ) {
     Column(
+        modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         IconButton(
             onClick = onClick,
             enabled = enabled,
-            modifier = Modifier.size(44.dp),
+            modifier =
+                Modifier.size(48.dp).semantics {
+                    if (onClickLabel != null) onClick(label = onClickLabel, action = null)
+                },
         ) {
             Icon(
                 imageVector = icon,
@@ -793,8 +810,8 @@ private fun ActionButton(
             text = label,
             style = MaterialTheme.typography.labelSmall,
             color = tint,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(horizontal = 4.dp).clearAndSetSemantics {},
+            textAlign = TextAlign.Center,
         )
     }
 }

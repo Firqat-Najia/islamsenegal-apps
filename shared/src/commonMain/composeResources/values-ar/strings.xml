@@ -60,7 +60,8 @@
     <string name="fatawa_choose">اختر تصنيفًا لعرض فتاواه</string>
     <string name="download">تنزيل</string>
     <string name="downloading">جارٍ التنزيل…</string>
-    <string name="downloaded">تم التنزيل</string>
+    <string name="available_offline">متاح دون اتصال</string>
+    <string name="remove_download">حذف التنزيل</string>
     <string name="download_error">تعذّر التنزيل</string>
     <string name="downloads">التنزيلات</string>
     <string name="no_downloads">لا توجد تنزيلات بعد</string>

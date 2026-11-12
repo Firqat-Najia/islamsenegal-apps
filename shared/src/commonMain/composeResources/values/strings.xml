@@ -62,7 +62,8 @@
     <!-- Download feature -->
     <string name="download">Télécharger</string>
     <string name="downloading">Téléchargement en cours…</string>
-    <string name="downloaded">Téléchargé</string>
+    <string name="available_offline">Disponible hors ligne</string>
+    <string name="remove_download">Supprimer le téléchargement</string>
     <string name="download_error">Erreur lors du téléchargement</string>
     <string name="downloads">Téléchargements</string>
     <string name="no_downloads">Aucun téléchargement pour le moment</string>

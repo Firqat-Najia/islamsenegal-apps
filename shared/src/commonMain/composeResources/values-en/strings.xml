@@ -59,7 +59,8 @@
     <string name="fatawa_choose">Choose a category to see its fatawa</string>
     <string name="download">Download</string>
     <string name="downloading">Downloading…</string>
-    <string name="downloaded">Downloaded</string>
+    <string name="available_offline">Available offline</string>
+    <string name="remove_download">Remove download</string>
     <string name="download_error">Download failed</string>
     <string name="downloads">Downloads</string>
     <string name="no_downloads">No downloads yet</string>

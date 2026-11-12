@@ -11,7 +11,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.outlined.DownloadForOffline
 import androidx.compose.material.icons.outlined.Headphones
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -165,7 +165,7 @@ private fun FavoritesContent(
     Column(modifier.fillMaxSize()) {
         ListItem(
             headlineContent = { Text(stringResource(Res.string.downloads)) },
-            leadingContent = { Icon(Icons.Default.Download, contentDescription = null) },
+            leadingContent = { Icon(Icons.Outlined.DownloadForOffline, contentDescription = null) },
             trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) },
             colors = ListItemDefaults.colors(containerColor = Color.Transparent),
             modifier = Modifier.contentWidth().clickable(role = Role.Button, onClick = onDownloadsClick),
