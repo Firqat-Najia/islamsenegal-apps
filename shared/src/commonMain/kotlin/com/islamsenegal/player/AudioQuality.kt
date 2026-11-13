@@ -44,10 +44,20 @@ fun selectAudioSource(
         else -> AudioSource(audioUrl, quality, "original")
     }
 
-fun PlayerTrack.audioSource(quality: AudioQuality): AudioSource = selectAudioSource(audioUrl, sdAudioUrl, quality)
+fun PlayerTrack.audioSource(
+    quality: AudioQuality,
+    findDownload: (Int) -> String? = { null },
+): AudioSource {
+    val source = selectAudioSource(audioUrl, sdAudioUrl, quality)
+    if (source.isLocal) return source
+
+    val localFilePath = findDownload(id) ?: return source
+    return selectAudioSource(localFilePath, null, quality)
+}
 
 fun queuedSourceUpdates(
     tracks: List<PlayerTrack>,
     currentIndex: Int,
     quality: AudioQuality,
-): Map<Int, AudioSource> = tracks.indices.filter { it != currentIndex }.associateWith { tracks[it].audioSource(quality) }
+    findDownload: (Int) -> String?,
+): Map<Int, AudioSource> = tracks.indices.filter { it != currentIndex }.associateWith { tracks[it].audioSource(quality, findDownload) }

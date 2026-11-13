@@ -41,6 +41,20 @@ class AudioQualityTest {
     }
 
     @Test
+    fun catalogueTrackUsesItsDownloadForEitherQuality() {
+        val track = AudioTrack(id = 42, audioUrl = original, sdAudioUrl = sd).toPlayerTrack()
+        val local = "/downloads/track_42.mp3"
+        val downloads = mapOf(42 to local)
+
+        AudioQuality.entries.forEach { quality ->
+            val source = track.audioSource(quality, downloads::get)
+            assertEquals(local, source.url)
+            assertTrue(source.isLocal)
+            assertEquals(quality, source.requestedQuality)
+        }
+    }
+
+    @Test
     fun apiModelsCarrySdThroughToPlayback() {
         val json = """{"id":1,"audio_url":"$original","sd_audio_url":"$sd"}"""
         val audio = Json.decodeFromString<AudioTrack>(json).toPlayerTrack()
@@ -56,10 +70,15 @@ class AudioQualityTest {
     @Test
     fun qualityChangeUpdatesQueuedItemsWithoutReplacingCurrentItem() {
         val tracks = List(3) { AudioTrack(id = it, audioUrl = original, sdAudioUrl = sd).toPlayerTrack() }
-        val updates = queuedSourceUpdates(tracks, currentIndex = 1, quality = AudioQuality.HIGH)
+        val local = "/downloads/track_2.mp3"
+        val downloads = mapOf(2 to local)
+        val updates = queuedSourceUpdates(tracks, currentIndex = 1, quality = AudioQuality.HIGH, findDownload = downloads::get)
         assertEquals(setOf(0, 2), updates.keys)
         assertFalse(1 in updates)
-        assertTrue(updates.values.all { it.url == original })
-        assertTrue(queuedSourceUpdates(tracks, currentIndex = 0, quality = AudioQuality.STANDARD).values.all { it.url == sd })
+        assertEquals(original, updates.getValue(0).url)
+        assertEquals(local, updates.getValue(2).url)
+        val standard = queuedSourceUpdates(tracks, currentIndex = 0, quality = AudioQuality.STANDARD, findDownload = downloads::get)
+        assertEquals(sd, standard.getValue(1).url)
+        assertEquals(local, standard.getValue(2).url)
     }
 }

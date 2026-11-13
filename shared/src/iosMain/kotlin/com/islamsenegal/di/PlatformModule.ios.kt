@@ -1,6 +1,7 @@
 package com.islamsenegal.di
 
 import com.islamsenegal.data.local.DatabaseDriverFactory
+import com.islamsenegal.data.repository.DownloadRepository
 import com.islamsenegal.platform.AdManager
 import com.islamsenegal.platform.AnalyticsTracker
 import com.islamsenegal.platform.AppPreferences
@@ -16,7 +17,9 @@ import org.koin.dsl.module
 actual val platformModule: Module =
     module {
         single { DatabaseDriverFactory() }
-        single<AudioPlayerController> { IosAudioPlayerController(get(), get()) }
+        single<AudioPlayerController> {
+            IosAudioPlayerController(get(), get(), get<DownloadRepository>()::getLocalFilePath)
+        }
         single { AppPreferences() }
         single { FileStorage() }
         single { AnalyticsTracker() }

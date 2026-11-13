@@ -62,7 +62,11 @@ class DownloadRepository(
 
     fun isDownloaded(id: Int): Boolean = queries.isDownloaded(id.toLong()).executeAsOne()
 
-    fun getLocalFilePath(id: Int): String? = queries.getLocalFilePath(id.toLong()).executeAsOneOrNull()
+    fun getLocalFilePath(id: Int): String? {
+        if (id !in downloadedIds.value) return null
+
+        return queries.getLocalFilePath(id.toLong()).executeAsOneOrNull()?.takeIf(fileStorage::fileExists)
+    }
 
     fun getDownloadedTrack(id: Int): PlayerTrack? =
         queries.selectDownloadById(id.toLong()).executeAsOneOrNull()?.let {

@@ -64,6 +64,7 @@ import platform.UIKit.UIImage
 class IosAudioPlayerController(
     private val preferences: AppPreferences,
     private val qualitySettings: AudioQualitySettings,
+    private val findDownload: (Int) -> String?,
 ) : AudioPlayerController {
     private val scope = CoroutineScope(Dispatchers.Main + SupervisorJob())
     private var progressJob: Job? = null
@@ -304,7 +305,7 @@ class IosAudioPlayerController(
         _error.value = null
         _playerState.value = PlayerState.LOADING
 
-        val source = track.audioSource(qualitySettings.quality.value)
+        val source = track.audioSource(qualitySettings.quality.value, findDownload)
         val url =
             if (source.url.startsWith("/")) {
                 NSURL.fileURLWithPath(source.url)
