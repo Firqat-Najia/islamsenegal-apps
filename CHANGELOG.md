@@ -1,5 +1,14 @@
 # Changelog
 
+## [2.8.1](https://github.com/Firqat-Najia/islamsenegal/compare/mobile-v2.8.0...mobile-v2.8.1) (2026-11-13)
+
+
+### Bug Fixes
+
+* **mobile:** keep the mini-player above system navigation ([#364](https://github.com/Firqat-Najia/islamsenegal/issues/364)) ([e2d6cc4](https://github.com/Firqat-Najia/islamsenegal/commit/e2d6cc47b0d51a2a23993f2a8acadd4256b319f5))
+* **mobile:** play downloaded tracks from the library ([#363](https://github.com/Firqat-Najia/islamsenegal/issues/363)) ([0f446f0](https://github.com/Firqat-Najia/islamsenegal/commit/0f446f01c7e2e4b4c609c4cdc4fbf78e4ebf6ced))
+* **mobile:** show Recently listened title in dark mode ([#358](https://github.com/Firqat-Najia/islamsenegal/issues/358)) ([277837b](https://github.com/Firqat-Najia/islamsenegal/commit/277837b312a550df1e006319700b23f139e8de39))
+
 ## [2.8.0](https://github.com/Firqat-Najia/islamsenegal/compare/mobile-v2.7.0...mobile-v2.8.0) (2026-11-12)
 
 
