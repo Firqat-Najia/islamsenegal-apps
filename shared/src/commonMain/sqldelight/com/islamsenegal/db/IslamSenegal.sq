@@ -101,15 +101,25 @@ CREATE TABLE ListeningHistory (
     title TEXT NOT NULL,
     speaker TEXT NOT NULL,
     artworkUrl TEXT,
-    listenedAt INTEGER NOT NULL
+    listenedAt INTEGER NOT NULL,
+    positionMs INTEGER NOT NULL DEFAULT 0,
+    durationMs INTEGER NOT NULL DEFAULT 0
 );
 
 selectHistory:
 SELECT * FROM ListeningHistory ORDER BY listenedAt DESC, rowid DESC;
 
 upsertHistory:
-INSERT OR REPLACE INTO ListeningHistory (trackId, title, speaker, artworkUrl, listenedAt)
-VALUES (:trackId, :title, :speaker, :artworkUrl, :listenedAt);
+INSERT OR REPLACE INTO ListeningHistory (trackId, title, speaker, artworkUrl, listenedAt, positionMs, durationMs)
+SELECT :trackId, :title, :speaker, :artworkUrl, :listenedAt,
+    COALESCE((SELECT positionMs FROM ListeningHistory WHERE trackId = :trackId), 0),
+    COALESCE((SELECT durationMs FROM ListeningHistory WHERE trackId = :trackId), 0);
+
+selectHistoryById:
+SELECT * FROM ListeningHistory WHERE trackId = :trackId;
+
+updateHistoryPosition:
+UPDATE ListeningHistory SET positionMs = :positionMs, durationMs = :durationMs WHERE trackId = :trackId;
 
 pruneHistory:
 DELETE FROM ListeningHistory WHERE trackId NOT IN (

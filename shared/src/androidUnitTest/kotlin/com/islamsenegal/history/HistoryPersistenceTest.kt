@@ -38,8 +38,26 @@ class HistoryPersistenceTest {
                         42,
                     )
                     IslamSenegalDatabase.Schema.migrate(driver, 3, 4)
+                    driver.execute(
+                        null,
+                        "INSERT INTO ListeningHistory (trackId, title, speaker, artworkUrl, listenedAt) VALUES (?, ?, ?, ?, ?)",
+                        5,
+                    ) {
+                        bindLong(0, 7)
+                        bindString(1, "Existing history")
+                        bindString(2, "Speaker")
+                        bindString(3, "artwork")
+                        bindLong(4, 123)
+                    }
+                    IslamSenegalDatabase.Schema.migrate(driver, 4, 5)
                     val history = ListeningHistoryRepository(database)
+                    val migrated = history.observe().first().single()
+                    assertEquals("Existing history", migrated.title)
+                    assertEquals(123, migrated.listenedAt)
+                    assertEquals(0, migrated.positionMs)
+                    assertEquals(0, migrated.durationMs)
                     history.record(PlayerTrack(7, "Saved title", "Speaker", "https://audio", "artwork"), 1234)
+                    history.savePosition(7, 120_000, 600_000)
                     assertEquals(1, history.observe().first().size)
                 }
                 JdbcSqliteDriver("jdbc:sqlite:${file.absolutePath}").use { driver ->
@@ -79,6 +97,16 @@ class HistoryPersistenceTest {
                             .first()
                             .single()
                             .title,
+                    )
+                    val history = ListeningHistoryRepository(database)
+                    assertEquals(120_000, history.resumePosition(7))
+                    assertEquals(
+                        600_000,
+                        history
+                            .observe()
+                            .first()
+                            .single()
+                            .durationMs,
                     )
                 }
             } finally {

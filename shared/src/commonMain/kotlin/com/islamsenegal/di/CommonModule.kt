@@ -14,6 +14,7 @@ import com.islamsenegal.db.IslamSenegalDatabase
 import com.islamsenegal.history.HistoryReplay
 import com.islamsenegal.history.ListeningHistoryRecorder
 import com.islamsenegal.history.ListeningHistoryRepository
+import com.islamsenegal.history.ListeningPositionRecorder
 import com.islamsenegal.links.TrackShareFormatter
 import com.islamsenegal.links.WebTrackResolver
 import com.islamsenegal.platform.FileStorage
@@ -67,6 +68,36 @@ val commonModule =
                 }
             }).also {
                 it.start(get<AudioPlayerController>().playbackEvents, CoroutineScope(Dispatchers.Main.immediate + SupervisorJob()))
+            }
+        }
+        single(createdAtStart = true) {
+            val repository = get<ListeningHistoryRepository>()
+            val player = get<AudioPlayerController>()
+            ListeningPositionRecorder(
+                resumePosition = { trackId ->
+                    try {
+                        withContext(Dispatchers.IO) { repository.resumePosition(trackId) }
+                    } catch (cancelled: CancellationException) {
+                        throw cancelled
+                    } catch (error: Exception) {
+                        Logger.e(error) { "Failed to read playback position" }
+                        0L
+                    }
+                },
+                save = { sample ->
+                    try {
+                        withContext(Dispatchers.IO) {
+                            repository.savePosition(sample.track.id, sample.positionMs, sample.durationMs)
+                        }
+                    } catch (cancelled: CancellationException) {
+                        throw cancelled
+                    } catch (error: Exception) {
+                        Logger.e(error) { "Failed to save playback position" }
+                    }
+                },
+                seekTo = player::seekTo,
+            ).also {
+                it.start(player.playbackEvents, CoroutineScope(Dispatchers.Main.immediate + SupervisorJob()))
             }
         }
         single { AudioDownloadManager(get(), get()) }

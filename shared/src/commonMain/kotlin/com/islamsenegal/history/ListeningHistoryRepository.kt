@@ -27,7 +27,27 @@ class ListeningHistoryRepository(
         }
     }
 
+    fun resumePosition(trackId: Int): Long {
+        if (trackId == 0) return 0
+        val row = queries.selectHistoryById(trackId.toLong()).executeAsOneOrNull() ?: return 0
+        return row.positionMs
+    }
+
+    fun savePosition(
+        trackId: Int,
+        positionMs: Long,
+        durationMs: Long,
+    ) {
+        if (trackId == 0) return
+        queries.updateHistoryPosition(resumablePosition(positionMs, durationMs), durationMs, trackId.toLong())
+    }
+
     fun remove(trackId: Int) = queries.removeHistory(trackId.toLong())
 
     fun clear() = queries.clearHistory()
 }
+
+private fun resumablePosition(
+    positionMs: Long,
+    durationMs: Long,
+): Long = if (durationMs >= 120_000 && durationMs - positionMs > 30_000) positionMs.coerceAtLeast(0) else 0

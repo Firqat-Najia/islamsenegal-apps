@@ -16,6 +16,7 @@ import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.TestScope
@@ -269,6 +270,367 @@ class ListeningHistoryTest {
             }
         }
 
+    @Test
+    fun pauseAndSeekSaveTheCurrentPositionWithoutChangingHistoryOrder() =
+        runTest {
+            scenario {
+                start(duration = 600_000)
+                advance(10_000, 10_000)
+                advance(1000, 11_000)
+                advance(234, 11_234, playing = false)
+                assertEquals(11_234, rows().single().positionMs)
+                assertEquals(600_000, rows().single().durationMs)
+                assertEquals(10_000, rows().single().listenedAt)
+                advance(0, 90_000, playing = false, discontinuity = true)
+                assertEquals(90_000, repository.resumePosition(1))
+            }
+        }
+
+    @Test
+    fun savesEveryFifteenSecondsWhilePlaying() =
+        runTest {
+            scenario {
+                start(duration = 600_000)
+                advance(10_000, 10_000)
+                advance(4999, 14_999)
+                assertEquals(0, rows().single().positionMs)
+                advance(1, 15_000)
+                assertEquals(15_000, rows().single().positionMs)
+                advance(14_999, 29_999)
+                assertEquals(15_000, rows().single().positionMs)
+                advance(1, 30_000)
+                assertEquals(30_000, rows().single().positionMs)
+            }
+        }
+
+    @Test
+    fun occurrenceChangeSavesThePreviousTracksLastSampleAndResumesTheNewTrack() =
+        runTest {
+            scenario {
+                repository.record(track(2), 0)
+                repository.savePosition(2, 90_000, 600_000)
+                start(duration = 600_000)
+                advance(10_000, 10_000)
+                advance(2000, 12_000)
+                start(track(2), duration = 0)
+                assertEquals(12_000, repository.resumePosition(1))
+                assertEquals(90_000, repository.resumePosition(2))
+                assertEquals(listOf(90_000L), seeks)
+                advance(0, 90_000, discontinuity = true, duration = 600_000)
+                advance(1000, 91_000)
+                advance(0, 91_000, playing = false)
+                assertEquals(91_000, repository.resumePosition(2))
+            }
+        }
+
+    @Test
+    fun accidentalPlayAndIdZeroNeverSaveOrResume() =
+        runTest {
+            scenario {
+                start(duration = 600_000)
+                advance(9000, 9000)
+                advance(0, 90_000, discontinuity = true)
+                advance(0, 90_000, playing = false)
+                start(track(0), duration = 600_000)
+                advance(20_000, 20_000)
+                advance(0, 20_000, playing = false)
+                start(track(2), duration = 600_000)
+                assertTrue(rows().isEmpty())
+                assertTrue(seeks.isEmpty())
+            }
+        }
+
+    @Test
+    fun twoMinuteMinimumAndThirtySecondRemainingBoundaryAreExact() =
+        runTest {
+            scenario {
+                val cases =
+                    listOf(
+                        Triple(119_999L, 60_000L, 0L),
+                        Triple(120_000L, 89_999L, 89_999L),
+                        Triple(120_000L, 90_000L, 0L),
+                        Triple(120_000L, 90_001L, 0L),
+                    )
+                for ((index, values) in cases.withIndex()) {
+                    val (duration, position, expected) = values
+                    start(track(index + 1), duration)
+                    advance(10_000, 10_000)
+                    advance(0, position, discontinuity = true)
+                    advance(0, position, playing = false)
+                    assertEquals(expected, repository.resumePosition(index + 1))
+                    assertEquals(expected, rows().first().positionMs)
+                }
+            }
+        }
+
+    @Test
+    fun completionResetsPositionIncludingBeforeSameTrackRepeat() =
+        runTest {
+            scenario {
+                start(duration = 600_000)
+                advance(15_000, 15_000)
+                assertEquals(15_000, repository.resumePosition(1))
+                advance(585_000, 600_000, completed = true)
+                assertEquals(0, rows().single().positionMs)
+                start(duration = 600_000)
+                assertTrue(seeks.isEmpty())
+            }
+        }
+
+    @Test
+    fun removalClearAndPruningDropPositionsAndUpdatesCannotRecreateThem() =
+        runTest {
+            scenario {
+                for (id in 1..501) {
+                    repository.record(track(id), 123)
+                    repository.savePosition(id, 90_000, 600_000)
+                }
+                assertEquals(0, repository.resumePosition(1))
+                assertEquals(90_000, repository.resumePosition(2))
+                repository.remove(2)
+                repository.savePosition(2, 100_000, 600_000)
+                assertEquals(0, repository.resumePosition(2))
+                repository.clear()
+                repository.savePosition(3, 100_000, 600_000)
+                assertTrue(rows().isEmpty())
+                start(track(3), duration = 600_000)
+                assertTrue(seeks.isEmpty())
+            }
+        }
+
+    @Test
+    fun realControllerLoadSeekProgressPauseSequencePreservesAndRefreshesSavedPosition() =
+        runTest {
+            scenario {
+                // Android emits the landing discontinuity; iOS also emits the pre-seek position.
+                for (id in 1..2) {
+                    repository.record(track(id), 0)
+                    repository.savePosition(id, 240_000, 600_000)
+                    start(track(id).copy(title = "Refreshed"), duration = 0)
+                    assertEquals(240_000, repository.resumePosition(id))
+                    assertEquals(240_000, seeks.last())
+                    advance(0, 0, playing = false)
+                    if (id == 2) advance(0, 0, playing = false, discontinuity = true)
+                    assertEquals(240_000, repository.resumePosition(id))
+                    advance(0, 240_000, discontinuity = true, duration = 600_000)
+                    advance(10_000, 250_000)
+                    // The ten-second metadata refresh must not replace the row and erase its position.
+                    assertEquals("Refreshed", rows().first().title)
+                    assertEquals(240_000, repository.resumePosition(id))
+                    advance(5000, 255_000)
+                    assertEquals(255_000, repository.resumePosition(id))
+                    advance(1234, 256_234)
+                    advance(0, 256_234, playing = false)
+                    assertEquals(256_234, repository.resumePosition(id))
+                }
+            }
+        }
+
+    @Test
+    fun sameTrackNewOccurrenceResumesButPauseAndPlayDoNotSeekAgain() =
+        runTest {
+            scenario {
+                start(duration = 600_000)
+                advance(12_000, 12_000)
+                advance(0, 12_000, playing = false)
+                advance(0, 12_000)
+                assertTrue(seeks.isEmpty())
+                start(duration = 600_000)
+                assertEquals(listOf(12_000L), seeks)
+                advance(0, 12_000, discontinuity = true)
+                advance(1000, 13_000)
+                advance(0, 13_000, playing = false)
+                assertEquals(13_000, repository.resumePosition(1))
+            }
+        }
+
+    @Test
+    fun historyReplayUsesTheSameOccurrenceResumeSeamAsSingleTrackAndQueuePlayback() =
+        runTest {
+            scenario {
+                repository.record(track(1), 0)
+                repository.savePosition(1, 120_000, 600_000)
+                assertNull(replay())
+                assertEquals(listOf(120_000L), seeks)
+                assertEquals(120_000, repository.resumePosition(1))
+                advance(0, 120_000, discontinuity = true, duration = 600_000)
+                advance(1000, 121_000)
+                advance(0, 121_000, playing = false)
+                assertEquals(121_000, repository.resumePosition(1))
+            }
+        }
+
+    @Test
+    fun platformPrepositionedOccurrenceStillSavesAfterResumeAndStartsOverWhenCompleted() =
+        runTest {
+            scenario {
+                repository.record(track(1), 0)
+                repository.savePosition(1, 120_000, 600_000)
+                start(duration = 0, position = 120_000)
+                assertTrue(seeks.isEmpty())
+                assertEquals(120_000, repository.resumePosition(1))
+                advance(1000, 121_000, duration = 600_000)
+                advance(0, 121_000, playing = false)
+                assertEquals(121_000, repository.resumePosition(1))
+                advance(0, 600_000, playing = false, completed = true)
+                // A preloaded platform timeline can still contain the position from before completion.
+                start(duration = 600_000, position = 121_000)
+                assertEquals(0, seeks.last())
+                assertEquals(0, repository.resumePosition(1))
+            }
+        }
+
+    @Test
+    fun media3CrossItemSeekTransitionsWithoutACrossItemDiscontinuitySample() =
+        runTest {
+            scenario {
+                repository.record(track(1), 0)
+                repository.record(track(2), 0)
+                start(track(2), duration = 600_000)
+                advance(0, 360_000, discontinuity = true)
+                assertEquals(360_000, repository.resumePosition(2))
+                // Media3's cross-item discontinuity is filtered; the first sample is the transition.
+                start(track(1), duration = 600_000)
+                assertEquals(360_000, repository.resumePosition(2))
+                start(track(2), duration = 600_000, position = 360_000)
+                assertEquals(360_000, repository.resumePosition(2))
+                assertTrue(seeks.isEmpty())
+            }
+        }
+
+    @Test
+    fun prepositionedPlaybackAndRepeatAlreadyAdvancingFromZeroDoNotSeekBack() =
+        runTest {
+            scenario {
+                for ((index, target) in listOf(120_000L, 120_000L, 0L, 0L).withIndex()) {
+                    val id = index + 1
+                    repository.record(track(id), 0)
+                    repository.savePosition(id, target, 600_000)
+                    start(track(id), duration = 600_000, position = target + if (index % 2 == 0) 0 else 43)
+                    advance(250, target + 293)
+                    advance(0, target + 293, playing = false)
+                    assertEquals(target + 293, repository.resumePosition(id))
+                }
+                assertTrue(seeks.isEmpty())
+            }
+        }
+
+    @Test
+    fun offTargetResumeLandingOpensGateAndNextTrackSavesItsLastSample() =
+        runTest {
+            scenario {
+                repository.record(track(1), 0)
+                repository.savePosition(1, 240_000, 600_000)
+                start(duration = 0)
+                advance(0, 0, playing = false, discontinuity = true)
+                advance(0, 235_000, playing = false, discontinuity = true, duration = 600_000)
+                advance(250, 235_250)
+                start(track(2))
+                assertEquals(235_250, repository.resumePosition(1))
+            }
+        }
+
+    @Test
+    fun userScrubbingWhileLoadingReplacesResumeAndStillSavesOnPause() =
+        runTest {
+            scenario {
+                repository.record(track(1), 0)
+                repository.savePosition(1, 240_000, 600_000)
+                start(duration = 0)
+                // iOS queues the resume, then a user scrub overwrites pendingSeekMs before ready.
+                advance(0, 0, playing = false, discontinuity = true)
+                advance(0, 90_000, playing = false, discontinuity = true, duration = 600_000)
+                advance(2000, 92_000)
+                advance(0, 92_000, playing = false)
+                assertEquals(92_000, repository.resumePosition(1))
+            }
+        }
+
+    @Test
+    fun interruptedResumeOrRetryFromZeroOpensGateOnFirstPlayingSample() =
+        runTest {
+            scenario {
+                for (landing in listOf(0L, 235_000L)) {
+                    repository.record(track(1), 0)
+                    repository.savePosition(1, 240_000, 600_000)
+                    start(duration = 0)
+                    advance(0, 0, playing = false)
+                    // No successful seek callback: either finished=false or a retry in the same occurrence.
+                    advance(0, landing, duration = 600_000)
+                    advance(2000, landing + 2000)
+                    advance(0, landing + 2000, playing = false)
+                    assertEquals(landing + 2000, repository.resumePosition(1))
+                }
+            }
+        }
+
+    @Test
+    fun userSeekDuringSlowLookupKeepsItsTargetAndContinuesSaving() =
+        runTest {
+            scenario {
+                for (id in 1..2) {
+                    val lookup = CompletableDeferred<Unit>()
+                    repository.record(track(id), 0)
+                    repository.savePosition(id, 240_000, 600_000)
+                    beforeResumeLookup = { lookup.await() }
+                    start(track(id), duration = 0)
+                    advance(0, 0, playing = false)
+                    // iOS publishes the old position before the asynchronous seek lands.
+                    if (id == 2) {
+                        advance(0, 0, playing = false, discontinuity = true)
+                        lookup.complete(Unit)
+                        runCurrent()
+                        assertTrue(seeks.isEmpty())
+                        assertEquals(240_000, repository.resumePosition(id))
+                    }
+                    advance(0, 90_000, playing = false, discontinuity = true, duration = 600_000)
+                    // A later ordinary sample must not hide the seek from the suspended lookup.
+                    advance(0, 90_000, playing = false)
+                    lookup.complete(Unit)
+                    runCurrent()
+                    assertTrue(seeks.isEmpty())
+                    assertEquals(90_000, repository.resumePosition(id))
+                    advance(15_000, 105_000)
+                    assertEquals(105_000, repository.resumePosition(id))
+                    advance(1000, 106_000, playing = false)
+                    assertEquals(106_000, repository.resumePosition(id))
+                }
+            }
+        }
+
+    @Test
+    fun initialLoadDiscontinuityDuringSlowLookupStillResumes() =
+        runTest {
+            scenario {
+                val lookup = CompletableDeferred<Unit>()
+                repository.record(track(1), 0)
+                repository.savePosition(1, 240_000, 600_000)
+                beforeResumeLookup = { lookup.await() }
+                start(duration = 0)
+                advance(0, 0, playing = false)
+                lookup.complete(Unit)
+                runCurrent()
+                assertEquals(listOf(240_000L), seeks)
+                assertEquals(240_000, repository.resumePosition(1))
+            }
+        }
+
+    @Test
+    fun slowLookupNeverSeeksTheNewerOccurrence() =
+        runTest {
+            scenario {
+                val lookup = CompletableDeferred<Unit>()
+                repository.record(track(1), 0)
+                repository.savePosition(1, 240_000, 600_000)
+                beforeResumeLookup = { if (it == 1) lookup.await() }
+                start(duration = 0)
+                start(track(2), duration = 600_000)
+                lookup.complete(Unit)
+                runCurrent()
+                assertTrue(seeks.isEmpty())
+            }
+        }
+
     private suspend fun TestScope.scenario(block: suspend Harness.() -> Unit) {
         val driver = historyTestDriver()
         try {
@@ -386,6 +748,8 @@ class ListeningHistoryTest {
         var body = trackJson
         var lookups = 0
         val loaded = mutableListOf<PlayerTrack>()
+        val seeks = mutableListOf<Long>()
+        var beforeResumeLookup: suspend (Int) -> Unit = {}
 
         suspend fun replay(): HistoryReplayError? {
             val client =
@@ -398,12 +762,18 @@ class ListeningHistoryTest {
                 ) { install(ContentNegotiation) { json() } }
             try {
                 val tracks = TrackRepository(IslamSenegalApi(client))
-                return HistoryReplay(
-                    getDownload = { download },
-                    fileExists = { localFileExists },
-                    fetchTrack = { tracks.getTrack(it).toPlayerTrack() },
-                    loadTrack = { loaded.add(it) },
-                ).play(1)
+                val result =
+                    HistoryReplay(
+                        getDownload = { download },
+                        fileExists = { localFileExists },
+                        fetchTrack = { tracks.getTrack(it).toPlayerTrack() },
+                        loadTrack = {
+                            loaded.add(it)
+                            load(it, 0)
+                        },
+                    ).play(1)
+                scope.runCurrent()
+                return result
             } finally {
                 client.close()
             }
@@ -413,18 +783,38 @@ class ListeningHistoryTest {
 
         init {
             ListeningHistoryRecorder(repository::record, { now }, { now }).start(events, scope.backgroundScope)
+            ListeningPositionRecorder(
+                {
+                    beforeResumeLookup(it)
+                    repository.resumePosition(it)
+                },
+                { repository.savePosition(it.track.id, it.positionMs, it.durationMs) },
+                { seeks.add(it) },
+                { now },
+            ).start(events, scope.backgroundScope)
             scope.runCurrent()
+        }
+
+        private fun load(
+            track: PlayerTrack,
+            duration: Long,
+        ) {
+            current = track
+            this.duration = duration
+            occurrence++
+            check(events.tryEmit(PlaybackObservation(occurrence, current, 0, duration, false, discontinuity = true)))
         }
 
         suspend fun start(
             track: PlayerTrack = track(1),
             duration: Long = 60_000,
-            discontinuity: Boolean = false,
+            discontinuity: Boolean = true,
+            position: Long = 0,
         ) {
             current = track
             this.duration = duration
             occurrence++
-            advance(0, 0, discontinuity = discontinuity)
+            advance(0, position, discontinuity = discontinuity)
         }
 
         suspend fun advance(
@@ -433,8 +823,10 @@ class ListeningHistoryTest {
             playing: Boolean = true,
             discontinuity: Boolean = false,
             completed: Boolean = false,
+            duration: Long = this.duration,
         ) {
             now += elapsed
+            this.duration = duration
             events.emit(
                 PlaybackObservation(occurrence, current, position, duration, playing, discontinuity = discontinuity, completed = completed),
             )

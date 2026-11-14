@@ -2,6 +2,7 @@ package com.islamsenegal.di
 
 import com.islamsenegal.data.local.DatabaseDriverFactory
 import com.islamsenegal.data.repository.DownloadRepository
+import com.islamsenegal.history.ListeningHistoryRepository
 import com.islamsenegal.platform.AdManager
 import com.islamsenegal.platform.AnalyticsTracker
 import com.islamsenegal.platform.AppPreferences
@@ -18,7 +19,14 @@ actual val platformModule: Module =
     module {
         single { DatabaseDriverFactory(get()) }
         single<AudioPlayerController> {
-            AndroidAudioPlayerController(get(), get(), get(), get(), get<DownloadRepository>()::getLocalFilePath)
+            AndroidAudioPlayerController(
+                get(),
+                get(),
+                get(),
+                get(),
+                get<DownloadRepository>()::getLocalFilePath,
+                get<ListeningHistoryRepository>()::resumePosition,
+            )
         }
         single { AppPreferences(get()) }
         single { FileStorage(get()) }

@@ -217,7 +217,7 @@ class IosAudioPlayerController(
         timeObserver =
             avPlayer.addPeriodicTimeObserverForInterval(interval, null) { time ->
                 val currentSeconds = CMTimeGetSeconds(time)
-                if (!currentSeconds.isNaN() && !currentSeconds.isInfinite()) {
+                if (pendingSeekMs == null && !currentSeconds.isNaN() && !currentSeconds.isInfinite()) {
                     _progressMs.value = (currentSeconds * 1000).toLong()
                 }
 
@@ -467,14 +467,19 @@ class IosAudioPlayerController(
     }
 
     override fun seekTo(positionMs: Long) {
+        if (avPlayer.currentItem?.status != AVPlayerItemStatusReadyToPlay) {
+            pendingSeekMs = positionMs
+            _progressMs.value = positionMs
+            return
+        }
         seeking = true
         observePlayback(discontinuity = true)
         val time = CMTimeMake(value = positionMs, timescale = 1000)
         avPlayer.seekToTime(time, completionHandler = { finished ->
-            if (finished) {
-                scope.launch {
+            scope.launch {
+                seeking = false
+                if (finished) {
                     observePlayback(discontinuity = true)
-                    seeking = false
                 }
             }
         })

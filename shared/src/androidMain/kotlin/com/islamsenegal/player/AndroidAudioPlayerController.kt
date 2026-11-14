@@ -11,6 +11,7 @@ import androidx.media3.common.PlaybackException
 import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import com.islamsenegal.platform.AnalyticsTracker
 import com.islamsenegal.platform.AppPreferences
 import com.islamsenegal.platform.PrefsKeys
@@ -35,6 +36,7 @@ class AndroidAudioPlayerController(
     private val qualitySettings: AudioQualitySettings,
     analytics: AnalyticsTracker,
     private val findDownload: (Int) -> String?,
+    private val findResumePosition: (Int) -> Long,
 ) : AudioPlayerController {
     private val scope = CoroutineScope(Dispatchers.Main + SupervisorJob())
     private var progressJob: Job? = null
@@ -98,6 +100,7 @@ class AndroidAudioPlayerController(
     val exoPlayer: ExoPlayer =
         ExoPlayer
             .Builder(context)
+            .setMediaSourceFactory(ResumeMediaSourceFactory(DefaultMediaSourceFactory(context), findResumePosition))
             .setAudioAttributes(
                 AudioAttributes
                     .Builder()
@@ -146,6 +149,8 @@ class AndroidAudioPlayerController(
                 newPosition: Player.PositionInfo,
                 reason: Int,
             ) {
+                // Media3 reports a cross-item seek before updating the current track/occurrence.
+                if (!shouldEmitPositionDiscontinuity(oldPosition.mediaItemIndex, newPosition.mediaItemIndex)) return
                 if (reason == Player.DISCONTINUITY_REASON_SEEK || reason == Player.DISCONTINUITY_REASON_SEEK_ADJUSTMENT) {
                     observePlayback(discontinuity = true)
                 }
@@ -271,7 +276,7 @@ class AndroidAudioPlayerController(
         val mediaItems =
             tracks.mapIndexed { index, track -> mediaItem(track, sources[index]) }
 
-        exoPlayer.setMediaItems(mediaItems, startIndex, 0)
+        exoPlayer.setMediaItems(mediaItems, startIndex, C.TIME_UNSET)
         _progressMs.value = 0L
         _bufferedPositionMs.value = 0L
         _durationMs.value = 0L
@@ -299,6 +304,7 @@ class AndroidAudioPlayerController(
     ): MediaItem =
         MediaItem
             .Builder()
+            .setMediaId(track.id.toString())
             .setUri(source.url)
             .setMediaMetadata(
                 MediaMetadata
@@ -364,7 +370,7 @@ class AndroidAudioPlayerController(
 
     override fun seekToQueueItem(index: Int) {
         if (index in _queue.value.indices) {
-            exoPlayer.seekTo(index, 0)
+            exoPlayer.seekToDefaultPosition(index)
         }
     }
 
