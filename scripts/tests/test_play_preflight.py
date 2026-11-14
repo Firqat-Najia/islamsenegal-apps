@@ -80,10 +80,23 @@ class FakePlay:
                 self.lose_commit_response = False
                 raise TimeoutError("commit response lost")
             data = {"id": "edit"}
+        elif (method, path) == ("GET", "/edit/listings"):
+            data = {
+                "listings": [
+                    {"language": locale, **listing}
+                    for locale, listing in self.edit_listings.items()
+                ]
+            }
         elif method == "PATCH" and path.startswith("/edit/listings/"):
             locale = path.removeprefix("/edit/listings/")
-            self.edit_listings.setdefault(locale, {}).update(payload)
+            if locale not in self.edit_listings:
+                return Response({"status": "404"}), b'{"error":{"message":"not found"}}'
+            self.edit_listings[locale].update(payload)
             data = self.edit_listings[locale]
+        elif method == "PUT" and path.startswith("/edit/listings/"):
+            locale = path.removeprefix("/edit/listings/")
+            self.edit_listings[locale] = payload
+            data = payload
         elif (method, path) == ("DELETE", "/edit"):
             return Response({"status": "204"}), b""
         else:

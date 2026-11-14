@@ -76,6 +76,7 @@ class ListingTests(unittest.TestCase):
         self.assertEqual(
             [
                 ("POST", ""),
+                ("GET", "/edit/listings"),
                 *[
                     ("PATCH", f"/edit/listings/{locale}")
                     for locale in PLAY_LOCALES.values()
@@ -91,6 +92,19 @@ class ListingTests(unittest.TestCase):
         for method, _, body in self.fake.calls:
             if method == "PATCH":
                 self.assertEqual(set(LISTING_FIELDS), set(body))
+
+    def test_missing_languages_are_created_and_existing_ones_patched(self):
+        del self.fake.listings["en-US"], self.fake.listings["ar"]
+        original = copy.deepcopy(self.fake.listings)
+        with patch.object(play_listing, "sdk", return_value=self.service):
+            play_listing.publish(self.directory)
+        methods = {path: method for method, path, _ in self.fake.calls}
+        self.assertEqual("PUT", methods["/edit/listings/en-US"])
+        self.assertEqual("PUT", methods["/edit/listings/ar"])
+        self.assertEqual("PATCH", methods["/edit/listings/fr-FR"])
+        expected = load_listings(self.directory)
+        self.assertEqual(expected["en-US"], self.fake.listings["en-US"])
+        self.assertEqual(original["fr-FR"] | expected["fr-FR"], self.fake.listings["fr-FR"])
 
     def test_failure_discards_edit_without_commit_or_partial_publication(self):
         for failure in (

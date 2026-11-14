@@ -24,9 +24,14 @@ def publish(directory):
         edit_id = edits.insert(packageName=PACKAGE, body={}).execute()["id"]
         params = {"packageName": PACKAGE, "editId": edit_id}
         try:
+            found = edits.listings().list(**params).execute().get("listings", [])
+            existing = sorted(listing["language"] for listing in found)
+            print(f"Play listing languages before publishing: {', '.join(existing) or 'none'}")
             for locale, body in listings.items():
+                # Patch keeps unmanaged fields such as the video; only update can add a language.
+                request = edits.listings().patch if locale in existing else edits.listings().update
                 try:
-                    edits.listings().patch(**params, language=locale, body=body).execute()
+                    request(**params, language=locale, body=body).execute()
                 except HttpError as error:
                     raise DeliveryError(f"Play rejected the {locale} listing: {api_error(error)}") from None
             try:
