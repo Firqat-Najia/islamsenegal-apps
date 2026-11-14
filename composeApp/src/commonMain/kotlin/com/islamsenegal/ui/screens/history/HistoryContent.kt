@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -14,6 +15,7 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -24,20 +26,27 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.islamsenegal.db.ListeningHistory
 import com.islamsenegal.history.HistoryReplayError
+import com.islamsenegal.history.ListeningHistoryProgress
+import com.islamsenegal.history.resumeProgress
 import com.islamsenegal.shared.Res
+import com.islamsenegal.shared.history_minutes_left
 import com.islamsenegal.shared.history_needs_connection
 import com.islamsenegal.shared.history_temporary_error
 import com.islamsenegal.shared.history_unavailable
 import com.islamsenegal.shared.recently_listened
 import com.islamsenegal.shared.see_all
 import com.islamsenegal.ui.screens.playlist.PlaylistArtwork
+import com.islamsenegal.ui.util.localizedNumber
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -64,14 +73,16 @@ internal fun HistoryShelf(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         items(entries.take(10), key = { it.trackId }) { entry ->
+            val progress = entry.resumeProgress()
+            val timeLeft = historyTimeLeft(progress)
             Card(
                 onClick = { onPlay(entry.trackId.toInt()) },
-                modifier = Modifier.width(160.dp),
+                modifier = Modifier.width(160.dp).semantics { if (timeLeft != null) stateDescription = timeLeft },
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
             ) {
                 PlaylistArtwork(entry.artworkUrl, Modifier.fillMaxWidth().aspectRatio(1f))
                 Column(Modifier.padding(12.dp)) {
-                    HistoryLabels(entry)
+                    HistoryLabels(entry, progress)
                 }
             }
         }
@@ -84,19 +95,34 @@ internal fun HistoryRow(
     onPlay: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val progress = entry.resumeProgress()
+    val timeLeft = historyTimeLeft(progress)
     Row(
-        modifier.fillMaxWidth().clickable(onClick = onPlay).padding(horizontal = 16.dp, vertical = 12.dp),
+        modifier
+            .fillMaxWidth()
+            .semantics { if (timeLeft != null) stateDescription = timeLeft }
+            .clickable(onClick = onPlay)
+            .padding(horizontal = 16.dp, vertical = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         PlaylistArtwork(entry.artworkUrl, Modifier.size(56.dp))
-        Column(Modifier.weight(1f)) { HistoryLabels(entry) }
+        Column(Modifier.weight(1f)) { HistoryLabels(entry, progress) }
     }
 }
 
 @Composable
-private fun HistoryLabels(entry: ListeningHistory) {
-    Text(entry.title, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
+private fun HistoryLabels(
+    entry: ListeningHistory,
+    progress: ListeningHistoryProgress?,
+) {
+    Text(
+        entry.title,
+        style = MaterialTheme.typography.titleSmall,
+        color = MaterialTheme.colorScheme.onSurface,
+        maxLines = 2,
+        overflow = TextOverflow.Ellipsis,
+    )
     if (entry.speaker.isNotBlank()) {
         Text(
             entry.speaker,
@@ -106,7 +132,28 @@ private fun HistoryLabels(entry: ListeningHistory) {
             overflow = TextOverflow.Ellipsis,
         )
     }
+    if (progress != null) {
+        LinearProgressIndicator(
+            progress = { progress.fraction },
+            modifier =
+                Modifier
+                    .padding(top = 8.dp)
+                    .fillMaxWidth()
+                    .height(3.dp)
+                    .clearAndSetSemantics {},
+            color = MaterialTheme.colorScheme.primary,
+            trackColor = MaterialTheme.colorScheme.surfaceVariant,
+            gapSize = 0.dp,
+            drawStopIndicator = {},
+        )
+    }
 }
+
+@Composable
+private fun historyTimeLeft(progress: ListeningHistoryProgress?): String? =
+    progress?.let {
+        pluralStringResource(Res.plurals.history_minutes_left, it.minutesLeft, localizedNumber(it.minutesLeft))
+    }
 
 @Composable
 internal fun HistorySnackbar(viewModel: HistoryViewModel) {

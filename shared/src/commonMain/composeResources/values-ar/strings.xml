@@ -112,4 +112,12 @@
     <string name="history_needs_connection">يحتاج هذا المقطع إلى اتصال بالإنترنت. اتصل وأعد المحاولة.</string>
     <string name="history_unavailable">لم يعد هذا المقطع متاحًا في الفهرس.</string>
     <string name="history_temporary_error">تعذّر تشغيل هذا المقطع الآن. أعد المحاولة.</string>
+    <plurals name="history_minutes_left">
+        <item quantity="zero">متبقٍ %1$s دقيقة</item>
+        <item quantity="one">متبقية دقيقة واحدة</item>
+        <item quantity="two">متبقيتان دقيقتان</item>
+        <item quantity="few">متبقية %1$s دقائق</item>
+        <item quantity="many">متبقية %1$s دقيقة</item>
+        <item quantity="other">متبقٍ %1$s دقيقة</item>
+    </plurals>
 </resources>

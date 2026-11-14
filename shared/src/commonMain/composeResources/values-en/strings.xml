@@ -103,4 +103,8 @@
     <string name="history_needs_connection">This audio needs a connection. Connect and try again.</string>
     <string name="history_unavailable">This audio is no longer available in the catalogue.</string>
     <string name="history_temporary_error">Unable to play this audio right now. Try again.</string>
+    <plurals name="history_minutes_left">
+        <item quantity="one">%1$s min left</item>
+        <item quantity="other">%1$s min left</item>
+    </plurals>
 </resources>
