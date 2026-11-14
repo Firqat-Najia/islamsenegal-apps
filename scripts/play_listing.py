@@ -12,6 +12,11 @@ from play_preflight import PACKAGE, discard, sdk
 from release_identity import DeliveryError
 
 
+def api_error(error):
+    # Google's status and message describe the request, not the credential.
+    return f"HTTP {error.status_code}: {error.reason}"
+
+
 def publish(directory):
     listings = load_listings(directory)  # Validate every locale before opening the SDK.
     with sdk() as service:
@@ -20,8 +25,14 @@ def publish(directory):
         params = {"packageName": PACKAGE, "editId": edit_id}
         try:
             for locale, body in listings.items():
-                edits.listings().patch(**params, language=locale, body=body).execute()
-            edits.commit(**params).execute()
+                try:
+                    edits.listings().patch(**params, language=locale, body=body).execute()
+                except HttpError as error:
+                    raise DeliveryError(f"Play rejected the {locale} listing: {api_error(error)}") from None
+            try:
+                edits.commit(**params).execute()
+            except HttpError as error:
+                raise DeliveryError(f"Play rejected the listing commit: {api_error(error)}") from None
         finally:
             discard(edits, edit_id)
 

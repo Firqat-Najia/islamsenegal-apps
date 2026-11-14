@@ -103,8 +103,13 @@ class ListingTests(unittest.TestCase):
                 self.fake.fail = failure
                 original = copy.deepcopy(self.fake.listings)
                 with patch.object(play_listing, "sdk", return_value=self.service):
-                    with self.assertRaises(HttpError):
+                    expected = HttpError if failure[1] == "" else play_listing.DeliveryError
+                    with self.assertRaises(expected) as raised:
                         play_listing.publish(self.directory)
+                if failure[0] == "PATCH":
+                    self.assertIn("ar listing: HTTP ", str(raised.exception))
+                if failure[1] == "/edit:commit":
+                    self.assertIn("listing commit: HTTP ", str(raised.exception))
                 self.assertEqual(original, self.fake.listings)
                 if failure[1] != "":
                     self.assertEqual(("DELETE", "/edit", None), self.fake.calls[-1])
