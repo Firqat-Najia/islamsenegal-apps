@@ -1,0 +1,8 @@
+{
+  "width": 1080,
+  "height": 1920,
+  "density": 320,
+  "api": 34,
+  "locales": ["fr-FR", "en-US", "ar", "es-ES"],
+  "screens": ["01-home", "02-lecture-list", "03-lecture-details", "04-player", "05-library"]
+}

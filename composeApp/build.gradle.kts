@@ -140,6 +140,7 @@ android {
                 .toInt()
         versionCode = appBuildNumber
         versionName = appVersion
+        testInstrumentationRunner = "com.islamsenegal.screenshots.StoreScreenshots"
         buildConfigField("String", "API_BASE_URL", "\"\"")
         manifestPlaceholders["usesCleartextTraffic"] = "false"
     }

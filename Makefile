@@ -48,9 +48,22 @@ fixture-api: ## Serve fixture data to the emulator (FIXTURE_EMPTY=1 for empty st
 	"$(ADB)" reverse tcp:$(FIXTURE_PORT) tcp:$(FIXTURE_PORT)
 	FIXTURE_PORT=$(FIXTURE_PORT) python3 tools/fixture-api/server.py
 
+fixture-refresh: ## Refresh frozen production catalogue and JPEG covers (GET only; curl, jq, ffmpeg)
+	tools/fixture-api/refresh-snapshot.sh
+
 screenshot: ## Save a scaled-down emulator screenshot (OUT=path.png, WIDTH=432)
 	@test -n "$(OUT)" || { echo 'Set OUT=path.png'; exit 1; }
 	ADB="$(ADB)" scripts/screenshot.sh "$(OUT)" $(WIDTH)
+
+store-screenshots-build: setup ## Build the fixture debug app and scenario APK
+	./gradlew :composeApp:assembleDebug :composeApp:assembleDebugAndroidTest -PapiBaseUrl=http://127.0.0.1:18764/api/
+
+store-screenshots: ## Install and capture 20 committed store JPEGs (ANDROID_SERIAL=emulator-N)
+	@test -n "$(ANDROID_SERIAL)"
+	@[[ "$(ANDROID_SERIAL)" == emulator-* ]] || { echo 'Use a dedicated emulator'; exit 1; }
+	"$(ADB)" -s "$(ANDROID_SERIAL)" install -r composeApp/build/outputs/apk/debug/composeApp-debug.apk
+	"$(ADB)" -s "$(ANDROID_SERIAL)" install -r composeApp/build/outputs/apk/androidTest/debug/composeApp-debug-androidTest.apk
+	ADB="$(ADB)" scripts/capture-play-screenshots.sh
 
 ios-test: ## Run iOS simulator tests (Apple Silicon macOS)
 	@test "$$(uname -s)-$$(uname -m)" = Darwin-arm64 || { echo 'Requires Apple Silicon macOS and Xcode.'; exit 1; }
@@ -60,4 +73,4 @@ help:
 	@awk 'BEGIN {FS=":.*## "} /^[a-zA-Z0-9_-]+:.*## / {printf "  %-15s %s\n", $$1, $$2}' Makefile
 
 .NOTPARALLEL: ci
-.PHONY: setup test lint fix ci python-image emulator install run fixture-api screenshot ios-test help
+.PHONY: setup test lint fix ci python-image emulator install run fixture-api fixture-refresh screenshot store-screenshots-build store-screenshots ios-test help
