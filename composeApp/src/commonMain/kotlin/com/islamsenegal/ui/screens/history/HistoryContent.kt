@@ -2,6 +2,7 @@ package com.islamsenegal.ui.screens.history
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -22,16 +23,19 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.islamsenegal.db.ListeningHistory
 import com.islamsenegal.history.HistoryReplayError
@@ -82,7 +86,7 @@ internal fun HistoryShelf(
             ) {
                 PlaylistArtwork(entry.artworkUrl, Modifier.fillMaxWidth().aspectRatio(1f))
                 Column(Modifier.padding(12.dp)) {
-                    HistoryLabels(entry, progress)
+                    HistoryLabels(entry, progress, timeLeft, alignCard = true)
                 }
             }
         }
@@ -107,7 +111,7 @@ internal fun HistoryRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         PlaylistArtwork(entry.artworkUrl, Modifier.size(56.dp))
-        Column(Modifier.weight(1f)) { HistoryLabels(entry, progress) }
+        Column(Modifier.weight(1f)) { HistoryLabels(entry, progress, timeLeft) }
     }
 }
 
@@ -115,37 +119,56 @@ internal fun HistoryRow(
 private fun HistoryLabels(
     entry: ListeningHistory,
     progress: ListeningHistoryProgress?,
+    timeLeft: String?,
+    alignCard: Boolean = false,
 ) {
     Text(
         entry.title,
         style = MaterialTheme.typography.titleSmall,
         color = MaterialTheme.colorScheme.onSurface,
+        minLines = if (alignCard) 2 else 1,
         maxLines = 2,
         overflow = TextOverflow.Ellipsis,
     )
-    if (entry.speaker.isNotBlank()) {
+    if (alignCard || entry.speaker.isNotBlank()) {
         Text(
             entry.speaker,
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
+            minLines = if (alignCard) 2 else 1,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
     }
-    if (progress != null) {
-        LinearProgressIndicator(
-            progress = { progress.fraction },
-            modifier =
-                Modifier
-                    .padding(top = 8.dp)
-                    .fillMaxWidth()
-                    .height(3.dp)
-                    .clearAndSetSemantics {},
-            color = MaterialTheme.colorScheme.primary,
-            trackColor = MaterialTheme.colorScheme.surfaceVariant,
-            gapSize = 0.dp,
-            drawStopIndicator = {},
-        )
+    if (alignCard || progress != null) {
+        Column(
+            Modifier.fillMaxWidth().padding(top = 8.dp).clearAndSetSemantics {},
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Box(Modifier.fillMaxWidth().height(4.dp)) {
+                if (progress != null) {
+                    // Match the time axis in the player, even when the interface is RTL.
+                    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                        LinearProgressIndicator(
+                            progress = { progress.fraction },
+                            modifier = Modifier.fillMaxWidth().height(4.dp),
+                            color = MaterialTheme.colorScheme.primary,
+                            trackColor = MaterialTheme.colorScheme.surfaceVariant,
+                            gapSize = 0.dp,
+                            drawStopIndicator = {},
+                        )
+                    }
+                }
+            }
+            Text(
+                text = timeLeft.orEmpty(),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
     }
 }
 

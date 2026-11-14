@@ -178,19 +178,18 @@ private fun FavoritesContent(
             )
         } else {
             LazyColumn(modifier = Modifier.weight(1f).contentWidth()) {
-                if (history.isNotEmpty()) {
-                    item(key = "history") {
+                // Keep the same first item while history and favorites load independently.
+                item(key = "library-sections") {
+                    if (history.isNotEmpty()) {
                         HistoryShelf(history, onHistoryClick, historyViewModel::play)
                     }
-                }
-                if (playlists.isNotEmpty()) {
-                    item(key = "playlists") {
+                    if (playlists.isNotEmpty()) {
                         FavoriteSectionTitle(stringResource(Res.string.favorite_playlists))
                         FavoritePlaylistsRow(playlists, onPlaylistClick, viewModel::removePlaylist)
                     }
-                }
-                if (favoritesList.isNotEmpty()) {
-                    item(key = "tracks-title") { FavoriteSectionTitle(stringResource(Res.string.favorite_tracks)) }
+                    if (favoritesList.isNotEmpty()) {
+                        FavoriteSectionTitle(stringResource(Res.string.favorite_tracks))
+                    }
                 }
                 itemsIndexed(
                     items = favoritesList,
