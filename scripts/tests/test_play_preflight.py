@@ -1,5 +1,7 @@
+import contextlib
 import copy
 import hashlib
+import io
 import json
 import os
 import sys
@@ -21,6 +23,8 @@ from play_preflight import (  # noqa: E402
     release_identity,
     sdk,
 )
+from play_metadata import PLAY_LOCALES, load_notes  # noqa: E402
+import play_preflight  # noqa: E402
 
 
 class FakePlay:
@@ -36,8 +40,15 @@ class FakePlay:
             }
         ]
         self.calls = []
+        self.listings = {
+            locale: {"title": "Old title", "video": "https://example.com/video"}
+            for locale in [*PLAY_LOCALES.values(), "de-DE"]
+        }
         self.fail = None
         self.lose_commit_response = False
+
+    def close(self):
+        pass
 
     def request(self, uri, method="GET", body=None, headers=None, **kwargs):
         path = uri.split("?")[0].split("/edits")[-1]
@@ -49,6 +60,7 @@ class FakePlay:
             ), b'{"error":{"message":"permission denied"}}'
         if (method, path) == ("POST", ""):
             self.edit_tracks = copy.deepcopy(self.tracks)
+            self.edit_listings = copy.deepcopy(self.listings)
             data = {"id": "edit"}
         elif (method, path) == ("GET", "/edit/bundles"):
             data = {"bundles": self.bundles}
@@ -63,10 +75,15 @@ class FakePlay:
             data = payload
         elif (method, path) == ("POST", "/edit:commit"):
             self.tracks = self.edit_tracks
+            self.listings = self.edit_listings
             if self.lose_commit_response:
                 self.lose_commit_response = False
                 raise TimeoutError("commit response lost")
             data = {"id": "edit"}
+        elif method == "PATCH" and path.startswith("/edit/listings/"):
+            locale = path.removeprefix("/edit/listings/")
+            self.edit_listings.setdefault(locale, {}).update(payload)
+            data = self.edit_listings[locale]
         elif (method, path) == ("DELETE", "/edit"):
             return Response({"status": "204"}), b""
         else:
@@ -82,7 +99,8 @@ class PreflightTests(unittest.TestCase):
         self.aab.write_bytes(b"verified release bundle")
         self.notes = Path(self.temp.name) / "notes"
         self.notes.mkdir()
-        (self.notes / "whatsnew-fr-FR").write_text("Notes relues")
+        for locale in PLAY_LOCALES.values():
+            (self.notes / f"whatsnew-{locale}").write_text(f"Notes {locale}")
         self.fake = FakePlay()
         self.service = build("androidpublisher", "v3", http=self.fake)
         self.edits = self.service.edits()
@@ -124,9 +142,7 @@ class PreflightTests(unittest.TestCase):
         self.assertEqual(self.production, self.fake.tracks[0])
         release = self.fake.tracks[1]["releases"][0]
         self.assertEqual(["20103"], release["versionCodes"])
-        self.assertEqual(
-            [{"language": "fr-FR", "text": "Notes relues"}], release["releaseNotes"]
-        )
+        self.assertEqual(load_notes(self.notes), release["releaseNotes"])
         self.fake.calls.clear()
         self.assertEqual(("already_assigned", ""), self.prepare())
         self.assert_no_write()
@@ -193,6 +209,14 @@ class PreflightTests(unittest.TestCase):
         self.fake.fail = None
         self.assertEqual(("assigned_existing", ""), self.prepare())
 
+    def test_invalid_notes_make_no_api_call_even_for_existing_bundle(self):
+        self.existing()
+        for text in (" ", "x" * 501):
+            (self.notes / "whatsnew-ar").write_text(text)
+            with self.assertRaisesRegex(DeliveryError, "whatsnew-ar.*1–500"):
+                self.prepare()
+            self.assertEqual([], self.fake.calls)
+
 
 class InputTests(unittest.TestCase):
     def setUp(self):
@@ -247,12 +271,73 @@ class InputTests(unittest.TestCase):
         with self.assertRaises(DeliveryError):
             notes_directory(self.source, "2.1.3")
         path = directory / "whatsnew-fr-FR"
+        for locale in PLAY_LOCALES.values():
+            (directory / f"whatsnew-{locale}").write_text("Notes relues")
         path.write_text("Notes relues")
         self.assertEqual(directory, notes_directory(self.source, "2.1.3"))
         for text in (" ", "x" * 501):
             path.write_text(text)
             with self.assertRaises(DeliveryError):
                 notes_directory(self.source, "2.1.3")
+
+    def test_notes_preview_matches_delivery_selection_without_store_access(self):
+        directory = self.source / "apps/mobile/store/play/release-notes/2.1.3"
+        for per_version in (False, True):
+            if per_version:
+                directory.mkdir(parents=True)
+                for locale in PLAY_LOCALES.values():
+                    (directory / f"whatsnew-{locale}").write_text(f"Reviewed {locale}")
+            output = io.StringIO()
+            with (
+                self.subTest(per_version=per_version),
+                patch.object(
+                    sys,
+                    "argv",
+                    [
+                        "play_preflight.py",
+                        "--source",
+                        str(self.source),
+                        "--tag",
+                        "mobile-v2.1.3",
+                        "--notes-only",
+                    ],
+                ),
+                patch.object(play_preflight, "sdk") as client,
+                contextlib.redirect_stdout(output),
+            ):
+                self.assertEqual(0, play_preflight.main())
+                client.assert_not_called()
+            selected = notes_directory(self.source, "2.1.3")
+            self.assertIn(str(selected), output.getvalue())
+            for note in load_notes(selected):
+                self.assertIn(f"### {note['language']}", output.getvalue())
+                self.assertIn(note["text"].strip(), output.getvalue())
+
+    def test_invalid_notes_fail_cli_before_sdk_access(self):
+        directory = self.source / "apps/mobile/store/play/release-notes/2.1.3"
+        directory.mkdir(parents=True)
+        aab = self.source / "verified.aab"
+        aab.write_bytes(b"verified")
+        with (
+            patch.object(
+                sys,
+                "argv",
+                [
+                    "play_preflight.py",
+                    "--source",
+                    str(self.source),
+                    "--tag",
+                    "mobile-v2.1.3",
+                    "--aab",
+                    str(aab),
+                ],
+            ),
+            patch.object(play_preflight, "sdk") as client,
+            contextlib.redirect_stderr(io.StringIO()) as errors,
+        ):
+            self.assertEqual(1, play_preflight.main())
+            self.assertIn("Missing Play text file", errors.getvalue())
+            client.assert_not_called()
 
     def test_missing_credential_has_clear_message(self):
         with (

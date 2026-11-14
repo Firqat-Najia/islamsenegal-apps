@@ -24,5 +24,8 @@ bundles using Google's official SDK. The old standalone uploader is removed. Use
 so asset digest, signature, package and version checks always run first. Release notes use
 the action's standard `whatsnew-<locale>` files, documented in the link above.
 
-`update-playstore-listing.py` is the legacy local French/English listing helper. Repository-managed
-four-language descriptions and listing publication are tracked separately in #105.
+Listing text lives in `store/play/listing/<Play locale>/` as `title.txt`,
+`short_description.txt` and `full_description.txt`. `play_listing.py` validates without store
+access by default; the manual **mobile Play listing** workflow publishes only when `dry-run`
+is false. Arabic and Spanish text is a draft pending native-speaker review. See the guide above
+for editing, locale mapping and the additional Play Console permission.

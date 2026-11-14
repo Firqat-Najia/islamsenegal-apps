@@ -7,7 +7,6 @@ are handed to the GitHub Action; only reuse of an existing bundle is performed h
 import argparse
 import hashlib
 import os
-import re
 import sys
 from pathlib import Path
 
@@ -17,6 +16,7 @@ from google_auth_httplib2 import AuthorizedHttp
 from googleapiclient.discovery import build as google_api
 from googleapiclient.errors import HttpError
 from httplib2 import Http, HttpLib2Error
+from play_metadata import load_notes
 from release_identity import DeliveryError, release_identity
 
 PACKAGE = "com.islam.senegal"
@@ -26,21 +26,7 @@ def notes_directory(source, version):
     directory = source / f"apps/mobile/store/play/release-notes/{version}"
     if not directory.exists():
         directory = Path(__file__).parent.parent / "store/play/release-notes/default"
-    files = list(directory.glob("whatsnew-*"))
-    if not files:
-        raise DeliveryError(
-            "Release notes directory contains no whatsnew-<locale> files."
-        )
-    for path in files:
-        text = path.read_text()
-        if (
-            not re.fullmatch(r"whatsnew-[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*", path.name)
-            or not text.strip()
-            or len(text) > 500
-        ):
-            raise DeliveryError(
-                "Each whatsnew-<locale> file must have a valid locale and 1–500 characters."
-            )
+    load_notes(directory)
     return directory
 
 
@@ -69,6 +55,7 @@ def discard(edits, edit_id):
 
 def prepare(edits, aab, version, code, notes):
     """Check store history, then hand off a new upload or reuse an identical bundle."""
+    release_notes = load_notes(notes)
     edit_id = edits.insert(packageName=PACKAGE, body={}).execute()["id"]
     params = {"packageName": PACKAGE, "editId": edit_id}
     handoff = False
@@ -115,10 +102,6 @@ def prepare(edits, aab, version, code, notes):
             return "already_assigned", ""
         # The upload action requires a release file and always uploads it. The SDK handles
         # this reuse-only case, assigning the hash-checked bundle without a duplicate upload.
-        release_notes = [
-            {"language": path.name.removeprefix("whatsnew-"), "text": path.read_text()}
-            for path in sorted(notes.glob("whatsnew-*"))
-        ]
         edits.tracks().update(
             **params,
             track="internal",
@@ -147,6 +130,11 @@ def main():
     parser.add_argument("--source", type=Path)
     parser.add_argument("--aab", type=Path)
     parser.add_argument("--identity-only", action="store_true")
+    parser.add_argument(
+        "--notes-only",
+        action="store_true",
+        help="Validate and print release notes for PR review; no store access",
+    )
     parser.add_argument("--discard-edit")
     args = parser.parse_args()
     try:
@@ -162,11 +150,20 @@ def main():
         if args.identity_only:
             print(version, code)
             return 0
+        notes = notes_directory(args.source, version)
+        if args.notes_only:
+            print(f"## Play release notes {version}\n\nSource: `{notes}`\n")
+            for note in load_notes(notes):
+                print(
+                    f"### {note['language']}\n\n"
+                    + "\n".join(f"> {line}" for line in note["text"].splitlines())
+                    + "\n"
+                )
+            return 0
         if not args.aab or not args.aab.is_file():
             raise DeliveryError(
                 "Verified release AAB is missing; download the GitHub asset instead of rebuilding."
             )
-        notes = notes_directory(args.source, version)
         with sdk() as service:
             action, edit_id = prepare(service.edits(), args.aab, version, code, notes)
         with open(os.environ["GITHUB_OUTPUT"], "a") as output:
