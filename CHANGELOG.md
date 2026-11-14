@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.9.0](https://github.com/Firqat-Najia/islamsenegal/compare/mobile-v2.8.1...mobile-v2.9.0) (2026-11-14)
+
+
+### Features
+
+* **mobile:** resume playback where the listener stopped ([#368](https://github.com/Firqat-Najia/islamsenegal/issues/368)) ([867c5f6](https://github.com/Firqat-Najia/islamsenegal/commit/867c5f61324e655f858d213d7db0c1b05d3d5d80))
+* **mobile:** show resume progress in listening history ([#369](https://github.com/Firqat-Najia/islamsenegal/issues/369)) ([993c0bd](https://github.com/Firqat-Najia/islamsenegal/commit/993c0bd992bcf8149c8f8e11b81a01db20a8c92c))
+
 ## [2.8.1](https://github.com/Firqat-Najia/islamsenegal/compare/mobile-v2.8.0...mobile-v2.8.1) (2026-11-13)
 
 
