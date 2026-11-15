@@ -99,7 +99,7 @@
 
     <!-- Share app -->
     <string name="share_app">Partager l'application</string>
-    <string name="share_app_message">Découvrez Islam Sénégal, l'application pour les conférences islamiques, le Coran et les Fatawa.\n\nAndroid : https://play.google.com/store/apps/details?id=islam.senegal\niOS : https://apps.apple.com/app/islam-senegal/id6478439498</string>
+    <string name="share_app_message">Découvrez Islam Sénégal, l'application pour les conférences islamiques, le Coran et les Fatawa.\n\nAndroid : https://play.google.com/store/apps/details?id=com.islam.senegal\niOS : https://apps.apple.com/app/islam-senegal/id6478451492</string>
 
     <!-- Authors & Categories -->
 

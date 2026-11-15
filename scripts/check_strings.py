@@ -13,6 +13,12 @@ REQUIRED_PLURALS = {
     "ar": {"zero", "one", "two", "few", "many", "other"},
 }
 SPECIFIER = re.compile(r"%(\d+\$)?[sd%]")
+# The live listings; any other store link in a string is a typo that sends users to a 404.
+STORE_LINKS = {
+    "https://play.google.com/store/apps/details?id=com.islam.senegal",
+    "https://apps.apple.com/app/islam-senegal/id6478451492",
+}
+STORE_LINK = re.compile(r"https://(?:play\.google\.com|apps\.apple\.com)/[^\s<\\]*")
 
 
 def placeholders(element):
@@ -50,6 +56,9 @@ def check(res_dirs: list[Path]) -> list[str]:
                 original = default.get((tag, name))
                 if original is None:
                     continue
+                for link in STORE_LINK.findall("".join(element.itertext())):
+                    if link not in STORE_LINKS:
+                        problems.append(f"{path}: {name}: unknown store link {link}")
                 if tag == "string":
                     if placeholders(element) != placeholders(original):
                         problems.append(f"{path}: {name}: placeholders differ from default")

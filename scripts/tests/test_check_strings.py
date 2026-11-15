@@ -71,6 +71,15 @@ class StringChecks(unittest.TestCase):
         for category in ["zero", "two", "few", "many"]:
             self.assertIn(category, problems[0])
 
+    def test_store_links_must_be_the_live_listings(self):
+        good = "https://play.google.com/store/apps/details?id=com.islam.senegal"
+        bad = "https://apps.apple.com/app/islam-senegal/id6478439498"
+        for folder in ["values", "values-en"]:
+            self.resource(folder, f'<string name="share">Android: {good}\\niOS: {bad}</string>')
+        problems = check([self.root])
+        self.assertEqual(2, len(problems))
+        self.assertTrue(all("unknown store link " + bad in problem for problem in problems))
+
     def test_real_resources_pass(self):
         mobile = Path(__file__).resolve().parents[2]
         self.assertEqual([], check([
