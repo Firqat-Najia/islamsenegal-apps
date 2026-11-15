@@ -13,6 +13,7 @@
 *.dex
 /shared/build
 /composeApp/build
+/androidApp/build
 /iosApp/Pods
 /iosApp/.build
 *.xcworkspace

@@ -75,7 +75,7 @@ if __name__ == "__main__":
     mobile = Path(__file__).resolve().parents[1]
     problems = check([
         mobile / "shared/src/commonMain/composeResources",
-        mobile / "composeApp/src/androidMain/res",
+        mobile / "androidApp/src/main/res",
     ])
     for problem in problems:
         print(problem)

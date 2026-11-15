@@ -1,13 +1,9 @@
-import java.util.Properties
-
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
-    alias(libs.plugins.android.application)
+    alias(libs.plugins.android.kmp.library)
     alias(libs.plugins.compose.multiplatform)
     alias(libs.plugins.compose.compiler)
     alias(libs.plugins.kotlin.serialization)
-    alias(libs.plugins.google.services)
-    alias(libs.plugins.firebase.crashlytics)
 }
 
 // One version for Android and iOS, bumped by release-please (the annotation below); iOS carries the
@@ -22,6 +18,10 @@ val appBuildNumber =
         major * 10_000 + minor * 100 + patch
     }
 
+// androidApp reads both for versionName and versionCode.
+extra["appVersion"] = appVersion
+extra["appBuildNumber"] = appBuildNumber
+
 // `./gradlew -q :composeApp:printVersion` prints "<version> <build number>" for CI.
 tasks.register("printVersion") {
     val line = "$appVersion $appBuildNumber"
@@ -33,10 +33,20 @@ composeCompiler {
 }
 
 kotlin {
-    androidTarget {
+    android {
+        namespace = "com.islamsenegal.composeapp"
+        compileSdk =
+            libs.versions.android.compileSdk
+                .get()
+                .toInt()
+        minSdk =
+            libs.versions.android.minSdk
+                .get()
+                .toInt()
         compilerOptions {
             jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
         }
+        androidResources { enable = true }
     }
 
     listOf(
@@ -96,101 +106,12 @@ kotlin {
         }
 
         androidMain.dependencies {
-            implementation(libs.install.referrer)
-            implementation(libs.activity.compose)
             implementation(libs.ktor.client.okhttp)
             implementation(libs.kotlinx.coroutines.android)
-            implementation(libs.koin.android)
-
-            // Media3
-            implementation(libs.media3.exoplayer)
-            implementation(libs.media3.session)
-            implementation(libs.media3.ui)
-
-            // Firebase
-            implementation(project.dependencies.platform(libs.firebase.bom))
-            implementation(libs.firebase.analytics)
-            implementation(libs.firebase.crashlytics)
-            implementation(libs.firebase.messaging)
-            implementation(libs.firebase.config)
         }
 
         iosMain.dependencies {
             implementation(libs.ktor.client.darwin)
         }
-    }
-}
-
-android {
-    namespace = "com.islamsenegal.app"
-    compileSdk =
-        libs.versions.android.compileSdk
-            .get()
-            .toInt()
-
-    defaultConfig {
-        applicationId = "com.islam.senegal"
-        minSdk =
-            libs.versions.android.minSdk
-                .get()
-                .toInt()
-        targetSdk =
-            libs.versions.android.targetSdk
-                .get()
-                .toInt()
-        versionCode = appBuildNumber
-        versionName = appVersion
-        testInstrumentationRunner = "com.islamsenegal.screenshots.StoreScreenshots"
-        buildConfigField("String", "API_BASE_URL", "\"\"")
-        manifestPlaceholders["usesCleartextTraffic"] = "false"
-    }
-
-    // Keystore is not committed; skip release signing when it's absent (fresh clones, CI).
-    val keystorePropsFile = rootProject.file("keystore/keystore.properties")
-
-    signingConfigs {
-        if (keystorePropsFile.exists()) {
-            create("release") {
-                val keystoreProps = Properties()
-                keystoreProps.load(keystorePropsFile.inputStream())
-                storeFile = rootProject.file(keystoreProps.getProperty("storeFile"))
-                storePassword = keystoreProps.getProperty("storePassword")
-                keyAlias = keystoreProps.getProperty("keyAlias")
-                keyPassword = keystoreProps.getProperty("keyPassword")
-            }
-        }
-    }
-
-    buildFeatures {
-        compose = true
-        buildConfig = true
-    }
-
-    packaging {
-        resources {
-            excludes += "/META-INF/{AL2.0,LGPL2.1}"
-        }
-    }
-
-    buildTypes {
-        // Fixture API for screenshots: ./gradlew :composeApp:installDebug -PapiBaseUrl=http://127.0.0.1:18764/api/
-        debug {
-            buildConfigField("String", "API_BASE_URL", "\"${providers.gradleProperty("apiBaseUrl").getOrElse("")}\"")
-            manifestPlaceholders["usesCleartextTraffic"] = "true"
-        }
-        release {
-            isMinifyEnabled = true
-            isShrinkResources = true
-            signingConfig = signingConfigs.findByName("release")
-            proguardFiles(
-                getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro",
-            )
-        }
-    }
-
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_17
-        targetCompatibility = JavaVersion.VERSION_17
     }
 }

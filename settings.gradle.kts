@@ -31,6 +31,7 @@ dependencyResolutionManagement {
 
 include(":shared")
 include(":composeApp")
+include(":androidApp")
 
 // Build tools (AGP, SQLDelight, ktlint, Kotlin) pull in libraries with known CVEs that
 // Dependabot cannot bump because they are transitive. None of them ship in the app.

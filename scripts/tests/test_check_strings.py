@@ -75,5 +75,5 @@ class StringChecks(unittest.TestCase):
         mobile = Path(__file__).resolve().parents[2]
         self.assertEqual([], check([
             mobile / "shared/src/commonMain/composeResources",
-            mobile / "composeApp/src/androidMain/res",
+            mobile / "androidApp/src/main/res",
         ]))

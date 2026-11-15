@@ -10,37 +10,38 @@ Kotlin Multiplatform + Compose Multiplatform rewrite of the Islam Senegal Androi
 
 ```bash
 ./gradlew clean                                          # Clean build
-./gradlew :composeApp:assembleDebug                      # Android debug APK
-./gradlew :composeApp:assembleRelease                    # Android release APK (ProGuard enabled)
-./gradlew :composeApp:installDebug                       # Install on connected device
+./gradlew :androidApp:assembleDebug                      # Android debug APK
+./gradlew :androidApp:assembleRelease                    # Android release APK (ProGuard enabled)
+./gradlew :androidApp:installDebug                       # Install on connected device
 ./gradlew :shared:linkDebugFrameworkIosSimulatorArm64    # iOS simulator framework
 ./gradlew :shared:allTests                               # Run common unit tests
-./gradlew :shared:testDebugUnitTest                      # Common unit tests on JVM only (what CI runs on Linux)
-./gradlew :composeApp:lintDebug                          # Android lint
+./gradlew :shared:testAndroidHostTest                    # Common unit tests on JVM only (what CI runs on Linux)
+./gradlew :androidApp:lintDebug                          # Android lint (also checks composeApp and shared)
 ./gradlew ktlintCheck                                    # Kotlin style check (config in .editorconfig)
 ./gradlew ktlintFormat                                   # Auto-fix Kotlin style
 ```
 
 `make ci` runs the Linux CI checks locally; its Python script checks run in Docker (`scripts/Dockerfile`). To check UI changes or capture PR screenshots, read `docs/content/apps/mobile-screenshots.md` at the repo root: an emulator, the fixture API and scaled-down captures.
 
-Release signing is only configured when `keystore/keystore.properties` exists. Android builds need `composeApp/google-services.json` (not committed); CI copies the placeholder from `ci/`. The real one is in 1Password ("Islam Senegal - mobile google-services.json").
+Release signing is only configured when `keystore/keystore.properties` exists. Android builds need `androidApp/google-services.json` (not committed); CI copies the placeholder from `ci/`. The real one is in 1Password ("Islam Senegal - mobile google-services.json").
 
 CI (`.github/workflows/_mobile-checks.yml` at the repo root, called by `ci.yml` when `apps/mobile` changes) runs the version check, ktlint, Android lint, JVM unit tests, and compiles the app's Kotlin for Android and iOS (`compileKotlinIosArm64` runs on Linux; only linking needs macOS). The iOS simulator tests run on macOS, billed at 10x, so only on the mobile release PR and on manual CI runs (`ci.yml`, `mobile-ios`). Dependency updates come from Renovate (root `renovate.json`, rules prefixed `mobile:`). Transitive build-tool libraries are raised to patched versions in `settings.gradle.kts` (`patchedVersions`).
 
-Kotlin stays below 2.4 and Compose Multiplatform below 1.12 until the AGP 9 migration (capped in the root `renovate.json`). iOS targets are `iosArm64` and `iosSimulatorArm64` only; Compose 1.11 dropped `iosX64`.
+AGP 9 does not allow the Kotlin Multiplatform plugin in an Android application or `com.android.library` module: `composeApp` and `shared` use `com.android.kotlin.multiplatform.library` (no build variants, unit tests in `androidHostTest`), and everything variant-specific (BuildConfig, signing, manifest placeholders) lives in `androidApp`. Compose Multiplatform 1.12 needs compileSdk 37. iOS targets are `iosArm64` and `iosSimulatorArm64` only; Compose 1.11 dropped `iosX64`.
 
-Version: one for Android and iOS, `appVersion` in `composeApp/build.gradle.kts`, kept in step with `MARKETING_VERSION` in `iosApp/project.yml` and the Xcode project. release-please bumps all three (`x-release-please-version` annotations) in its mobile release PR, opened after `feat(mobile)` or `fix(mobile)` commits; never edit them by hand. The build number on both platforms is `major*10000 + minor*100 + patch` (`./gradlew -q :composeApp:printVersion`); release builds pass it to Xcode. `scripts/check-version.sh` fails CI when the files drift apart, for example when regenerating the Xcode project drops the annotations.
+Version: one for Android and iOS, `appVersion` in `composeApp/build.gradle.kts`, kept in step with `MARKETING_VERSION` in `iosApp/project.yml` and the Xcode project. release-please bumps all three (`x-release-please-version` annotations) in its mobile release PR, opened after `feat(mobile)` or `fix(mobile)` commits; never edit them by hand. The build number on both platforms is `major*10000 + minor*100 + patch` (`./gradlew -q :composeApp:printVersion`); release builds pass it to Xcode. `androidApp` reads both from `composeApp` for `versionName` and `versionCode`. `scripts/check-version.sh` fails CI when the files drift apart, for example when regenerating the Xcode project drops the annotations.
 
 Release builds: merging the mobile release PR runs `.github/workflows/mobile-release.yml` (repo root). It always builds a signed App Bundle, checks it with `scripts/verify-aab.sh`, attaches it to the GitHub release and delivers it to Play internal testing. The signed iOS IPA and automatic TestFlight delivery run only when the repository Actions variable `MOBILE_IOS_RELEASE_ENABLED` is set to `true`; they are paused by default until the internal group is ready. Android delivery is independent. Retry Android delivery with `gh workflow run mobile-play.yml -f tag=mobile-vX.Y.Z`; existing AABs are reused. Before changing delivery or retry behaviour, read `docs/content/apps/mobile-play.md` at the repo root for artifact checks, version-history guards and recovery. Signing secrets are listed in #27; Play delivery is #103, TestFlight is #104.
 
-JVM target is 17. Android minSdk 24, compileSdk/targetSdk 35.
+JVM target is 17. Android minSdk 24, compileSdk 37, targetSdk 36.
 
 ## Module structure
 
-Two Gradle modules (`settings.gradle.kts` uses `TYPESAFE_PROJECT_ACCESSORS`):
+Three Gradle modules (`settings.gradle.kts` uses `TYPESAFE_PROJECT_ACCESSORS`):
 
 - **shared/** — KMP library module. Contains all business logic: data models, API client, database, repositories, paging sources, audio player interface, and platform `expect`/`actual` declarations. Produces a static iOS framework named `Shared`.
-- **composeApp/** — Compose Multiplatform application module. Depends on `:shared` via `projects.shared`. Contains all UI (screens, navigation, theming), ViewModels, and platform entry points. Produces a static iOS framework named `ComposeApp`.
+- **composeApp/** — Compose Multiplatform library module. Depends on `:shared` via `projects.shared`. Contains all UI (screens, navigation, theming), ViewModels and the app version. Produces a static iOS framework named `ComposeApp`.
+- **androidApp/** — Android application module: `MainApplication`, `MainActivity`, `PlaybackService`, manifest, launcher icons and Android strings, signing, build types and the store screenshot runner (`androidTest`).
 - **iosApp/** — Xcode wrapper project consuming the frameworks.
 
 ## Architecture patterns

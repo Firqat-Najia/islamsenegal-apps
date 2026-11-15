@@ -7,25 +7,24 @@ PY_IMAGE := islamsenegal-mobile-python
 # The script checks run in Docker so the Play client their tests import needs no local install; CI passes PY=python.
 PY ?= docker run --rm --user "$$(id -u):$$(id -g)" -e HOME=/tmp -e PYTHONDONTWRITEBYTECODE=1 -v "$(CURDIR)":/app -w /app $(PY_IMAGE) python
 FIXTURE_PORT ?= 18764
-COMPILE_SDK := $(shell sed -n 's/^android-compileSdk = "\(.*\)"/\1/p' gradle/libs.versions.toml)
 
 setup: ## Check JDK/SDK; supply Firebase placeholder only if absent
-	@java -version 2>&1 | sed -n '1p' | grep -Eq '"(1[7-9]|2[0-4])[."]' || { echo 'Use JDK 17–24 (JAVA_HOME and PATH; Gradle 8.14 runtime range).'; exit 1; }
-	@test -f "$(SDK)/platforms/android-$(COMPILE_SDK)/android.jar" || { echo 'Set ANDROID_HOME to an SDK with Platform $(COMPILE_SDK).'; exit 1; }
-	@test -f composeApp/google-services.json || cp ci/google-services.json composeApp/google-services.json
+	@java -version 2>&1 | sed -n '1p' | grep -Eq '"(1[7-9]|2[0-5])[."]' || { echo 'Use JDK 17–25 (JAVA_HOME and PATH; Gradle 9 runtime range).'; exit 1; }
+	@test -d "$(SDK)/platforms" || { echo 'Set ANDROID_HOME to an Android SDK (AGP downloads the missing platform).'; exit 1; }
+	@test -f androidApp/google-services.json || cp ci/google-services.json androidApp/google-services.json
 
 test: ## Run JVM unit tests
-	./gradlew :shared:testDebugUnitTest
+	./gradlew :shared:testAndroidHostTest
 
 lint: ## Check versions, Kotlin style and Android lint
 	scripts/check-version.sh
-	./gradlew ktlintCheck :composeApp:lintDebug
+	./gradlew ktlintCheck :androidApp:lintDebug
 
 fix: ## Apply Kotlin style fixes
 	./gradlew ktlintFormat
 
 ci: setup lint test $(if $(filter file,$(origin PY)),python-image) ## Run Linux CI checks
-	./gradlew :composeApp:compileDebugKotlinAndroid :composeApp:compileKotlinIosArm64
+	./gradlew :androidApp:compileDebugKotlin :composeApp:compileKotlinIosArm64
 	$(PY) scripts/check_strings.py
 	$(PY) -m unittest discover -s scripts/tests -v
 
@@ -39,7 +38,7 @@ emulator: ## Boot and wait for an AVD (AVD=name; omit to list)
 	"$(ADB)" wait-for-device shell 'while [ "$$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
 
 install: ## Build and install debug (ANDROID_SERIAL selects the device; API=<base URL> for the fixture API)
-	./gradlew :composeApp:installDebug $(if $(API),-PapiBaseUrl=$(API))
+	./gradlew :androidApp:installDebug $(if $(API),-PapiBaseUrl=$(API))
 
 run: install ## Install and launch on ANDROID_SERIAL
 	"$(ADB)" shell am start -W -n com.islam.senegal/com.islamsenegal.MainActivity
@@ -56,13 +55,13 @@ screenshot: ## Save a scaled-down emulator screenshot (OUT=path.png, WIDTH=432)
 	ADB="$(ADB)" scripts/screenshot.sh "$(OUT)" $(WIDTH)
 
 store-screenshots-build: setup ## Build the fixture debug app and scenario APK
-	./gradlew :composeApp:assembleDebug :composeApp:assembleDebugAndroidTest -PapiBaseUrl=http://127.0.0.1:18764/api/
+	./gradlew :androidApp:assembleDebug :androidApp:assembleDebugAndroidTest -PapiBaseUrl=http://127.0.0.1:18764/api/
 
 store-screenshots: ## Install and capture 20 committed store JPEGs (ANDROID_SERIAL=emulator-N)
 	@test -n "$(ANDROID_SERIAL)"
 	@[[ "$(ANDROID_SERIAL)" == emulator-* ]] || { echo 'Use a dedicated emulator'; exit 1; }
-	"$(ADB)" -s "$(ANDROID_SERIAL)" install -r composeApp/build/outputs/apk/debug/composeApp-debug.apk
-	"$(ADB)" -s "$(ANDROID_SERIAL)" install -r composeApp/build/outputs/apk/androidTest/debug/composeApp-debug-androidTest.apk
+	"$(ADB)" -s "$(ANDROID_SERIAL)" install -r androidApp/build/outputs/apk/debug/androidApp-debug.apk
+	"$(ADB)" -s "$(ANDROID_SERIAL)" install -r androidApp/build/outputs/apk/androidTest/debug/androidApp-debug-androidTest.apk
 	ADB="$(ADB)" scripts/capture-play-screenshots.sh
 
 ios-test: ## Run iOS simulator tests (Apple Silicon macOS)
