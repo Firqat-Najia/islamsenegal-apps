@@ -47,6 +47,7 @@ val patchedVersions =
         "com.google.protobuf:protobuf-kotlin" to "3.25.9",
         "io.opentelemetry:opentelemetry-api" to "1.67.0",
         "io.opentelemetry:opentelemetry-context" to "1.67.0",
+        "com.google.guava:guava" to "33.7.2",
     )
 
 fun versionParts(version: String) = version.split(Regex("\\D+")).filter { it.isNotEmpty() }.map { it.toBigInteger() }
@@ -74,7 +75,8 @@ fun Configuration.usePatchedVersions() =
                 ?: patchedVersions["${requested.group}:*"]
         val current = requested.version
         if (patched != null && current != null && needsPatch(current, patched)) {
-            useVersion(patched)
+            // Guava ships each release as -jre and -android; keep the requested variant.
+            useVersion(patched + Regex("-(jre|android)$").find(current)?.value.orEmpty())
             because("patched release for a known vulnerability")
         }
     }
