@@ -1,5 +1,21 @@
 # Changelog
 
+## [2.10.0](https://github.com/Firqat-Najia/islamsenegal/compare/mobile-v2.9.0...mobile-v2.10.0) (2026-11-15)
+
+
+### Features
+
+* **mobile:** capture and publish Play screenshots on demand ([#375](https://github.com/Firqat-Najia/islamsenegal/issues/375)) ([2670180](https://github.com/Firqat-Najia/islamsenegal/commit/2670180765f2178d27e4a9e9dbb7936678ef1bc0))
+* **mobile:** publish the Play listing from the repository in four languages ([#372](https://github.com/Firqat-Najia/islamsenegal/issues/372)) ([696f6e8](https://github.com/Firqat-Najia/islamsenegal/commit/696f6e85b00377310a0b17cb5b2d1d968e06570a))
+
+
+### Bug Fixes
+
+* **mobile:** clarify listening progress in Library ([#378](https://github.com/Firqat-Najia/islamsenegal/issues/378)) ([be258cb](https://github.com/Firqat-Najia/islamsenegal/commit/be258cbe8abc74e9f0316970eccbf80b50f9b80d))
+* **mobile:** create Play listing languages that do not exist yet ([#376](https://github.com/Firqat-Najia/islamsenegal/issues/376)) ([553a653](https://github.com/Firqat-Najia/islamsenegal/commit/553a653493f463344d41189059597a4a3dc40a71))
+* **mobile:** raise Guava to the patched 33.7.2 ([#382](https://github.com/Firqat-Najia/islamsenegal/issues/382)) ([1bab330](https://github.com/Firqat-Najia/islamsenegal/commit/1bab330b9ac3098cabd34c995b905c39a5b98168))
+* **mobile:** report which Play listing request failed ([#374](https://github.com/Firqat-Najia/islamsenegal/issues/374)) ([1fddb30](https://github.com/Firqat-Najia/islamsenegal/commit/1fddb3072dbe65381ced52782a7abd791ec429bb))
+
 ## [2.9.0](https://github.com/Firqat-Najia/islamsenegal/compare/mobile-v2.8.1...mobile-v2.9.0) (2026-11-14)
 
 
