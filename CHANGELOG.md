@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.10.1](https://github.com/Firqat-Najia/islamsenegal/compare/mobile-v2.10.0...mobile-v2.10.1) (2026-11-15)
+
+
+### Bug Fixes
+
+* **mobile:** link the share-app message to the live store listings ([#398](https://github.com/Firqat-Najia/islamsenegal/issues/398)) ([65e6b60](https://github.com/Firqat-Najia/islamsenegal/commit/65e6b60bb5f425c90a73af595b971febb95ed119))
+* **mobile:** move Firebase to BoM 35 and drop unused AdMob and Remote Config ([#386](https://github.com/Firqat-Najia/islamsenegal/issues/386)) ([8069d60](https://github.com/Firqat-Najia/islamsenegal/commit/8069d604fe345e4de29af6cf4d97e56f8023db24))
+
 ## [2.10.0](https://github.com/Firqat-Najia/islamsenegal/compare/mobile-v2.9.0...mobile-v2.10.0) (2026-11-15)
 
 
