@@ -113,7 +113,6 @@ dependencies {
 
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.messaging)
-    implementation(libs.firebase.config)
 
     // The screenshot runner (androidTest) drives the app's own singletons.
     androidTestImplementation(libs.coil.compose)

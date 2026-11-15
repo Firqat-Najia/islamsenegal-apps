@@ -113,18 +113,18 @@ Pagination uses a custom `X-IS-TotalPages` response header. The API serves both 
 
 ## Technology stack
 
-| Concern | Library | Version |
-|---------|---------|---------|
-| Networking | Ktor + kotlinx.serialization | 3.0.3 |
-| Database | SQLDelight | 2.0.2 |
-| DI | Koin | 4.0.1 |
-| Image loading | Coil 3 (with Ktor network) | 3.0.4 |
-| Navigation | Compose Navigation multiplatform | 2.9.2 |
-| Paging | cashapp/multiplatform-paging | 3.3.0-alpha02-0.5.1 |
-| Audio (Android) | Media3 ExoPlayer + Session | 1.5.1 |
-| Audio (iOS) | AVPlayer + AVAudioSession | native |
-| ViewModel | Jetbrains Lifecycle ViewModel Compose | 2.10.0 |
-| Logging | Kermit | 2.0.4 |
-| Android-only | Firebase (Analytics, Crashlytics, Messaging, RemoteConfig), AdMob | BOM 33.7.0 |
+| Concern | Library |
+|---------|---------|
+| Networking | Ktor + kotlinx.serialization |
+| Database | SQLDelight |
+| DI | Koin |
+| Image loading | Coil 3 (with Ktor network) |
+| Navigation | Compose Navigation multiplatform |
+| Paging | cashapp/multiplatform-paging |
+| Audio (Android) | Media3 ExoPlayer + Session |
+| Audio (iOS) | AVPlayer + AVAudioSession |
+| ViewModel | Jetbrains Lifecycle ViewModel Compose |
+| Logging | Kermit |
+| Android-only | Firebase (Analytics, Crashlytics, Messaging) |
 
-Version catalog: `gradle/libs.versions.toml`.
+Versions: `gradle/libs.versions.toml` (Renovate keeps them current).
