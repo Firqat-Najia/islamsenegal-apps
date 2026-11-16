@@ -65,10 +65,6 @@
     <string name="download_error">تعذّر التنزيل</string>
     <string name="downloads">التنزيلات</string>
     <string name="no_downloads">لا توجد تنزيلات بعد</string>
-    <string name="rate_title">هل أعجبك تطبيق Islam Sénégal؟</string>
-    <string name="rate_subtitle">رأيك يساعدنا على تحسين التطبيق</string>
-    <string name="rate_submit">إرسال</string>
-    <string name="rate_later">لاحقًا</string>
     <string name="onboarding_title">مرحبًا بك في\nIslam Sénégal</string>
     <string name="onboarding_subtitle">اكتشف المحاضرات الإسلامية وتلاوات القرآن الكريم والفتاوى والمزيد.</string>
     <string name="onboarding_get_started">ابدأ الآن</string>
@@ -86,15 +82,8 @@
         <item quantity="many">%1$s مقطعًا</item>
         <item quantity="other">%1$s مقطع</item>
     </plurals>
-    <plurals name="rating_stars">
-        <item quantity="zero">لا نجوم</item>
-        <item quantity="one">نجمة واحدة</item>
-        <item quantity="two">نجمتان</item>
-        <item quantity="few">%1$s نجوم</item>
-        <item quantity="many">%1$s نجمة</item>
-        <item quantity="other">%1$s نجمة</item>
-    </plurals>
     <string name="share_app">مشاركة التطبيق</string>
+    <string name="rate_app">قيّم التطبيق</string>
     <string name="share_app_message">اكتشف تطبيق Islam Sénégal للمحاضرات الإسلامية وتلاوات القرآن الكريم والفتاوى.\n\nAndroid: https://play.google.com/store/apps/details?id=com.islam.senegal\niOS: https://apps.apple.com/app/islam-senegal/id6478451492</string>
     <string name="add_to_favorites">إضافة إلى المفضلة</string>
     <string name="remove_from_favorites">إزالة من المفضلة</string>

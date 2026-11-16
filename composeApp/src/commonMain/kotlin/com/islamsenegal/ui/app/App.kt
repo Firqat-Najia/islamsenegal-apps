@@ -34,6 +34,7 @@ import com.islamsenegal.links.TrackLinkInbox
 import com.islamsenegal.links.WebTrackResolver
 import com.islamsenegal.platform.AppPreferences
 import com.islamsenegal.platform.PrefsKeys
+import com.islamsenegal.platform.StoreReview
 import com.islamsenegal.platform.WebsiteViewer
 import com.islamsenegal.player.AudioPlayerController
 import com.islamsenegal.player.toPlayerTrack
@@ -42,7 +43,6 @@ import com.islamsenegal.shared.retry_text
 import com.islamsenegal.shared.track_link_error
 import com.islamsenegal.ui.components.common.LocalRatingController
 import com.islamsenegal.ui.components.common.RatingController
-import com.islamsenegal.ui.components.common.RatingDialog
 import com.islamsenegal.ui.components.player.MiniPlayerBar
 import com.islamsenegal.ui.screens.about.AboutScreen
 import com.islamsenegal.ui.screens.downloads.DownloadsScreen
@@ -80,7 +80,8 @@ fun IslamSenegalApp() {
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
     val themeController = remember { ThemeController(appPreferences) }
-    val ratingController = remember { RatingController(appPreferences) }
+    val storeReview: StoreReview = koinInject()
+    val ratingController = remember { RatingController(appPreferences, storeReview) }
     var showFullPlayer by remember { mutableStateOf(false) }
     val trackRepository: TrackRepository = koinInject()
     val webTrackResolver: WebTrackResolver = koinInject()
@@ -368,13 +369,6 @@ fun IslamSenegalApp() {
                             windowInsets = WindowInsets.navigationBars,
                         )
                     }
-                }
-
-                if (ratingController.showRatingDialog.value) {
-                    RatingDialog(
-                        onSubmit = { rating -> ratingController.onRatingSubmitted(rating) },
-                        onDismiss = { ratingController.onRatingDismissed() },
-                    )
                 }
             }
 

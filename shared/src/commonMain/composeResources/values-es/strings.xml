@@ -64,10 +64,6 @@
     <string name="download_error">Error al descargar</string>
     <string name="downloads">Descargas</string>
     <string name="no_downloads">Aún no hay descargas</string>
-    <string name="rate_title">¿Te gusta Islam Sénégal?</string>
-    <string name="rate_subtitle">Tu opinión nos ayuda a mejorar la aplicación</string>
-    <string name="rate_submit">Enviar</string>
-    <string name="rate_later">Más tarde</string>
     <string name="onboarding_title">Te damos la bienvenida a\nIslam Sénégal</string>
     <string name="onboarding_subtitle">Descubre conferencias islámicas, recitaciones del Corán, fatwas y mucho más.</string>
     <string name="onboarding_get_started">Comenzar</string>
@@ -82,12 +78,8 @@
         <item quantity="many">%1$s de pistas</item>
         <item quantity="other">%1$s pistas</item>
     </plurals>
-    <plurals name="rating_stars">
-        <item quantity="one">%1$s estrella</item>
-        <item quantity="many">%1$s de estrellas</item>
-        <item quantity="other">%1$s estrellas</item>
-    </plurals>
     <string name="share_app">Compartir la aplicación</string>
+    <string name="rate_app">Valorar la aplicación</string>
     <string name="share_app_message">Descubre Islam Sénégal, la aplicación de conferencias islámicas, recitaciones del Corán y fatwas.\n\nAndroid: https://play.google.com/store/apps/details?id=com.islam.senegal\niOS: https://apps.apple.com/app/islam-senegal/id6478451492</string>
     <string name="add_to_favorites">Añadir a favoritos</string>
     <string name="remove_from_favorites">Quitar de favoritos</string>

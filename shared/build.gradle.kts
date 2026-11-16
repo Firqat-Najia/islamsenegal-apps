@@ -88,6 +88,9 @@ kotlin {
             implementation(libs.media3.session)
             implementation(libs.media3.ui)
 
+            // Store review sheet
+            implementation(libs.play.review)
+
             // Firebase
             implementation(project.dependencies.platform(libs.firebase.bom))
             implementation(libs.firebase.analytics)

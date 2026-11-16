@@ -9,6 +9,7 @@ import com.islamsenegal.platform.AppPreferences
 import com.islamsenegal.platform.CrashReporter
 import com.islamsenegal.platform.FileStorage
 import com.islamsenegal.platform.ShareHandler
+import com.islamsenegal.platform.StoreReview
 import com.islamsenegal.platform.WebsiteViewer
 import com.islamsenegal.player.AndroidAudioPlayerController
 import com.islamsenegal.player.AudioPlayerController
@@ -34,5 +35,7 @@ actual val platformModule: Module =
         single { CrashReporter() }
         single { AdManager(get()) }
         single { ShareHandler(get()) }
+        // Created at start so it sees the activity resume before anything asks for a review.
+        single(createdAtStart = true) { StoreReview(get()) }
         single { WebsiteViewer(get()) }
     }

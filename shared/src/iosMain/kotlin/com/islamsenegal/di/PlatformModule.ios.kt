@@ -8,6 +8,7 @@ import com.islamsenegal.platform.AppPreferences
 import com.islamsenegal.platform.CrashReporter
 import com.islamsenegal.platform.FileStorage
 import com.islamsenegal.platform.ShareHandler
+import com.islamsenegal.platform.StoreReview
 import com.islamsenegal.platform.WebsiteViewer
 import com.islamsenegal.player.AudioPlayerController
 import com.islamsenegal.player.IosAudioPlayerController
@@ -26,5 +27,6 @@ actual val platformModule: Module =
         single { CrashReporter() }
         single { AdManager() }
         single { ShareHandler() }
+        single { StoreReview() }
         single { WebsiteViewer() }
     }

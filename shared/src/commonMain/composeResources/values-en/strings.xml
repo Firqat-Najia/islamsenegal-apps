@@ -64,10 +64,6 @@
     <string name="download_error">Download failed</string>
     <string name="downloads">Downloads</string>
     <string name="no_downloads">No downloads yet</string>
-    <string name="rate_title">Enjoying Islam Sénégal?</string>
-    <string name="rate_subtitle">Your feedback helps us improve the app</string>
-    <string name="rate_submit">Submit</string>
-    <string name="rate_later">Later</string>
     <string name="onboarding_title">Welcome to\nIslam Sénégal</string>
     <string name="onboarding_subtitle">Discover Islamic lectures, Quran recitations, fatawa and much more.</string>
     <string name="onboarding_get_started">Get started</string>
@@ -81,11 +77,8 @@
         <item quantity="one">%1$s track</item>
         <item quantity="other">%1$s tracks</item>
     </plurals>
-    <plurals name="rating_stars">
-        <item quantity="one">%1$s star</item>
-        <item quantity="other">%1$s stars</item>
-    </plurals>
     <string name="share_app">Share the app</string>
+    <string name="rate_app">Rate the app</string>
     <string name="share_app_message">Discover Islam Sénégal, the app for Islamic lectures, Quran recitations and fatawa.\n\nAndroid: https://play.google.com/store/apps/details?id=com.islam.senegal\niOS: https://apps.apple.com/app/islam-senegal/id6478451492</string>
     <string name="add_to_favorites">Add to favorites</string>
     <string name="remove_from_favorites">Remove from favorites</string>

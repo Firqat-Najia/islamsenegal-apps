@@ -24,6 +24,7 @@ import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -52,6 +53,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.islamsenegal.platform.ShareHandler
+import com.islamsenegal.platform.StoreReview
 import com.islamsenegal.platform.ThemeMode
 import com.islamsenegal.player.AudioQuality
 import com.islamsenegal.player.AudioQualitySettings
@@ -67,6 +69,7 @@ import com.islamsenegal.shared.audio_quality_hint
 import com.islamsenegal.shared.audio_quality_standard
 import com.islamsenegal.shared.back
 import com.islamsenegal.shared.close
+import com.islamsenegal.shared.rate_app
 import com.islamsenegal.shared.settings
 import com.islamsenegal.shared.share_app
 import com.islamsenegal.shared.share_app_message
@@ -88,6 +91,7 @@ fun SettingsScreen(
     val themeMode = themeController.mode
     var showAppearanceDialog by remember { mutableStateOf(false) }
     val shareHandler: ShareHandler = koinInject()
+    val storeReview: StoreReview = koinInject()
     val shareAppTitle = stringResource(Res.string.share_app)
     val shareAppMessage = stringResource(Res.string.share_app_message)
     val qualitySettings: AudioQualitySettings = koinInject()
@@ -239,6 +243,18 @@ fun SettingsScreen(
                             icon = Icons.Default.Share,
                             label = shareAppTitle,
                             onClick = { shareHandler.share(shareAppTitle, shareAppMessage) },
+                            showArrow = false,
+                        )
+
+                        HorizontalDivider(
+                            modifier = Modifier.padding(horizontal = 52.dp),
+                            color = MaterialTheme.colorScheme.outline.copy(alpha = 0.2f),
+                        )
+
+                        SettingsNavRow(
+                            icon = Icons.Default.Star,
+                            label = stringResource(Res.string.rate_app),
+                            onClick = storeReview::openStorePage,
                             showArrow = false,
                         )
                     }
