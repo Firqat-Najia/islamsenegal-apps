@@ -28,7 +28,10 @@ class TrackRepository(
             pagingSourceFactory = { TrackPagingSource(api) },
         ).flow
 
-    fun searchTracks(query: String): Flow<PagingData<AudioTrack>> =
+    fun searchTracks(
+        query: String,
+        onTotal: (Int) -> Unit = {},
+    ): Flow<PagingData<AudioTrack>> =
         Pager(
             config =
                 PagingConfig(
@@ -36,7 +39,7 @@ class TrackRepository(
                     prefetchDistance = PAGE_SIZE / 2,
                     enablePlaceholders = false,
                 ),
-            pagingSourceFactory = { SearchPagingSource(api, query) },
+            pagingSourceFactory = { SearchPagingSource(api, query, onTotal) },
         ).flow
 
     suspend fun getTrack(id: Int): AudioTrack = api.fetchTrack(id)

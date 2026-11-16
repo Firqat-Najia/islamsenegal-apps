@@ -6,6 +6,10 @@ import com.islamsenegal.data.models.PlayablePlaylist
 import com.islamsenegal.data.models.Playlist
 import com.islamsenegal.data.models.PlaylistSummary
 import com.islamsenegal.data.models.Post
+import com.islamsenegal.data.models.WrittenFatawaHome
+import com.islamsenegal.data.models.WrittenFatwa
+import com.islamsenegal.data.models.WrittenFatwaSummary
+import com.islamsenegal.data.models.WrittenFatwaThemeDetail
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.plugins.expectSuccess
@@ -16,6 +20,7 @@ import io.ktor.client.request.setBody
 import io.ktor.client.statement.HttpResponse
 import io.ktor.http.ContentType
 import io.ktor.http.contentType
+import io.ktor.http.encodeURLPathPart
 
 open class IslamSenegalApi(
     private val client: HttpClient,
@@ -24,6 +29,7 @@ open class IslamSenegalApi(
     companion object {
         const val DEFAULT_BASE_URL = "https://app.islamsenegal.com/api/"
         private const val TOTAL_PAGES_HEADER = "X-IS-TotalPages"
+        private const val TOTAL_ITEMS_HEADER = "X-IS-Total"
     }
 
     // --- Single track ---
@@ -129,6 +135,41 @@ open class IslamSenegalApi(
         return paginatedResponse(response, page)
     }
 
+    // --- Written fatawa ---
+
+    open suspend fun fetchWrittenFatawasHome(): WrittenFatawaHome = client.get("${baseUrl}fatawas/home") { expectSuccess = true }.body()
+
+    open suspend fun fetchWrittenFatwaTheme(slug: String): WrittenFatwaThemeDetail =
+        client.get("${baseUrl}fatawas/themes/${slug.encodeURLPathPart()}") { expectSuccess = true }.body()
+
+    open suspend fun fetchWrittenFatwaThemeQuestions(
+        slug: String,
+        page: Int,
+    ): PaginatedResponse<WrittenFatwaSummary> {
+        val response =
+            client.get("${baseUrl}fatawas/themes/${slug.encodeURLPathPart()}/questions") {
+                expectSuccess = true
+                parameter("page", page)
+            }
+        return paginatedResponse(response, page)
+    }
+
+    open suspend fun searchWrittenFatawas(
+        query: String,
+        page: Int,
+    ): PaginatedResponse<WrittenFatwaSummary> {
+        val response =
+            client.get("${baseUrl}fatawas/search") {
+                expectSuccess = true
+                parameter("q", query)
+                parameter("page", page)
+            }
+        return paginatedResponse(response, page)
+    }
+
+    open suspend fun fetchWrittenFatwa(id: Int): WrittenFatwa =
+        client.get("${baseUrl}fatawas/questions/$id") { expectSuccess = true }.body()
+
     // --- WordPress posts ---
 
     open suspend fun fetchPosts(
@@ -228,6 +269,7 @@ open class IslamSenegalApi(
             items = items,
             totalPages = totalPages,
             currentPage = currentPage,
+            totalItems = response.headers[TOTAL_ITEMS_HEADER]?.toIntOrNull() ?: 0,
         )
     }
 }

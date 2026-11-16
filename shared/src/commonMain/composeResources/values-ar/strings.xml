@@ -120,4 +120,29 @@
         <item quantity="many">متبقية %1$s دقيقة</item>
         <item quantity="other">متبقٍ %1$s دقيقة</item>
     </plurals>
+    <!-- Written fatawa -->
+    <string name="content_audio">صوتي</string>
+    <string name="content_written">مكتوبة</string>
+    <string name="content_with_count">%1$s · %2$s</string>
+    <string name="written_subtitle">أسئلة وأجوبة مصنفة حسب المواضيع</string>
+    <string name="written_themes">المواضيع</string>
+    <string name="written_recent">أحدث الأسئلة</string>
+    <string name="written_all">الكل</string>
+    <string name="written_question">السؤال</string>
+    <string name="written_answer">الجواب</string>
+    <string name="written_reference">المرجع</string>
+    <string name="written_read_also">اقرأ أيضًا</string>
+    <string name="written_empty">لا توجد فتاوى مكتوبة بعد</string>
+    <string name="written_favorites_empty">لا توجد فتاوى مكتوبة في المفضلة</string>
+    <string name="written_favorites_hint">اضغط على القلب في فتوى مكتوبة لتجدها هنا، حتى دون اتصال.</string>
+    <string name="search_no_audio">لم يُعثر على أي صوتي</string>
+    <string name="search_see_written">عرض الفتاوى المكتوبة</string>
+    <plurals name="written_questions_count">
+        <item quantity="zero">لا توجد أسئلة</item>
+        <item quantity="one">سؤال واحد</item>
+        <item quantity="two">سؤالان</item>
+        <item quantity="few">%1$s أسئلة</item>
+        <item quantity="many">%1$s سؤالًا</item>
+        <item quantity="other">%1$s سؤال</item>
+    </plurals>
 </resources>

@@ -60,6 +60,10 @@ import com.islamsenegal.ui.screens.postdetail.PostDetailScreen
 import com.islamsenegal.ui.screens.postdetail.PostDetailViewModel
 import com.islamsenegal.ui.screens.search.SearchScreen
 import com.islamsenegal.ui.screens.settings.SettingsScreen
+import com.islamsenegal.ui.screens.writtenfatawa.WrittenFatwaScreen
+import com.islamsenegal.ui.screens.writtenfatawa.WrittenFatwaThemeScreen
+import com.islamsenegal.ui.screens.writtenfatawa.WrittenFatwaThemeViewModel
+import com.islamsenegal.ui.screens.writtenfatawa.WrittenFatwaViewModel
 import com.islamsenegal.ui.screens.youtube.YouTubeScreen
 import kotlinx.coroutines.flow.collectLatest
 import org.jetbrains.compose.resources.stringResource
@@ -97,6 +101,10 @@ fun IslamSenegalApp() {
                 openPlaylist = { id ->
                     showFullPlayer = false
                     navController.navigate(Screen.PlaylistDetail.createRoute(id))
+                },
+                openWrittenFatwa = { id ->
+                    showFullPlayer = false
+                    navController.navigate(Screen.WrittenFatwa.createRoute(id))
                 },
                 openPlayer = { track ->
                     playerController.loadTrack(track, playWhenReady = false)
@@ -177,6 +185,8 @@ fun IslamSenegalApp() {
                                 onPlaylistsClick = { navController.navigate(Screen.PlaylistLibrary.route) },
                                 onPlaylistLibraryItemClick = { navController.navigate(Screen.PlaylistDetail.createRoute(it)) },
                                 onQuranPlaylistClick = { navController.navigate(Screen.PlaylistDetail.createRoute(it, fromQuran = true)) },
+                                onWrittenThemeClick = { navController.navigate(Screen.WrittenFatwaTheme.createRoute(it)) },
+                                onWrittenFatwaClick = { navController.navigate(Screen.WrittenFatwa.createRoute(it)) },
                                 onCategoryClick = { tagId, categoryName ->
                                     navController.navigate(
                                         Screen.FatawaDetails.createRoute(tagId, categoryName),
@@ -232,6 +242,34 @@ fun IslamSenegalApp() {
                         composable(Screen.Search.route) {
                             SearchScreen(
                                 onBack = { navController.popBackStack() },
+                                onWrittenFatwaClick = { navController.navigate(Screen.WrittenFatwa.createRoute(it)) },
+                            )
+                        }
+
+                        composable(
+                            route = Screen.WrittenFatwaTheme.route,
+                            arguments = listOf(navArgument("slug") { type = NavType.StringType }),
+                        ) { entry ->
+                            val slug = entry.arguments?.read { getStringOrNull("slug") } ?: return@composable
+                            val viewModel: WrittenFatwaThemeViewModel = koinViewModel(key = "written-theme-$slug") { parametersOf(slug) }
+                            WrittenFatwaThemeScreen(
+                                viewModel = viewModel,
+                                onBack = { navController.popBackStack() },
+                                onFatwaClick = { navController.navigate(Screen.WrittenFatwa.createRoute(it)) },
+                            )
+                        }
+
+                        composable(
+                            route = Screen.WrittenFatwa.route,
+                            arguments = listOf(navArgument("fatwaId") { type = NavType.IntType }),
+                        ) { entry ->
+                            val id = entry.arguments?.read { getIntOrNull("fatwaId") } ?: return@composable
+                            val viewModel: WrittenFatwaViewModel = koinViewModel(key = "written-fatwa-$id") { parametersOf(id) }
+                            WrittenFatwaScreen(
+                                viewModel = viewModel,
+                                onBack = { navController.popBackStack() },
+                                onThemeClick = { navController.navigate(Screen.WrittenFatwaTheme.createRoute(it)) },
+                                onFatwaClick = { navController.navigate(Screen.WrittenFatwa.createRoute(it)) },
                             )
                         }
 
@@ -276,6 +314,7 @@ fun IslamSenegalApp() {
                                 onPlaylistClick = { navController.navigate(Screen.PlaylistDetail.createRoute(it)) },
                                 onHistoryClick = { navController.navigate(Screen.History.route) },
                                 onDownloadsClick = { navController.navigate(Screen.Downloads.route) },
+                                onWrittenFatwaClick = { navController.navigate(Screen.WrittenFatwa.createRoute(it)) },
                             )
                         }
 

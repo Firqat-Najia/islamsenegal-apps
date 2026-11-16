@@ -131,3 +131,36 @@ DELETE FROM ListeningHistory WHERE trackId = :trackId;
 
 clearHistory:
 DELETE FROM ListeningHistory;
+
+-- Written fatawa saved to favourites, with the full text so they open offline.
+CREATE TABLE FavoriteWrittenFatwa (
+    id INTEGER NOT NULL PRIMARY KEY,
+    title TEXT NOT NULL,
+    themeName TEXT NOT NULL,
+    themeSlug TEXT NOT NULL,
+    question TEXT NOT NULL,
+    answer TEXT NOT NULL,
+    reference TEXT,
+    savedAt TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+selectWrittenFavorites:
+SELECT * FROM FavoriteWrittenFatwa ORDER BY savedAt DESC, rowid DESC;
+
+selectWrittenFavorite:
+SELECT * FROM FavoriteWrittenFatwa WHERE id = ?;
+
+isWrittenFavorite:
+SELECT COUNT(*) > 0 FROM FavoriteWrittenFatwa WHERE id = ?;
+
+insertWrittenFavorite:
+INSERT INTO FavoriteWrittenFatwa (id, title, themeName, themeSlug, question, answer, reference)
+VALUES (?, ?, ?, ?, ?, ?, ?);
+
+updateWrittenFavorite:
+UPDATE FavoriteWrittenFatwa SET title = :title, themeName = :themeName, themeSlug = :themeSlug,
+    question = :question, answer = :answer, reference = :reference
+WHERE id = :id;
+
+deleteWrittenFavorite:
+DELETE FROM FavoriteWrittenFatwa WHERE id = ?;

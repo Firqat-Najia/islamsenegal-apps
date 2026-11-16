@@ -10,6 +10,8 @@ import com.islamsenegal.data.repository.FavoriteRepository
 import com.islamsenegal.data.repository.PlaylistRepository
 import com.islamsenegal.data.repository.PostRepository
 import com.islamsenegal.data.repository.TrackRepository
+import com.islamsenegal.data.repository.WrittenFatwaFavoriteRepository
+import com.islamsenegal.data.repository.WrittenFatwaRepository
 import com.islamsenegal.db.IslamSenegalDatabase
 import com.islamsenegal.history.HistoryReplay
 import com.islamsenegal.history.ListeningHistoryRecorder
@@ -43,6 +45,8 @@ val commonModule =
         single { PlaylistRepository(get()) }
         single { PostRepository(get()) }
         single { FavoriteRepository(get()) }
+        single { WrittenFatwaRepository(get()) }
+        single { WrittenFatwaFavoriteRepository(get()) }
         single { ListeningHistoryRepository(get()) }
         single {
             val downloads = get<DownloadRepository>()

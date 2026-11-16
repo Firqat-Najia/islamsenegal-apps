@@ -14,6 +14,10 @@ sealed interface LinkTarget {
         val id: Int,
     ) : LinkTarget
 
+    data class WrittenFatwa(
+        val id: Int,
+    ) : LinkTarget
+
     data class WebTrack(
         val id: Long,
         val url: String,
@@ -28,6 +32,10 @@ object AppLinks {
         val playlist = Regex("/p/([1-9][0-9]*)").matchEntire(path)
         if (playlist != null) {
             return playlist.groupValues[1].toIntOrNull()?.let(LinkTarget::Playlist)
+        }
+        val writtenFatwa = Regex("/f/([1-9][0-9]*)").matchEntire(path)
+        if (writtenFatwa != null) {
+            return writtenFatwa.groupValues[1].toIntOrNull()?.let(LinkTarget::WrittenFatwa)
         }
         val web = Regex("/track/([0-9]+)(?:/[^/]+)?").matchEntire(path)
         if (web != null) {
@@ -67,6 +75,7 @@ object AppLinks {
             LinkTarget.Home -> "https://islamsenegal.com/open/home"
             is LinkTarget.BackendTrack -> "https://islamsenegal.com/a/${target.id}"
             is LinkTarget.Playlist -> "https://islamsenegal.com/p/${target.id}"
+            is LinkTarget.WrittenFatwa -> "https://islamsenegal.com/f/${target.id}"
             is LinkTarget.WebTrack -> target.url
         }
 }

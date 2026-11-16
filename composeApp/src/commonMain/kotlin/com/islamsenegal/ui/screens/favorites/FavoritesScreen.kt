@@ -7,10 +7,13 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.DownloadForOffline
 import androidx.compose.material.icons.outlined.Headphones
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -30,7 +33,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
@@ -45,14 +51,20 @@ import com.islamsenegal.shared.favorite_playlists
 import com.islamsenegal.shared.favorite_tracks
 import com.islamsenegal.shared.library_empty
 import com.islamsenegal.shared.library_empty_hint
+import com.islamsenegal.shared.remove_from_favorites
 import com.islamsenegal.shared.tab_library
+import com.islamsenegal.shared.written_favorites_empty
+import com.islamsenegal.shared.written_favorites_hint
 import com.islamsenegal.ui.app.appBackgroundGradient
+import com.islamsenegal.ui.components.common.ContentKind
+import com.islamsenegal.ui.components.common.ContentKindSwitch
 import com.islamsenegal.ui.components.common.ErrorView
 import com.islamsenegal.ui.components.common.TrackListItem
 import com.islamsenegal.ui.components.common.contentWidth
 import com.islamsenegal.ui.screens.history.HistoryShelf
 import com.islamsenegal.ui.screens.history.HistorySnackbar
 import com.islamsenegal.ui.screens.history.HistoryViewModel
+import com.islamsenegal.ui.screens.writtenfatawa.WrittenFatwaListItem
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.launch
@@ -67,6 +79,7 @@ fun FavoritesScreen(
     onPlaylistClick: (Int) -> Unit,
     onHistoryClick: () -> Unit,
     onDownloadsClick: () -> Unit,
+    onWrittenFatwaClick: (Int) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: FavoritesViewModel = koinViewModel(),
     playerController: AudioPlayerController = koinInject(),
@@ -114,6 +127,7 @@ fun FavoritesScreen(
                 onPlaylistClick = onPlaylistClick,
                 onHistoryClick = onHistoryClick,
                 onDownloadsClick = onDownloadsClick,
+                onWrittenFatwaClick = onWrittenFatwaClick,
             )
         }
     }
@@ -124,6 +138,7 @@ fun FavoritesTabContent(
     onPlaylistClick: (Int) -> Unit,
     onHistoryClick: () -> Unit,
     onDownloadsClick: () -> Unit,
+    onWrittenFatwaClick: (Int) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: FavoritesViewModel = koinViewModel(),
     playerController: AudioPlayerController = koinInject(),
@@ -136,13 +151,92 @@ fun FavoritesTabContent(
         onPlaylistClick = onPlaylistClick,
         onHistoryClick = onHistoryClick,
         onDownloadsClick = onDownloadsClick,
+        onWrittenFatwaClick = onWrittenFatwaClick,
         modifier = modifier,
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun FavoritesContent(
+    viewModel: FavoritesViewModel,
+    playerController: AudioPlayerController,
+    downloadRepository: DownloadRepository,
+    onPlaylistClick: (Int) -> Unit,
+    onHistoryClick: () -> Unit,
+    onDownloadsClick: () -> Unit,
+    onWrittenFatwaClick: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    var kind by rememberSaveable { mutableStateOf(ContentKind.Audio) }
+    Column(modifier.fillMaxSize()) {
+        ContentKindSwitch(selected = kind, onSelect = { kind = it })
+        when (kind) {
+            ContentKind.Audio ->
+                AudioLibrary(
+                    viewModel,
+                    playerController,
+                    downloadRepository,
+                    onPlaylistClick,
+                    onHistoryClick,
+                    onDownloadsClick,
+                    Modifier.weight(1f),
+                )
+            ContentKind.Written -> WrittenFavorites(viewModel, onWrittenFatwaClick, Modifier.weight(1f))
+        }
+    }
+}
+
+/** Written favourites, removed by swipe or by the heart exactly as audio favourites are. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun WrittenFavorites(
+    viewModel: FavoritesViewModel,
+    onWrittenFatwaClick: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val fatawa by viewModel.writtenFatawa.collectAsState()
+    if (fatawa.isEmpty()) {
+        ErrorView(
+            message = Res.string.written_favorites_empty,
+            icon = Icons.Outlined.Description,
+            hint = stringResource(Res.string.written_favorites_hint),
+            modifier = modifier,
+        )
+        return
+    }
+    LazyColumn(modifier = modifier.contentWidth()) {
+        items(fatawa, key = { "written-${it.id}" }) { fatwa ->
+            val dismissState = rememberSwipeToDismissBoxState()
+            if (dismissState.currentValue == SwipeToDismissBoxValue.EndToStart) {
+                LaunchedEffect(Unit) { viewModel.removeWrittenFatwa(fatwa.id) }
+            }
+            SwipeToDismissBox(
+                state = dismissState,
+                backgroundContent = {},
+                enableDismissFromStartToEnd = false,
+                enableDismissFromEndToStart = true,
+            ) {
+                WrittenFatwaListItem(
+                    fatwa = fatwa,
+                    onClick = { onWrittenFatwaClick(fatwa.id) },
+                    trailing = {
+                        IconButton(onClick = { viewModel.removeWrittenFatwa(fatwa.id) }) {
+                            Icon(
+                                Icons.Filled.Favorite,
+                                contentDescription = stringResource(Res.string.remove_from_favorites),
+                                tint = MaterialTheme.colorScheme.primary,
+                            )
+                        }
+                    },
+                )
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun AudioLibrary(
     viewModel: FavoritesViewModel,
     playerController: AudioPlayerController,
     downloadRepository: DownloadRepository,

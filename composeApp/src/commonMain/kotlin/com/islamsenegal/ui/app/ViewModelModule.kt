@@ -12,6 +12,9 @@ import com.islamsenegal.ui.screens.postdetail.PostDetailViewModel
 import com.islamsenegal.ui.screens.postlist.PostListViewModel
 import com.islamsenegal.ui.screens.quran.QuranListViewModel
 import com.islamsenegal.ui.screens.search.SearchViewModel
+import com.islamsenegal.ui.screens.writtenfatawa.WrittenFatawaHomeViewModel
+import com.islamsenegal.ui.screens.writtenfatawa.WrittenFatwaThemeViewModel
+import com.islamsenegal.ui.screens.writtenfatawa.WrittenFatwaViewModel
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 
@@ -25,8 +28,11 @@ val viewModelModule =
         viewModel { FatawaListViewModel(get()) }
         viewModel { params -> FatawaDetailsViewModel(params.get(), get(), get()) }
         viewModel { params -> PostDetailViewModel(params.get(), get(), get()) }
-        viewModel { FavoritesViewModel(get(), get()) }
         viewModel { HistoryViewModel(get(), get()) }
         viewModel { DownloadsViewModel(get(), get()) }
-        viewModel { SearchViewModel(get(), get()) }
+        viewModel { SearchViewModel(get(), get(), get()) }
+        viewModel { WrittenFatawaHomeViewModel(get()) }
+        viewModel { params -> WrittenFatwaThemeViewModel(params.get(), get()) }
+        viewModel { params -> WrittenFatwaViewModel(params.get(), get(), get()) }
+        viewModel { FavoritesViewModel(get(), get(), get()) }
     }

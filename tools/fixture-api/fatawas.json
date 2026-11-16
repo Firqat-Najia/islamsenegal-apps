@@ -1,0 +1,338 @@
+{
+ "themes": [
+  {
+   "name": "Adhan et acte de prière",
+   "slug": "adhan-et-acte-de-priere",
+   "parent": null
+  },
+  {
+   "name": "Le Jeûne",
+   "slug": "le-jeune",
+   "parent": null
+  },
+  {
+   "name": "Zakat et dons charitables",
+   "slug": "zakat-et-dons-charitables",
+   "parent": null
+  },
+  {
+   "name": "Famille : mariage, divorce, héritage",
+   "slug": "famille-mariage-divorce-heritage",
+   "parent": null
+  },
+  {
+   "name": "Pureté rituelle (Tahara)",
+   "slug": "purete-rituelle-tahara",
+   "parent": null
+  },
+  {
+   "name": "Transactions et baux",
+   "slug": "transactions-et-baux",
+   "parent": null
+  },
+  {
+   "name": "Witr et Qunut",
+   "slug": "witr-et-qunut",
+   "parent": "adhan-et-acte-de-priere"
+  }
+ ],
+ "questions": [
+  {
+   "id": 86,
+   "title": "Utiliser les sandales d'autrui sans autorisation",
+   "question": "Un fidèle se trouvant dans la Mosquée du Prophète (ﷺ) demande : lorsque j'ai besoin de me rendre aux sanitaires, je prends des sandales disposées à l'extérieur de la mosquée et je laisse les miennes à l'intérieur de celle-ci. Est-il permis d'utiliser ces sandales sans l'autorisation préalable de leurs propriétaires ?",
+   "answer": "<div>Si ces sandales font partie de ce que les gens ont coutume d'utiliser pour accomplir leurs ablutions avant de les remettre à leur place respective, il n'y a pas de grief à s'en servir puis à les restituer.<br><br></div><div>C'est d'ailleurs le statut de la majeure partie des chaussures disposées devant les portes des deux Saintes Mosquées (al-Haramayn), dont un grand nombre n'appartient à aucun propriétaire identifié.<br><br></div><div>En revanche, s'il existe un indice tangible (Qarinah) démontrant que ces sandales sont la propriété privée de quelqu'un qui y prête une attention particulière, il devient strictement interdit de les utiliser sans l'autorisation de leur propriétaire. C'est le cas, par exemple, si elles sont rangées dans un sac personnel ou disposées avec soin sur les étagères prévues à cet effet.</div>",
+   "reference": "<div>Question numéro 751 du livre Fatawa de Dr Ahmad Lo</div>",
+   "theme": "transactions-et-baux",
+   "publishedAt": "2026-09-24T18:51:21+00:00"
+  },
+  {
+   "id": 85,
+   "title": "Rapports conjugaux pendant le tour d'une coépouse",
+   "question": "Une épouse doit-elle refuser d'avoir des rapports avec son mari si celui-ci vient à elle durant le tour de rôle (Nawba) d’une autre épouse ?",
+   "answer": "<div>Louange à Allah (ﷻ).<br><br></div><div>Le principe de base est l'interdiction d'avoir des rapports avec une épouse durant le tour de rôle d’une autre, sauf dans des cas exceptionnels, dont les plus notables sont :<br><br></div><div>Le consentement : Que l'épouse dont c'est le tour autorise son mari à le faire. À titre d'exemple, Sawda bint Zam'a (ra) fit don de son tour à 'Aïcha (ra), ce que le Prophète (ﷺ) accepta.<br><br></div><div>L'empêchement de l'autre épouse : Si l'épouse dont c'est le tour est en voyage, malade, en période de menstrues, ou présente toute autre excuse similaire. Il lui est alors permis de se rendre chez l'autre s'il y est contraint, afin de satisfaire son désir de manière licite (Halal) plutôt qu'illicite. Cependant, il devra compenser (Qadâ') ces jours à l'épouse lésée après la disparition de son empêchement si elle le réclame, sauf s'il s'agissait d’un voyage qu’il n'avait pas autorisé.<br><br></div><div><strong>La capacité globale : S'il possède la capacité de visiter l'ensemble de ses épouses en une seule nuit ; cela est permis sans considération du tour de rôle habituel.</strong><br><br></div><div>En dehors de ces cas, s'il vient à elle en dehors de son tour par injustice envers la co-épouse (Darrat) ou pour lui nuire, l'épouse sollicitée a l'obligation de se refuser à lui afin de le réprimander contre cet acte blâmable (Munkar), à moins qu'elle ne sache que l'abandon de sa co-épouse par le mari est justifié par un droit légitime.<br><br></div><div>Il est possible de consulter la fatwa n°215 pour plus de détails.<br><br></div><div>Et Allah (ﷻ) sait mieux, et s'en remettre à Lui est plus sûr.</div>",
+   "reference": "<div>Question numéro 259 du livre Fatawa de Dr Ahmad Lo</div>",
+   "theme": "famille-mariage-divorce-heritage",
+   "publishedAt": "2026-09-24T18:51:21+00:00"
+  },
+  {
+   "id": 82,
+   "title": "Entretien inégal entre deux épouses",
+   "question": "Quel est le jugement concernant celui qui assume la charge de l'une de ses deux épouses, mais confie la responsabilité de la seconde à son propre père, tout en notant une insuffisance dans la pension alimentaire ?",
+   "answer": "<div>Louange à Allah (ﷻ).<br><br></div><div>La Nafaqat (Maintenance financière et matérielle) d’un fils incombe à son père tant que l'enfant est petit et n'a pas atteint la puberté, ou s'il est incapable de travailler en raison d’un handicap l'en empêchant, et ce, selon les capacités du père.<br><br></div><div>L'Imam Mâlik a rapporté dans Al-Muwatta :<br><br></div><div>« Yûnus m'a informé qu’il a interrogé Rabî'a concernant le père : doit-il garantir la subsistance de son enfant et jusqu'à quand ? Il répondit : “Il garantit celle de son fils jusqu'à ce qu’il soit pubère, et celle de sa fille jusqu'à ce qu'elle soit mariée.” »<br><br></div><div>Le Cheikh Sâlih Al-Fawzân — qu'Allah le préserve — a déclaré :<br><br></div><div>« Le droit du fils sur son père s'arrête dès qu’il peut se passer de lui, lorsqu'il grandit et devient capable de subvenir lui-même à ses besoins par son propre gain. À ce moment, le droit à la maintenance par le père prend fin. En revanche, tant qu’il est petit, ou même grand mais incapable de subvenir à ses besoins ou de travailler, le père conserve l'obligation de dépenser pour lui jusqu'à ce qu’il soit autonome, et ce, en vertu du lien de parenté. » (Al-Muntaqâ min Fatâwâ al-Cheikh al-Fawzân).<br><br></div><div>En conséquence, il incombe au frère mentionné de craindre Allah (ﷻ) et de pratiquer l'équité ('Adl) entre ses deux épouses. <strong>Il ne doit pas se reposer sur son père pour la dépense de sa seconde épouse, tant qu’il est lui-même capable de travailler et qu’il a eu la capacité de contracter un second mariage.</strong><br><br></div><div>Et Allah (ﷻ) sait mieux, et s’en remettre à Lui est plus sûr.</div>",
+   "reference": "<div>Question numéro 255 du livre Fatawa de Dr Ahmad Lo</div>",
+   "theme": "famille-mariage-divorce-heritage",
+   "publishedAt": "2026-09-24T18:51:21+00:00"
+  },
+  {
+   "id": 80,
+   "title": "Trouver de l'eau pendant une prière commencée avec Tayammum",
+   "question": "Quel est le jugement concernant celui qui trouve de l'eau alors qu’il a déjà commencé sa prière après avoir eu recours au Tayammum (Ablution sèche) ?",
+   "answer": "<div>Louange à Allah, et que Son aide soit sollicitée.<br><br></div><div>Les savants ont émis deux avis concernant celui qui a pratiqué le Tayammum, est entré en prière, puis a trouvé de l'eau durant celle-ci :<br><br></div><div><strong>Le premier avis : Il doit interrompre sa prière, se purifier avec l'eau, puis recommencer sa prière.</strong> C'est la position des écoles Hanafite et Hanbalite, l’avis choisi par Al-Muzanî et Ibn Surayj parmi les Chafiites, Ibn Hazm le Zahirite — c'est d'ailleurs l'une des rares questions où il contredit Dâwûd al-Zâhirî —, Ibn Rushd le petit-fils (Al-Hafîd) parmi les Malikites, et Ibn ‘Uthaymîn parmi les contemporains.<br><br></div><div>Leurs arguments reposent sur la parole du Très-Haut : « ...et que vous ne trouviez pas d'eau, alors recourez à une terre pure... » (An-Nisâ' : 43). Leur raisonnement est que, dès lors que l'eau est trouvée, le statut légal du Tayammum devient caduc. Si le Tayammum s'annule, la prière [qui repose sur lui] s'annule également.<br><br></div><div>En effet, la règle jurisprudentielle (Al-Qâ‘ida al-Fiqhiyya) stipule : « Tout ce qui annule le Tayammum avant la prière l'annule également pendant la prière, à l'instar de l'impureté rituelle (Al-Hadath). »<br><br></div><div>Le second avis : Celui qui trouve de l'eau pendant sa prière doit la mener à son terme, et il n'a aucune obligation supplémentaire. C'est le dogme officiel des écoles Malikite et Chafiite, une version rapportée de l'Imam Ahmad, l’avis d'Abû Thawr et de Dâwûd al-Zâhirî, ainsi que le choix d'Ibn al-Mundhir et d'At-Tabarî.<br><br></div><div>Ils s'appuient également sur le verset : « ...et que vous ne trouviez pas d'eau, alors recourez à une terre pure... ».<br><br></div><div>Leur raisonnement est que l'ordre de recourir au Tayammum a été donné alors que l'eau était absente. Puisque le moment de cet ordre se situait avant la prière, le moment de l'ordre d'utiliser l'eau doit également se situer avant la prière. Une fois que le fidèle est entré en prière, l'exigence de chercher de l'eau tombe, car il est désormais occupé par l'acte qu’il a reçu l'ordre d'accomplir.<br><br></div><div>Conclusion du Cheikh : Ces deux avis sont extrêmement solides. Toutefois, la voie de la précaution (Al-Ahwat) consiste à interrompre la prière pour se purifier avec l'eau puis à la recommencer, si le temps de la prière le permet encore. C'est d'ailleurs l'une des questions où l'école malikite a contredit son principe fondamental habituel de précaution (Al-Ihtiyât), ce qui est également un fait rare.<br><br></div><div>Et Allah (ﷻ) sait mieux, et s'en remettre à Lui est plus sûr.</div>",
+   "reference": "<div>Question numéro 203 du livre Fatawa de Dr Ahmad Lo</div>",
+   "theme": "purete-rituelle-tahara",
+   "publishedAt": "2026-09-24T18:51:21+00:00"
+  },
+  {
+   "id": 79,
+   "title": "Statut de l'épouse violée et de son enfant",
+   "question": "Quel est le statut de l'épouse ayant subi un viol (Mughtasaba) et quel est le statut de l'enfant qu'elle a mis au monde par la suite ?",
+   "answer": "<div>Louange à Allah.<br><br></div><div>Pour la femme victime de viol alors qu'elle est sous les liens du mariage, son enfant est affilié à son mari, conformément à la parole du Prophète (ﷺ) :<br><br></div><div>« L'enfant appartient au lit conjugal (Al-Firâsh), et pour le fornicateur, la pierre (Al-Hajar). » (Rapporté par Muslim et d'autres).<br><br></div><div>Ce Hadith démontre que si une femme dispose d’un lit légal (un mariage valide) et qu'un acte sexuel illicite survient, l'enfant est attribué au propriétaire du lit légal (le mari). L'existence de l'acte illicite n'empêche pas l'affiliation de l'enfant à son père [légal]. Il indique également que le fornicateur (Al-'Âhir) n'a aucun droit sur l'enfant et mérite la lapidation (ou la privation totale).<br><br></div><div>Quant au mari, il a le choix : s'il le souhaite, il peut la garder à ses côtés, et s'il le souhaite, il peut s'en séparer. <strong>Toutefois, il convient de s'assurer de la réalité des faits pour distinguer s'il s'agit d’un viol subit ou d’un acte délibéré.</strong> Dans le premier cas (le viol), il est obligatoire de traiter l'épouse avec sagesse et de prendre en compte son état psychologique, particulièrement s'il s'agit d’une femme pieuse et dévouée. Lui imposer le divorce en plus de la souffrance qu'elle endure déjà mènerait à une situation dont les conséquences désastreuses sont indescriptibles.<br><br></div><div>Et Allah (ﷻ) sait mieux, et s'en remettre à Lui est plus sûr.</div>",
+   "reference": "<div>Question numéro 202 du livre Fatawa de Dr Ahmad Lo</div>",
+   "theme": "famille-mariage-divorce-heritage",
+   "publishedAt": "2026-09-24T18:51:21+00:00"
+  },
+  {
+   "id": 78,
+   "title": "Enseigner le Coran à une femme en période de menstrues",
+   "question": "Quel est le jugement concernant l'enseignement du Coran à une femme en état de menstrues (Hâ'id) à son domicile ?",
+   "answer": "<div>Louange à Allah. Cette question comporte deux volets :<br><br></div><div>Premier volet : La lecture du Coran par la femme menstruue.<br><br></div><div>La lecture du Coran par la femme en état de menstrues est autorisée selon l’avis prépondérant (Ar-Râjih) des gens de science, particulièrement si elle en a le besoin par crainte de l'oubli, pour une révision en vue d’un examen ou pour la recherche d’une guérison (Istishfâ’). La condition est de ne pas toucher directement le Mushaf (l'exemplaire physique du Coran en arabe). <strong>Si elle doit impérativement lire à partir du Mushaf, elle doit utiliser un Hâ'il (un écran ou une barrière), tel qu'un morceau de tissu propre, un mouchoir, des gants ou tout autre objet similaire.</strong><br><br></div><div>Cheikh al-Islâm Ibn Taymiyya (rahimahullâh) a déclaré : « Il est connu que les femmes avaient leurs menstrues à l'époque du Messager d'Allah (ﷺ), et il ne leur interdisait pas la lecture du Coran, tout comme il ne leur interdisait pas le Dhikr (le rappel) ou l'invocation. Au contraire, il a ordonné aux femmes menstruues de sortir le jour de l'Aïd afin qu'elles proclament la grandeur d'Allah (Takbîr) avec les musulmans. » (Extrait de Majmû‘ al-Fatâwâ).<br><br></div><div>Les savants du Comité Permanent pour l'Ifta ont également affirmé : « Il est permis à la femme menstruue de lire de mémoire sans toucher directement le Mushaf lorsqu'elle a besoin de lire pour ne pas oublier. » (Extrait des Fatâwâ de la Commission Permanente).<br><br></div><div>Second volet : L'enseignement à une femme étrangère (Ajnabiyya) à son domicile.<br><br></div><div>Concernant la meilleure méthode pour enseigner à une femme chez elle, il est impératif de respecter les normes légales (Dawabit Char'iyya) : le port du vêtement légiféré complet (Hijab), l'absence de Khalwa (seclusion entre un homme et une femme étrangers) et l'absence de mixité (Mukhâlata). S'il se trouve parmi ses Mahârim (proches parents masculins interdits au mariage) quelqu'un capable de l'enseigner, alors cela devient l'obligation ou la priorité.<br><br></div><div>Et Allah (ﷻ) sait mieux, et s'en remettre à Lui est plus sûr.</div>",
+   "reference": "<div>Question numéro 201 du livre Fatawa de Dr Ahmad Lo</div>",
+   "theme": "purete-rituelle-tahara",
+   "publishedAt": "2026-09-24T18:51:21+00:00"
+  },
+  {
+   "id": 77,
+   "title": "Réciter une partie de verset aprés la fatiha pendant la prière",
+   "question": "Est-il valide de lire seulement une partie d’un verset après la sourate Al-Fatiha (L'Ouverture) lors de la prière ?",
+   "answer": "<div>Louange à Allah.<br><br></div><div>Il est recommandé (Mustahabb) de lire une sourate après la Fatiha. L'Imam An-Nawawi a déclaré : « Cela fait l'objet d’un consensus (Ijma') pour la prière de l'aube (Subh), celle du vendredi et les deux premières unités (Rak'a) de toutes les autres prières. Le Cadi 'Iyad — qu'Allah lui fasse miséricorde — a rapporté de certains compagnons de l'Imam Malik l'obligation de cette lecture, mais c'est un avis marginal et rejeté. » (Fin de citation, Sharh Muslim).<br><br></div><div>Le minimum suffisant est la lecture d’un verset complet. L'Imam Ahmad — qu'Allah lui fasse miséricorde — recommandait que ce verset soit long, à l'instar du verset de la Dette (Ayat al-Dayn) ou du verset du Trône (Ayat al-Kursi). (Cité dans Sharh al-Muntaha).<br><br></div><div><strong>Cependant, si le fidèle se contente d’un seul verset, il convient que celui-ci exprime un sens complet ou une règle juridique par lui-même.</strong> Al-Buhuti — qu'Allah lui fasse miséricorde — a dit dans Kashshaf al-Qina' : « Il apparaît qu'un verset ne suffit pas s'il n’est pas indépendant par son sens ou par une règle, comme par exemple : {Puis il a regardé} ou {Toutes deux d’un vert sombre}. »<br><br></div><div>Quant au fait de se limiter à un fragment de verset (une partie d’un seul verset), le consensus s'y oppose. Personne parmi ceux dont l’avis fait autorité n'a soutenu cette possibilité. Un tel acte s'apparente davantage à la dérision (Tala'ub) qu'à l'accomplissement d’une adoration aussi majestueuse que la prière.<br><br></div><div>Et Allah (ﷻ) sait mieux, et s'en remettre à Lui est plus sûr.</div>",
+   "reference": "<div>Question numéro 200 du livre Fatawa de Dr Ahmad Lo</div>",
+   "theme": "adhan-et-acte-de-priere",
+   "publishedAt": "2026-09-24T18:51:21+00:00"
+  },
+  {
+   "id": 74,
+   "title": "La grève au travail",
+   "question": "Quel est le jugement concernant la grève au travail ?",
+   "answer": "<div>Louange à Allah.<br><br></div><div>Le Très-Haut a dit : « Ô vous qui avez cru ! Remplissez fidèlement vos engagements (Al-'Uqûd) ». Ce discours s'adresse aux deux parties contractantes de manière égale : l'employé et l'employeur.<br><br></div><div>La grève (Al-Idrâb) se définit comme l'interruption par le travailleur de l'exécution de sa tâche en raison d’un préjudice subi du fait de la négligence de l'employeur.<br><br></div><div>Dès lors que les lois régissant le travail reconnaissent la grève comme un moyen de remédier aux litiges professionnels, celle-ci est considérée comme légitime. Ainsi, aucun péché ne repose sur les grévistes si l'organisme employeur subit un dommage. De plus, cet organisme n'a pas le droit de déduire les salaires des grévistes pendant leur mouvement si la cause de leur abstention provient de l'employeur lui-même et non d'eux.<br><br></div><div><strong>Il est permis, par exemple, de cesser le travail en raison du non-paiement des émoluments et des salaires ; car l'employeur a rompu le contrat.</strong> Le travailleur est alors en droit de suspendre son activité jusqu'à ce que son dû lui soit versé. Le Prophète (ﷺ) a dit : « Donnez à l'employé son salaire avant que sa sueur ne sèche ».<br><br></div><div>Et Allah (ﷻ) sait mieux, et s'en remettre à Lui est plus sûr.</div>",
+   "reference": "<div>Question numéro 197 du livre Fatawa de Dr Ahmad Lo</div>",
+   "theme": "transactions-et-baux",
+   "publishedAt": "2026-09-24T18:51:21+00:00"
+  },
+  {
+   "id": 73,
+   "title": "Porter des écouteurs pendant la prière",
+   "question": "Quel est le jugement concernant le fait de porter des écouteurs dans les oreilles pendant la prière pour écouter le Coran ou de la musique ?",
+   "answer": "<div>Il convient de distinguer deux situations :<br><br></div><div>Premièrement : Le port d'écouteurs pour écouter le Coran.<br><br></div><div>Le fidèle est enjoint de pratiquer le Tadabbur (Méditation profonde) sur ce qu’il récite, de faire preuve de présence de cœur pendant la lecture et de veiller à atteindre le Khushû’ (Humilité et concentration) autant que possible. Nul doute que répéter la récitation derrière un enregistrement ou des écouteurs contredit cet objectif.<br><br></div><div>Certains juristes ont d'ailleurs statué sur la nullité de la prière de celui qui se fait corriger ou guider (al-Fath) par une personne ne participant pas à sa prière, car cela relève de l'enseignement et de l'apprentissage (Ta’lîm wa Ta’allum). C'est l’avis de l'école Hanafite. L'imam Al-Kâsânî a déclaré dans Badâ’i’ al-Sanâ’i’ :<br><br></div><div>« Si quelqu'un d'extérieur guide le prieur [dans sa récitation], deux cas se présentent : soit il s'agit d’un fidèle priant derrière lui, soit d’un autre. S'il s'agit d’un autre, la prière de celui qui est dirigé est annulée, que l'intervenant soit hors de la prière ou dans une autre prière. La prière de celui qui a guidé est également annulée s'il était lui-même en prière, car cela constitue un acte d'enseignement et d'apprentissage. En effet, lorsque le récitateur sollicite l'aide d’un tiers, c'est comme s'il disait : “Que vient-il après ce que j'ai lu ? Rappelle-le moi”, et celui qui l'aide est comme s'il disait : “Après avoir lu cela, prends ceci de moi”. S'il l'avait formulé ainsi explicitement, la nullité de la prière ne ferait aucun doute ; il en va de même ici. »<br><br></div><div>Bien que cet avis soit considéré comme Marjûh (Moins prépondérant/plus faible que l’avis majoritaire), il est préférable de sortir de la divergence entre les savants. <strong>Par conséquent, cet acte ne doit absolument pas être pratiqué.</strong> Le fidèle doit plutôt réciter ce qu’il connaît du Coran, et s'il a besoin de lire directement dans le Mushaf (Exemplaire physique du Coran), il n'y a pas de mal à cela.<br><br></div><div>Deuxièmement : Le port d'écouteurs pour écouter de la musique.<br><br></div><div>Il s'agit là d’un acte d’une grande gravité — nous demandons à Allah d'en préserver tout musulman. L'écoute de la musique fait partie des interdits (Muharramât). Il est inconcevable qu'un musulman atteigne un tel degré de déviance (Inhirâf) au point de s'adonner à l'illicite alors même qu’il est en train de prier. Si un tel acte se produit, il annule la prière car il contredit totalement ses finalités.<br><br></div><div>Et Allah (ﷻ) sait mieux, et s'en remettre à Lui est plus sûr.</div>",
+   "reference": "<div>Question numéro 196 du livre Fatawa de Dr Ahmad Lo</div>",
+   "theme": "adhan-et-acte-de-priere",
+   "publishedAt": "2026-09-24T18:51:21+00:00"
+  },
+  {
+   "id": 69,
+   "title": "Début de la viduité d'une femme en période de lochies",
+   "question": "Une femme a accouché de son enfant à l'hôpital, puis son mari est décédé alors qu'elle s'y trouvait encore en période de lochies (Nifâs). Quand commence sa période de viduité ('Idda) ? Est-ce au moment où elle apprend la nouvelle ou à sa sortie de l'hôpital, même si elle y séjourne un mois ?",
+   "answer": "<div>Louange à Allah.<br><br></div><div>La période de viduité consécutive au décès ('Idda al-Wafât) commence dès la mort du mari et la réception de l'information par l'épouse. <strong>Dès que la nouvelle lui parvient, elle doit débuter le deuil (Ihdâd - l'observation des restrictions liées au veuvage).</strong> Le fait qu'elle soit en période post-natale ne l'empêche nullement d'entamer sa période de viduité, qu'elle reste à l'hôpital pour une courte ou une longue durée.<br><br></div><div>Cela s'applique si l'accouchement a effectivement précédé le décès. En revanche, si c'était l'inverse (le mari décédant alors qu'elle était encore enceinte), sa période de viduité prendrait fin immédiatement au moment de l'accouchement.<br><br></div><div>Et Allah (ﷻ) sait mieux, et s'en remettre à Lui est plus sûr.</div>",
+   "reference": "<div>Question numéro 191 du livre Fatawa de Dr Ahmad Lo</div>",
+   "theme": "famille-mariage-divorce-heritage",
+   "publishedAt": "2026-09-24T18:51:21+00:00"
+  },
+  {
+   "id": 67,
+   "title": "Déduire une dette du calcul de la Zakat",
+   "question": "Un commerçant a contracté une dette dont le créancier n'a pas fixé de date de remboursement. Lorsqu'il calcule sa Zakat, ce commerçant doit-il inclure l'intégralité de ses avoirs (y compris le montant de la dette) ou doit-il déduire le montant de la dette avant de s'acquitter de la Zakat ?",
+   "answer": "<div>Louange à Allah. Cette question doit être examinée sous deux angles :<br><br></div><div>Premier angle : Comment le débiteur (Al-Madîn) s'acquitte-t-il de la Zakat ?<br><br></div><div>Le débiteur est celui qui a une dette à sa charge.<br><br></div><div><strong>Si l'échéance du remboursement est arrivée ou imminente, il doit d'abord rembourser sa dette, puis calculer la Zakat sur le reste de ses biens.</strong><br><br></div><div>Si l'échéance est lointaine (supérieure à un an), il doit calculer la Zakat sur l'intégralité de ses biens [sans déduire la dette].<br><br></div><div>Toutefois, il est préférable pour lui de s'acquitter de sa dette dès qu’il en a les moyens (Wafâ’), même si l'échéance n’est pas arrivée ou s'il n'y a pas de délai fixé.<br><br></div><div>Second angle : Comment le créancier (Al-Dâ’in) s'acquitte-t-il de la Zakat ?<br><br></div><div>Le créancier est celui à qui l'on doit de l'argent. Les dettes détenues sur autrui se divisent en trois catégories :<br><br></div><div>Les biens non soumis à la Zakat par nature : Comme les céréales [pour celui qui n’est pas le producteur]. La Zakat sur les récoltes ne s'impose qu'à celui qui a cultivé la terre.<br><br></div><div>Les dettes sur des biens soumis à la Zakat (Or, Argent, Monnaie) chez un débiteur solvable (Mûsir) : Dans ce cas, la Zakat incombe au créancier car il est le propriétaire réel du bien et dispose du pouvoir de le réclamer ou d'en faire remise. Il paie la Zakat chaque année avec ses autres biens s'il le souhaite, ou il attend de percevoir la dette pour payer rétroactivement la Zakat pour toutes les années écoulées.<br><br></div><div>Les dettes sur des biens soumis à la Zakat chez un débiteur insolvable (Mu‘sir) : L’avis correct est que la Zakat n’est pas obligatoire annuellement, car le créancier n'a pas le droit légal d'exiger le paiement en raison de l'insolvabilité. Cependant, lorsqu'il finit par récupérer son argent, il s'acquitte de la Zakat pour une seule année uniquement, même si la dette est restée impayée pendant plusieurs années.<br><br></div><div>Et Allah (ﷻ) sait mieux, et s'en remettre à Lui est plus sûr.</div>",
+   "reference": "<div>Question numéro 189 du livre Fatawa de Dr Ahmad Lo</div>",
+   "theme": "zakat-et-dons-charitables",
+   "publishedAt": "2026-09-24T18:51:21+00:00"
+  },
+  {
+   "id": 65,
+   "title": "Statut juridique du Ghusl du vendredi",
+   "question": "Quel est l’avis prépondérant concernant le statut du Ghusl (Grand lavage rituel) du vendredi : est-il obligatoire (Wâjib) ou simplement recommandé (Mustahabb) ? S'il est obligatoire, l'est-il seulement pour ceux qui sont tenus d'accomplir la prière du vendredi, ou s'impose-t-il à toute personne pubère, homme ou femme, voyageur ou résident ? Cette question m'a épuisé tant les preuves de chaque partie sont fortes.",
+   "answer": "<div>Les gens de science ont divergé sur le statut du Ghusl du vendredi : est-il une obligation dont l'abandon constitue un péché, ou une Sunna Muakkada (Tradition confirmée) par laquelle on recherche le mérite ?<br><br></div><div>Le premier avis : L'obligation.<br><br></div><div>C'est l’avis des Zâhirites (L'école littéraliste), rapporté également par Ibn al-Mundhir d'après Abû Hurayra (ra), et par al-Khattâbî d'après al-Hasan al-Basrî. C'est aussi une version rapportée de l'Imam Mâlik. Leurs preuves incluent :<br><br></div><div>Sa parole (ﷺ) : « Le lavage du vendredi est obligatoire pour toute personne pubère ». L'usage explicite du terme « obligatoire » (Wâjib) en fait un texte formel sur le jugement.<br><br></div><div>Sa parole (ﷺ) : « Que celui d'entre vous qui se rend au vendredi se lave » (Rapporté par al-Bukhârî et Muslim). L'impératif ici est la base de l'obligation. 'Umar ibn al-Khattâb (ra) s'en est d'ailleurs servi comme argument contre 'Uthmân (ra) lorsque ce dernier entra dans la mosquée alors que 'Umar faisait son sermon, n'ayant accompli que ses ablutions mineures (Wudû'). 'Umar lui rappela alors l'ordre prophétique.<br><br></div><div>Le second avis : L’avis de la majorité (Jumhûr).<br><br></div><div>Ils considèrent que c'est une Sunna Muakkada. Ils s'appuient sur :<br><br></div><div>Sa parole (ﷺ) : « Quiconque fait ses ablutions le vendredi, c’est une bonne chose, mais quiconque fait le grand lavage, le grand lavage est meilleur ». (Rapporté par at-Tirmidhî et d'autres ; jugé bon par plusieurs imams). Ils soutiennent que ce hadith détourne l'obligation vers la recommandation.<br><br></div><div>Le hadith d'Abû Hurayra (ra) dans Sahîh Muslim : « Quiconque fait ses ablutions de façon parfaite, puis se rend au vendredi... ses péchés seront pardonnés ». La mention du simple Wudû' ici montre que le Ghusl n’est pas une condition de validité ni une obligation absolue.<br><br></div><div>L’avis prépondérant (Ar-Râjih) :<br><br></div><div><strong>L’avis que l'on doit privilégier, si Allah le veut, consiste à concilier l'ensemble des textes en examinant la 'Illah (Cause légale) de cette prescription.</strong> Lorsque la cause est présente, le lavage devient obligatoire conformément aux textes impératifs ; lorsqu'elle est absente, il demeure une Sunna Muwakkada.<br><br></div><div>Cette cause est clarifiée par le hadith de 'Aïsha (ra) : « Les gens venaient au vendredi de leurs maisons et des hautes terres (Al-'Awâlî) vêtus de manteaux de laine ('Abâ'). Ils étaient couverts de poussière et dégageaient une odeur de sueur. Le Messager d'Allah (ﷺ) dit alors : “Si seulement vous vous purifiiez pour ce jour qui est le vôtre !” » (Al-Bukhârî et Muslim).<br><br></div><div>Il apparaît donc que la cause de l'obligation est l'émanation d'odeurs désagréables pouvant incommoder les autres fidèles. C'est la position choisie par Cheikh al-Islâm Ibn Taymiyya (rahimahullâh) qui affirme : « Le lavage du vendredi est obligatoire pour celui qui a une transpiration ou une odeur dont autrui pourrait souffrir ».<br><br></div><div>Et Allah (ﷻ) sait mieux, et s'en remettre à Lui est plus sûr.</div>",
+   "reference": "<div>Question numéro 187 du livre Fatawa de Dr Ahmad Lo</div>",
+   "theme": "adhan-et-acte-de-priere",
+   "publishedAt": "2026-09-24T18:51:21+00:00"
+  },
+  {
+   "id": 61,
+   "title": "Jeûne d'un enseignant résidant loin de son village",
+   "question": "Un enseignant a été affecté dans une région éloignée de son village, où il passe les mois de l'année scolaire. Il demande : lui est-il permis de rompre le jeûne [de Ramadan] au motif qu’il est un voyageur (Musafir) ?\n\nÉclairez-nous, qu'Allah vous bénisse.",
+   "answer": "<div>Louange à Allah.<br><br></div><div><strong>Tant qu’il est considéré comme un voyageur selon l'usage coutumier (‘Urf), il lui est permis de rompre le jeûne.</strong> Cependant, jeûner est préférable pour lui tant qu’il est installé de manière stable dans son lieu d'affectation, conformément à la parole d'Allah (ﷻ) : « [...] Et que vous jeûniez est mieux pour vous » (Al-Baqarah : 184).<br><br></div><div>En effet, s'il rompt le jeûne, il s'imposera la fatigue du rattrapage (Qadâ’) ultérieur à un moment où il sera seul à jeûner, ce qui est plus éprouvant pour l'âme.<br><br></div><div>Et Allah (ﷻ) sait mieux, et s'en remettre à Lui est plus sûr.</div>",
+   "reference": "<div>Question numéro 122 du livre Fatawa de Dr Ahmad Lo</div>",
+   "theme": "le-jeune",
+   "publishedAt": "2026-09-24T18:51:21+00:00"
+  },
+  {
+   "id": 60,
+   "title": "Lecture électronique du Coran pendant les menstrues",
+   "question": "Est-il possible pour la femme en état de menstrues de lire le Coran via un support électronique ? Le support électronique est-il soumis aux mêmes règles que le Mushaf (exemplaire physique) ?",
+   "answer": "<div>Louange à Allah.<br><br></div><div><strong>Il est permis à la femme Hâ'id (Femme en état de menstrues) de lire le Coran à partir de la mémoire d’un ordinateur portable ou d’un téléphone mobile ; car le fait de toucher l'appareil électronique n’est pas considéré comme un contact avec le Mushaf (Exemplaire physique du Coran).</strong><br><br></div><div>L'appareil électronique ne possède pas le statut juridique du Mushaf. Ses lettres sont visibles mais ne peuvent être touchées [directement] et n'ont pas de substance matérielle [palpable sur l'écran]. C'est pour cette raison que les savants ont autorisé l'entrée aux lieux d'aisance avec un téléphone contenant le Coran.<br><br></div><div>Et Allah (ﷻ) sait mieux, et s'en remettre à Lui est plus sûr.</div>",
+   "reference": "<div>Question numéro 121 du livre Fatawa de Dr Ahmad Lo</div>",
+   "theme": "purete-rituelle-tahara",
+   "publishedAt": "2026-09-24T18:51:21+00:00"
+  },
+  {
+   "id": 59,
+   "title": "Transférer la Zakat al-Fitr vers un autre pays",
+   "question": "Est-il permis de transférer la Zakat al-Fitr (Aumône de rupture du jeûne) d’un pays à un autre sous prétexte qu’il n'y a personne pour l'accepter dans le pays [de résidence] ?",
+   "answer": "<div>Louange à Allah.<br><br></div><div>Le transfert de la Sadaqat al-Fitr vers une contrée autre que celle où réside le donateur est permis selon certains critères (Dawâbit) :<br><br></div><div>L'absence de bénéficiaires locaux : Qu'il ne se trouve pas de pauvres dans le pays où il réside, ou personne qui accepte de la recevoir.<br><br></div><div>La nécessité accrue : Que les habitants de l'autre pays soient dans un besoin plus extrême (Ashaddu fâqatan), à condition toutefois que le montant de la Zakat ne soit pas amputé par les frais de transfert.<br><br></div><div>Le respect des délais : Que l'arrivée de la Zakat ne soit pas retardée [au-delà du temps légal, à savoir la prière de l'Aïd] en raison de la distance entre le lieu d'expédition et le lieu de destination.<br><br></div><div>Et Allah (ﷻ) sait mieux, et s'en remettre à Lui est plus sûr.</div>",
+   "reference": "<div>Question numéro 120 du livre Fatawa de Dr Ahmad Lo</div>",
+   "theme": "zakat-et-dons-charitables",
+   "publishedAt": "2026-09-24T18:51:21+00:00"
+  },
+  {
+   "id": 58,
+   "title": "Verser la Zakat al-Fitr en argent",
+   "question": "Est-il permis de verser la Zakat al-Fitr (Aumône de rupture du jeûne) en argent liquide ? Éclairez-moi, qu'Allah vous bénisse.",
+   "answer": "<div>Louange à Allah.<br><br></div><div>Une réponse a déjà été apportée à cette question. <strong>L’avis prépondérant (Ar-Râjih) est qu’il est permis de s'acquitter de la Zakat al-Fitr en numéraire (Naqdan) en cas de besoin, et ce, afin de prendre en considération l'intérêt (Maslaha) du pauvre.</strong><br><br></div><div>Veuillez vous référer à la réponse détaillée à son emplacement initial.<br><br></div><div>Et Allah (ﷻ) sait mieux, et s'en remettre à Lui est plus sûr.</div>",
+   "reference": "<div>Question numéro 119 du livre Fatawa de Dr Ahmad Lo</div>",
+   "theme": "zakat-et-dons-charitables",
+   "publishedAt": "2026-09-24T18:51:21+00:00"
+  },
+  {
+   "id": 57,
+   "title": "Réciter uniquement Al-Ikhlas dans le Witr",
+   "question": "Est-il authentifié que le Prophète (ﷺ) se contentait de la sourate Al-Ikhlâs après la Fatiha dans la prière du Witr ?",
+   "answer": "<div>Louange à Allah.<br><br></div><div>At-Tirmidhi et Ibn Majah ont rapporté, selon un hadith de ‘Aïsha (ra), qu'elle a dit : « Le Messager d’Allah (ﷺ) lisait dans la première unité (Rak'a) : “Glorifie le nom de ton Seigneur, le Très-Haut” (Al-A'lâ), dans la deuxième : “Dis : Ô vous les infidèles” (Al-Kâfirûn), et dans la troisième : “Dis : Il est Allah, l'Unique” (Al-Ikhlâs) ainsi que les deux sourates protectrices (Al-Mu'awwidhatayn). » (Authentifié par Al-Albânî).<br><br></div><div>Ceci est la version la plus célèbre de sa pratique (ﷺ).<br><br></div><div>Malgré cela, les savants ne voient aucun inconvénient à ce que le fidèle lise uniquement la sourate Al-Ikhlâs dans la troisième unité du Witr, en se fondant sur le principe originel de la légitimité de la récitation [d’une partie du Coran] après la Fatiha dans chaque prière.<br><br></div><div>Et Allah (ﷻ) sait mieux, et s'en remettre à Lui est plus sûr.</div>",
+   "reference": "<div>Question numéro 118 du livre Fatawa de Dr Ahmad Lo</div>",
+   "theme": "witr-et-qunut",
+   "publishedAt": "2026-09-24T18:51:21+00:00"
+  },
+  {
+   "id": 56,
+   "title": "Authenticité du hadith sur les trois phases de Ramadan",
+   "question": "Paix et salutations à vous, éminent Cheikh. Quel est le degré d'authenticité du hadith : « Le début [du mois de Ramadan] est miséricorde, son milieu est pardon et sa fin est affranchissement du Feu » ?",
+   "answer": "<div>Louange à Allah.<br><br></div><div>Ce hadith est faible (Da’îf), il est même jugé dénoncé (Munkar), comme l'a établi l'érudit Al-Albânî (qu'Allah lui fasse miséricorde) dans son ouvrage Silsilat al-Ahâdîth al-Da’îfa wa al-Mawdû’a (La chaîne des hadiths faibles et inventés), sous le numéro 871.<br><br></div><div>Et Allah (ﷻ) sait mieux, et s'en remettre à Lui est plus sûr.</div>",
+   "reference": "<div>Question numéro 117 du livre Fatawa de Dr Ahmad Lo</div>",
+   "theme": "le-jeune",
+   "publishedAt": "2026-09-24T18:51:21+00:00"
+  },
+  {
+   "id": 55,
+   "title": "Pureté de l'urine du chien",
+   "question": "Je sollicite un éclaircissement sur les preuves avancées par ceux qui soutiennent la pureté (Tahara) de l'urine de chien.",
+   "answer": "<div>Louange à Allah.<br><br></div><div>Il est rapporté dans les deux recueils authentiques (Sahîhayn), d'après Ibn 'Umar (ra) : « Les chiens urinaient, allaient et venaient dans la mosquée à l'époque du Messager d'Allah (ﷺ), et ils [les Compagnons] ne pulvérisaient point d'eau sur cela. »<br><br></div><div>Ce Hadith constitue l'argument principal de ceux qui soutiennent la pureté de l'urine de chien. Ils y ajoutent le principe de « l'Innocence originelle » (Al-Barâ'a al-Asliyya) concernant la pureté des substances, tant qu'un texte ne vient pas établir son caractère impur.<br><br></div><div>Cependant, ils s'opposent en cela à l’avis de la majorité (Jumhûr) des savants. La preuve de la majorité repose sur le raisonnement par analogie (Qiyâs). Quant au Hadith mentionné, ils [la majorité] affirment qu’il ne constitue pas une preuve de pureté ; car la terre se purifie par le simple fait de sécher (Al-Jafâf) et par la disparition des traces de l'impureté sous l'effet du temps et des éléments.<br><br></div><div>Et Allah (ﷻ) sait mieux, et s'en remettre à Lui est plus sûr.</div>",
+   "reference": "<div>Question numéro 116 du livre Fatawa de Dr Ahmad Lo</div>",
+   "theme": "purete-rituelle-tahara",
+   "publishedAt": "2026-09-24T18:51:21+00:00"
+  },
+  {
+   "id": 53,
+   "title": "Qunut nocturne et levée des mains",
+   "question": "Est-il établi que le Qunût (invocation) de la prière du Tahajjud (prière de nuit) doive se faire chaque nuit ? Est-il également établi de lever les mains pendant le Qunût, tant pour l'Imam que pour les fidèles derrière lui ?",
+   "answer": "<div>Louange à Allah.<br><br></div><div>Il a déjà été clarifié dans la Fatwa n°458 que le Qunût est établi pour la prière du Witr. Or, le jugement relatif au Witr ne change pas, qu’il soit accompli immédiatement après la prière de l'Ischa ou durant le Tahajjud à la fin de la nuit.<br><br></div><div>Le Qunût dans le Witr est fermement établi d'après les grands Compagnons (ra), comme l'a rapporté Muhammad bin Nasr al-Marwazî (rahimahullâh) dans son ouvrage Qiyâm al-Layl wa Ramadân wa al-Witr :<br><br></div><div>D'après Al-Aswad : « J'ai accompagné 'Umar ibn al-Khattâb durant six mois, et il pratiquait le Qunût dans le Witr. »<br><br></div><div>'Abdullâh ibn Mas'ûd (ra) pratiquait le Qunût dans le Witr tout au long de l'année.<br><br></div><div>D'après 'Alî ibn Abî Tâlib (ra) : « Il pratiquait le Qunût durant tout le mois de Ramadan, ainsi qu'en dehors de Ramadan dans le Witr. »<br><br></div><div>Quant au fait de lever les mains (Raf' al-Yadayn), les savants ont deux avis à ce sujet :<br><br></div><div>L’avis de la majorité (Jumhûr) des juristes et des savants du Hadith : Il est recommandé (Sunna) de lever les mains durant l'invocation du Witr. Ils se basent sur l'analogie (Qiyâs) avec ce qui a été rapporté du Prophète (ﷺ) et de ses Compagnons (ra) concernant le lever des mains lors du Qunût al-Nawâzil (invocation lors des calamités). Parmi ces preuves, ce qu'a rapporté Al-Bayhaqî avec une bonne chaîne de transmission d'après Anas (ra) concernant le récit des lecteurs du Coran assassinés : « J'ai vu le Messager d'Allah (ﷺ), chaque fois qu’il priait la prière du matin (Al-Ghadât), lever les mains pour invoquer contre eux. »<br><br></div><div>Le lever des mains dans le Qunût est également établi d'après un groupe de Compagnons, comme mentionné par Al-Bukhârî dans son opuscule Juz' Raf' al-Yadayn concernant 'Umar ibn al-Khattâb, 'Abdullâh ibn Mas'ûd, Ibn 'Abbâs et Abû Mûsâ (ra). C'est aussi l’avis d'Abû Hanîfa (rahimahullâh).<br><br></div><div>L’avis d’un groupe de gens de science : Il n’est pas recommandé de lever les mains dans le Qunût. Cela est rapporté d'Az-Zuhri, d'Al-Awzâ'î, et c'est l’avis de l'école de Mâlik (rahimahumullâh).<br><br></div><div>Et Allah (ﷻ) sait mieux, et s'en remettre à Lui est plus sûr.</div>",
+   "reference": "<div>Question numéro 114 du livre Fatawa de Dr Ahmad Lo</div>",
+   "theme": "witr-et-qunut",
+   "publishedAt": "2026-09-24T18:51:21+00:00"
+  },
+  {
+   "id": 51,
+   "title": "Prêt usuraire pour financer un acte d'adoration",
+   "question": "Paix et bénédiction d'Allah soient sur vous. Qu'Allah vous bénisse, ô notre Cheikh. Quel est le jugement concernant le fait de contracter un prêt bancaire pour financer des actes d'adoration, comme l'achat de l'animal de sacrifice (Al-Udhiya), sachant que ces banques pratiquent l'usure (Ribâ) ? Par ailleurs, le surplus (intérêt) ajouté au capital déposé chez elles suggère-t-il que le propriétaire des fonds aide à l'usure, même s'il ne perçoit pas lui-même ce surplus ?",
+   "answer": "<div>Louange à Allah.<br><br></div><div>Il a déjà été mentionné que le prêt bancaire est illicite (Harâm) dès lors qu’il entraîne ce que l'on appelle un intérêt ; car cela constitue l'usure (Ribâ) elle-même. Si ce prêt est utilisé pour accomplir des actes cultuels, l'adoration n’est pas acceptée, car Allah est Pur (Tayyib) et n'accepte que ce qui est pur.<br><br></div><div>Quant à l'argent déposé à la banque, si un surplus y est ajouté par l'établissement, il s'agit d'usure (Ribâ), à moins que cela ne s'inscrive dans le cadre d’une Mudâraba (Contrat de commandite) ou d'autres transactions licites selon la Loi islamique. <strong>Toutefois, il n’est pas permis de laisser ce surplus à la banque ; il doit au contraire être prélevé et dépensé dans des œuvres d'intérêt général (Manfa’a ‘âmma).</strong><br><br></div><div>Il existe une recherche détaillée sur cette question sur le site drmalo.com, intitulée : « Lever le voile sur le jugement de la disposition de l'usure résultant des dépôts » (Kashf al-Qinâ’ ‘an hukm al-tasarruf bi-l-ribâ al-nâtij ‘an al-îdâ’).<br><br></div><div>Et Allah (ﷻ) sait mieux, et s'en remettre à Lui est plus sûr.</div>",
+   "reference": "<div>Question numéro 112 du livre Fatawa de Dr Ahmad Lo</div>",
+   "theme": "transactions-et-baux",
+   "publishedAt": "2026-09-24T18:51:21+00:00"
+  },
+  {
+   "id": 50,
+   "title": "Vendre de la fausse monnaie à une banque",
+   "question": "Un homme a pour activité de collecter des pièces de monnaie contrefaites ainsi que des billets de banque déchirés. Lorsqu'il en possède une quantité importante, il se rend à la banque pour les leur vendre. Bien que les agents sachent pertinemment qu’il s'agit de monnaies contrefaites n'ayant aucune valeur légale, ils les lui achètent tout de même. Quel est le jugement concernant l'argent qu’il perçoit de la banque en échange ?",
+   "answer": "<div>Louange à Allah.<br><br></div><div>Les responsables de la banque sont les plus experts concernant ces monnaies et ces billets. <strong>Si les acheteurs [la banque] estiment qu'ils peuvent tirer une utilité de ces objets — comme leur refonte (I’âdat siyâghatiha) pour en récupérer les métaux par exemple — alors il n'y a pas de mal à les vendre ou à les acheter.</strong><br><br></div><div>Et Allah (ﷻ) sait mieux, et s'en remettre à Lui est plus sûr.</div>",
+   "reference": "<div>Question numéro 111 du livre Fatawa de Dr Ahmad Lo</div>",
+   "theme": "transactions-et-baux",
+   "publishedAt": "2026-09-24T18:51:21+00:00"
+  },
+  {
+   "id": 47,
+   "title": "Zakat sur les noix de cajou",
+   "question": "La Zakat est-elle obligatoire sur les fruits de l'anacardier (noix de cajou) ? Si tel est le cas, quelles sont les modalités de son acquittement et quel est son seuil de prélèvement (Nisâb) ?",
+   "answer": "<div>Louange à Allah.<br><br></div><div>Allah (ﷻ) a dit :<br><br></div><div>« Ô vous qui avez cru ! Dépensez des meilleures choses que vous avez acquises, et des produits que Nous avons fait sortir de terre pour vous. » (Sourate Al-Baqarah 2 :267)<br><br></div><div>Ce noble verset prouve l'obligation de la Zakat sur tout ce que la terre produit. Concernant les modalités d'acquittement pour les noix de cajou et les produits similaires, cela s'effectue au poids :<br><br></div><div>Le Seuil (Nisâb) : Dès que la récolte atteint 600 kg, la Zakat devient obligatoire.<br><br></div><div>Le Taux :<br><br></div><div>On prélève le dixième (10 %) si la culture est irriguée naturellement par les eaux de pluie (sans frais).<br><br></div><div>On prélève le demi-dixième (5 %) si l'irrigation nécessite des efforts et des coûts financiers (pompage, main-d'œuvre, etc.).<br><br></div><div>Et Allah (ﷻ) sait mieux, et s'en remettre à Lui est plus sûr.</div>",
+   "reference": "<div>Question numéro 108 du livre Fatawa de Dr Ahmad Lo</div>",
+   "theme": "zakat-et-dons-charitables",
+   "publishedAt": "2026-09-24T18:51:21+00:00"
+  },
+  {
+   "id": 46,
+   "title": "Délaisser la prière en mosquée sans excuse",
+   "question": "Peut-on utiliser la parole du Prophète (que la paix et les bénédictions soient sur lui) : « La terre a été faite pour moi un lieu de prière (masjid) et un moyen de purification (ṭahūr). » (Rapporté par Al-Bukhari, hadith n°335) pour justifier de s'absenter de la Salat (Prière) dans les mosquées bâties, sans excuse légale ('udhr shar'ī) ?",
+   "answer": "<div>Louange à Allah.<br><br></div><div><strong>Il n’est pas permis de s'absenter de la prière en groupe (Salat al-Jama'ah) selon l’avis d’un certain nombre de savants, en se basant sur l'opinion qui soutient l'obligation (wujūb) d'assister à la prière en groupe.</strong> Et c'est là l’avis soutenu par la preuve (dalīl), à moins qu’il n'y ait une excuse légale ('udhr shar'ī). Si une excuse légale existe, alors c'est permis, sans divergence.<br><br></div><div>Et Allah est le plus Savant, et s'en remettre à Lui est le plus sûr.</div>",
+   "reference": "<div>Question numéro 107 du livre Fatawa de Dr Ahmad Lo</div>",
+   "theme": "adhan-et-acte-de-priere",
+   "publishedAt": "2026-09-24T18:51:21+00:00"
+  },
+  {
+   "id": 44,
+   "title": "Se parfumer pendant le jeûne de Ramadan",
+   "question": "Quel est le jugement concernant le fait de se parfumer pendant la journée de Ramadan ?",
+   "answer": "<div>Louange à Allah.<br><br></div><div>L'usage du parfum (Al-Tîb) durant la journée de Ramadan est autorisé. Personne [parmi les savants] n'a affirmé qu’il faisait partie des éléments annulant le jeûne.<br><br></div><div>Ibn Taymiyya déclare dans ses Fatâwâ : « Il n’y a pas de mal à ce que le jeûneur utilise des parfums ; car ils existaient à l'époque du Messager d'Allah (ﷺ) et il n'a été prouvé par aucune voie qu’il les ait interdits. Si le parfum rompait le jeûne, il l'aurait certes interdit. »<br><br></div><div>Et Allah (ﷻ) sait mieux ce qui est juste, et c'est vers Lui que se fera le retour.</div>",
+   "reference": "<div>Question numéro 105 du livre Fatawa de Dr Ahmad Lo</div>",
+   "theme": "le-jeune",
+   "publishedAt": "2026-09-24T18:51:21+00:00"
+  },
+  {
+   "id": 38,
+   "title": "Six jours de Chawwal avant le rattrapage de Ramadan",
+   "question": "Est-il permis de faire passer le jeûne des six jours de Chawwal avant le rattrapage (Qadâ’) des jours manqués de Ramadan ?",
+   "answer": "<div>Louange à Allah.<br><br></div><div>Il est valide de commencer par le jeûne des six jours de Chawwal avant d'effectuer le rattrapage de Ramadan selon l’avis de la majorité des savants (Jumhûr al-‘Ulamâ’). Cela est considéré comme permis sans caractère détestable selon certains, tandis que les écoles Malikite et Chafiite y voient une détestation (Karâha).<br><br></div><div><strong>L’avis prépondérant (Ar-Râjih) est que cela est permis sans détestation ; car le temps imparti pour le rattrapage est étendu (Muwassa’) et permet un report, alors que le jeûne des six jours de Chawwal est temporellement restreint au mois en cours : si ce mois s'achève, son mérite est perdu.</strong><br><br></div><div>Et Allah (ﷻ) sait mieux, et s'en remettre à Lui est plus sûr.</div>",
+   "reference": "<div>Question numéro 99 du livre Fatawa de Dr Ahmad Lo</div>",
+   "theme": "le-jeune",
+   "publishedAt": "2026-09-24T18:51:21+00:00"
+  },
+  {
+   "id": 35,
+   "title": "Interrompre une prière surérogatoire à l'Iqama",
+   "question": "Le questionneur demande : Doit-on interrompre une prière surérogatoire (Nâfila) lorsque l'appel immanent (Iqâma) de la prière obligatoire est lancé ?",
+   "answer": "<div>Muslim a rapporté dans son Sahîh, d'après Abû Hurayra (ra), que le Prophète (ﷺ) a dit : « Quand la prière est commencée (Iqâma), il n'y a plus de prière sinon la prière obligatoire. »<br><br></div><div><strong>Ce hadith indique que dès que l'on procède à l'annonce du début de la prière (Iqâma), il n’est permis à personne d'entamer une prière surérogatoire.</strong><br><br></div><div>Il a également été utilisé comme preuve pour signifier que celui qui est déjà engagé dans une prière surérogatoire au moment où l'appel est lancé doit l'interrompre.<br><br></div><div>L'imam al-Shawkânî a cité dans Nayl al-Awtâr les propos du Hâfidh al-‘Irâqî qui disait : « Sa parole “il n'y a plus de prière” peut s'interpréter de deux manières : soit qu’il ne faut pas entamer une prière à ce moment-là, soit qu’il ne faut plus s'occuper d’une prière même si elle a débuté avant l'appel. Dans ce second cas, le prieur l'interrompt pour obtenir le mérite du Takbîr d'ouverture (Takbîrat al-Ihrâm), ou alors la prière s'annule d'elle-même. Les deux sens sont possibles. »<br><br></div><div>Il est mentionné dans les fatwas du Comité Permanent (KSA) : « Oui, lorsque la prière obligatoire est annoncée par l'Iqâma, interromps la prière surérogatoire dans laquelle tu te trouves afin de rattraper le Takbîr d'ouverture avec l'imam, conformément à la parole authentique du Prophète (ﷺ) : “Quand la prière est commencée, il n'y a plus de prière sinon la prière obligatoire”. »<br><br></div><div>Et Allah (ﷻ) sait mieux, et s'en remettre à Lui est plus sûr.</div>",
+   "reference": "<div>Question numéro 36 du livre Fatawa de Dr Ahmad Lo</div>",
+   "theme": "adhan-et-acte-de-priere",
+   "publishedAt": "2026-09-24T18:51:21+00:00"
+  },
+  {
+   "id": 32,
+   "title": "Mains ou genoux en premier lors de la prosternation",
+   "question": "Quelle est la gestuelle correcte pour descendre en prosternation (Sujūd) : doit-on poser les mains d'abord ou les genoux d'abord ?",
+   "answer": "<div>Louange à Allah.<br><br></div><div>Premièrement : Cette question relève des points subsidiaires de la jurisprudence (Masâ’il al-Furū‘) pour lesquels la divergence n'implique ni l'annulation de la prière, ni une accusation d'innovation (Bid’a) envers l'un ou l'autre camp. La prière est valide selon les deux avis. Cheikh al-Islâm Ibn Taymiyya a précisé dans Majmū‘ al-Fatāwā : « Prier selon l'une ou l'autre modalité est permis par consensus des savants. Si le prieur le souhaite, il pose les genoux avant les mains, et s'il le souhaite, il pose les mains avant les genoux ; sa prière est valide dans les deux cas, bien qu'ils aient divergé sur ce qui est préférable. »<br><br></div><div><strong>Deuxièmement : Abū Hanīfa, Al-Shāfi‘ī et Ahmad (selon l'une de ses versions) ont estimé que le prieur doit poser les genoux avant les mains.</strong> Al-Tirmidhī a attribué cela à la majorité des savants en disant : « C’est ce qui est mis en pratique chez la plupart des gens de science. » Ils s'appuient sur le Hadith de Wā’il ibn Hujr (ra) qui rapporte avoir vu le Prophète (ﷺ) poser ses genoux avant ses mains.<br><br></div><div>(Note : Ce hadith est l'objet de critiques : Al-Bayhaqī et Al-Albānī l'ont jugé faible, tandis qu'Ibn al-Qayyim l'a authentifié).<br><br></div><div>Parmi les contemporains, les Cheikhs Bin Baz et Al-Uthaymīn ont opté pour cet avis.<br><br></div><div>Troisièmement : Mālik, Al-Awzā‘ī et les partisans du Hadith (As-hâb al-Hadīth) ont soutenu qu’il faut poser les mains avant les genoux. Ils s'appuient sur le Hadith d'Abū Hurayra (ra) où le Messager d'Allah (ﷺ) dit : « Lorsque l'un de vous se prosterne, qu’il ne s'accroupisse pas comme s'accroupit le chameau ; qu’il pose ses mains avant ses genoux. »<br><br></div><div>(Note : Al-Nawawī a jugé sa chaîne bonne et Al-Albānī l'a qualifiée de sahayh).<br><br></div><div>Abū Bakr ibn al-‘Arabī a précisé que cette modalité était la pratique des gens de Médine, ce qui lui donne une prépondérance.<br><br></div><div>Quatrièmement : En comparant les deux preuves, il apparaît que le Hadith d'Abū Hurayra est plus solide que celui de Wā’il, comme l'a souligné Al-Hāfidh Ibn Hajar.<br><br></div><div>Ibn al-Qayyim a déployé d'importants efforts pour soutenir l'inverse, arguant que le Hadith d'Abū Hurayra est « inversé » (Maqlūb) dans sa formulation finale, car selon lui, poser les mains en premier reviendrait précisément à imiter le chameau.<br><br></div><div>Commentaires du Cheikh sur l'analyse d'Ibn al-Qayyim :<br><br></div><div>1. La divergence avec le chameau s'opère bien en posant les mains d'abord, car le chameau pose en premier ses genoux (qui se situent anatomiquement sur ses pattes antérieures), comme précisé dans Lisān al-‘Arab.<br><br></div><div>2. Aucun critique avant Ibn al-Qayyim n'avait qualifié ce hadith d'inversé (Maqlūb). Une telle faille n'aurait pas échappé aux premiers grands critiques (selon le Cheikh Al-Khudayr).<br><br></div><div>3. Le « s'accroupir » interdit peut être compris comme le fait de descendre au sol avec fracas et brutalité (soulevant la poussière). Si le fidèle pose ses mains avec douceur avant ses genoux, il n'imite pas le chameau et se conforme à l'ordre prophétique.<br><br></div><div>Et Allah (ﷻ) sait mieux.</div>",
+   "reference": "<div>Question numéro 33 du livre Fatawa de Dr Ahmad Lo</div>",
+   "theme": "adhan-et-acte-de-priere",
+   "publishedAt": "2026-09-24T18:51:21+00:00"
+  },
+  {
+   "id": 31,
+   "title": "Ail, oignon et fréquentation de la mosquée",
+   "question": "Honorable Sheikh, notre père Abû Ibrâhîm Lo : Que la paix, la miséricorde et les bénédictions d'Allah soient sur vous.\n\nConcernant celui qui a mangé de l'oignon ou de l'ail peu de temps avant la prière, mais qui a utilisé un neutralisant d'odeur tel que du chewing-gum, un spray buccal ou certaines herbes comme le persil : lui est-il permis de se rendre à la mosquée et d'y prier ? Ou bien l'interdiction est-elle un acte purement dévotionnel (Ta'abbudî) à respecter même si l'odeur a disparu ?\n\nRépondez-nous, qu'Allah vous rende utile aux serviteurs et au pays par votre science.",
+   "answer": "<div>Son Éminence a répondu en ces termes :<br><br></div><div>La cause de l'interdiction d'entrer à la mosquée pour celui qui a consommé de l'ail ou de l'oignon est l'odeur nauséabonde présente dans sa bouche. Par conséquent, dès que l'odeur disparaît, la cause de l'interdiction disparaît également ; il peut alors entrer dans la mosquée sans que cela ne soit proscrit.<br><br></div><div>La preuve réside dans la parole du Prophète (ﷺ) : « Quiconque mange de cet arbre malodorant, qu’il ne s'approche pas de notre mosquée. Car les Anges sont indisposés par ce qui indispose les êtrès humains. » (Rapporté par Muslim).<br><br></div><div>L'usage du terme « malodorant » (Al-Muntina) constitue une explication par la description du caractère de la chose, explication qu’il (ﷺ) a ensuite clarifiée de manière explicite par sa parole : « Car les Anges... etc. ».<br><br></div><div>Or, il est une règle établie que « le jugement fondé sur une cause évolue avec celle-ci, tant dans sa présence que dans son absence » (Al-hukmu yadûru ma'a 'illatihi wujûdan wa 'adaman).<br><br></div><div>Et Allah (ﷻ) sait mieux ce qui est juste, et c'est vers Lui que se fera le retour.</div>",
+   "reference": "<div>Question numéro 32 du livre Fatawa de Dr Ahmad Lo</div>",
+   "theme": "adhan-et-acte-de-priere",
+   "publishedAt": "2026-09-24T18:51:21+00:00"
+  },
+  {
+   "id": 21,
+   "title": "Invocation funéraire pour une femme mariée",
+   "question": "Le questionneur demande : Convient-il de dire, lors de la prière funéraire pour une femme : « Et remplace-lui son époux par un époux meilleur que le sien » (wa abdil-hâ zawjan khayran min zawjihâ) ?",
+   "answer": "<div>Le Cheikh — qu'Allah le préserve — a répondu :<br><br></div><div>Les gens de science — qu'Allah leur fasse miséricorde — ont divergé sur la question de savoir si cette invocation s'applique à la femme ou si elle est spécifique à l'homme. Deux avis se distinguent :<br><br></div><div>Le premier avis : Cette invocation de substitution est spécifique à l'homme. On ne la dit pas pour une femme car, dans l'au-delà, si elle fait partie des gens du Paradis, elle appartiendra à son époux qu'elle avait ici-bas. (Voir : Sharh as-Suyûtî 'ala Sunan an-Nasâ'î).<br><br></div><div>Al-Mawwâq a dit : « S'il s'agit d’une femme, tu dis : “Ô Allah, c'est Ta servante”, puis tu poursuis en utilisant le féminin, sauf que tu ne dis pas : “remplace-lui son époux par un époux meilleur que le sien” ; car elle peut être l'épouse de son mari d'ici-bas dans l'au-delà. Les femmes du Paradis sont réservées à leurs époux et ne cherchent pas de substitut, alors que l'homme peut avoir plusieurs épouses au Paradis. » (Extrait de : At-Tâj wa al-Iklîl li Mukhtasar Khalîl). Une position similaire se trouve dans la Risâla d'Al-Qayrawânî.<br><br></div><div>Le second avis : Cette invocation de substitution est dite pour la femme comme elle est dite pour l'homme, en se basant sur la portée générale du Hadith : « [...] et un conjoint meilleur que son conjoint ». Le sens pour la femme est alors une substitution de qualités (Sifât) et non une substitution d'individu (Dhât). C'est donc une invocation pour qu'Allah transforme le caractère et les attributs de son époux vers ce qu’il y a de plus parfait, et non pour qu'elle change de mari.<br><br></div><div>Al-Ramlî a dit : « La logique veut que cela soit dit même si le défunt est une femme. Il est manifeste que le sens de la substitution concernant la famille et l'épouse désigne la substitution des attributs et non des personnes. » (Extrait de : Nihâyat al-Muhtâj).<br><br></div><div>Al-Haythamî a longuement analysé cette question dans Tuhfat al-Muhtâj et a privilégié cet avis. C'est également l’avis que le Cheikh Ibn 'Uthaymîn a jugé prépondérant dans Sharh al-Mumti'.<br><br></div><div>Conclusion du Cheikh : C'est cet avis qui est prépondérant (Ar-Râjih). En effet, tant qu’il est possible de maintenir le texte dans sa portée générale sans qu'aucune preuve spécifique ne vienne le restreindre, et que le sens demeure correct sous un certain angle, cela est préférable.<br><br></div><div>Et Allah (ﷻ) sait mieux, et c'est vers Lui que se fera le retour.</div>",
+   "reference": "<div>Question numéro 22 du livre Fatawa de Dr Ahmad Lo</div>",
+   "theme": "adhan-et-acte-de-priere",
+   "publishedAt": "2026-09-24T18:51:21+00:00"
+  },
+  {
+   "id": 15,
+   "title": "Rattrapage des prières surérogatoires",
+   "question": "Quel est le jugement concernant le rattrapage des prières surérogatoires (nawāfil) qui ont été manquées ?",
+   "answer": "<div>&nbsp;Les savants ont deux avis concernant le rattrapage des sunnahs régulières (al-sunan al-rātiba) :&nbsp;<br><br></div><ol><li><strong>Premier avis :</strong> Elles ne se rattrapent pas.&nbsp;</li></ol><div>C’est l’opinion de Abū Ḥanīfah et de Mālik, ainsi qu’une narration attribuée à Aḥmad.<br><br>2. <strong>Second avis :</strong> Elles se rattrapent. C'est l'avis de Al-Chafi'i et une autre version rapportée d'Ahmad.&nbsp;</div><div><br>L'avis prépondérant&nbsp; (ar-rājiḥ) selon les savants est qu’il est légiféré de rattraper les sunans rātibah si elles ont été manquées par une excuse légale, telles que le sommeil, l’oubli ou une occupation qui a empêché de les accomplir dans leurs temps.&nbsp;<br><br></div><div>Elles sont alors rattrapées, même durant les horaires où il est interdit de prier (awqāt an-nahy), selon l’avis prépondérant parmi les paroles des gens de science.&nbsp;<br><br></div><div><strong>&nbsp;Cela repose sur ce qu'ont rapporté Al-Bukhari et Muslim </strong>d'après Oumm Salama (qu'Allah soit satisfait d'elle) : Le Prophète ﷺ a accompli deux rak'ats après la prière de 'Asr. Elle l'interrogea à leur sujet, et il répondit :&nbsp;</div><blockquote>« Des gens de ‘Abd Al-Qays sont venus me voir et m’ont occupé, m’empêchant ainsi d’accomplir les deux rak'ats après le Dhuhr&nbsp; Ce sont donc ces deux là. »</blockquote><div><br></div><div>Et <strong>sur ce qu'a rapporté Ibn Majah</strong> d'après Qays ibn 'Amr qui a dit :&nbsp;<br>Le Prophète ﷺ a vu un homme prier deux rak'ats après la prière du Subh (Fajr). Le Prophète ﷺ lui dit alors :</div><blockquote>« La prière du Subh se fait-elle deux fois ? »</blockquote><div>L'homme lui répondit :&nbsp;</div><blockquote>« Je n'avais pas accompli les deux rak'ats qui la précèdent, je les ai donc priées maintenant. »</blockquote><div>Il dit :&nbsp;</div><blockquote>« Et le Prophète ﷺ garda le silence. »&nbsp;</blockquote><div>(Authentifié par Al-Albani dans Sahih Ibn Majah).</div><div><br></div><div>Et <strong>sur ce qu'a rapporté Al-Tirmidhi</strong> d'après 'Aïcha (qu'Allah soit satisfait d'elle) :</div><blockquote>« Lorsque le Prophète ﷺ ne priait pas les quatre rak'ats avant le Dhuhr, il les priait après celui-ci. »&nbsp;</blockquote><div>(Jugé bon par Al-Albani dans Sahih Al-Tirmidhi).<br><br>L'imam<strong> Al-Nawawi</strong> (qu'Allah lui fasse miséricorde) a dit dans Al-Majmou' :</div><blockquote>« La position correcte selon nous est qu'il est recommandé de rattraper les prières surérogatoires régulières (al-nawāfil al-rātiba). C'est également l'avis de Mouhammad, d'Al-Mouzani, et d'Ahmad selon une version rapportée de lui. Abu Hanifa, Malik, ainsi qu'Abu Youssouf selon la version la plus connue de leur part, ont quant à eux estimé qu'elles ne se rattrapent pas. Notre preuve repose sur ces hadiths authentiques. »</blockquote><div><br></div><div>C'est aussi l'avis qu'a choisi Sheikh al-Islam Ibn Taymiyya (qu'Allah lui fasse miséricorde) dans Majmou' al-Fatawa.<br><br></div><div>Et Allah est Le Plus Savant, et S'en remettre à Lui est plus sûr.</div>",
+   "reference": "<div>Question numéro 15 du livre Fatawa de Dr Ahmad Lo</div>",
+   "theme": "adhan-et-acte-de-priere",
+   "publishedAt": "2026-09-24T18:51:00+00:00"
+  },
+  {
+   "id": 14,
+   "title": "Décès avant le rattrapage des jours de jeûne",
+   "question": "Quel est le jugement concernant celui qui meurt alors qu’il lui reste des jours de jeûne à accomplir (Qāḍāʾ) ? Et que doit faire son tuteur (héritier) s’il ne connaît pas le nombre de jours ?",
+   "answer": "<div>Le Cheikh – qu’Allah le préserve – répond :</div><ul><li><strong>Maladie incurable</strong> :</li></ul><div>Si l’homme était malade d’une maladie dont on ne peut espérer la guérison, alors il n’a ni obligation de jeûner, ni obligation de rattraper les jours manqués (Qaḍāʾ). <strong>À la place, il doit nourrir un pauvre pour chaque jour (fidya) ; s’il l’a fait de son vivant, tant mieux, sinon ses héritiers doivent nourrir le pauvre pour lui.</strong><br><br></div><ul><li><strong>Maladie guérissable</strong> :</li></ul><div>Si sa maladie était de celles dont on espère la guérison, alors à cause de la maladie, il n’était pas obligé de jeûner durant le Ramadan, mais il <strong>devait rattraper ces jours plus tard</strong>.<br><br></div><div>Si, à cause de la continuité de la maladie jusqu’à sa mort, il n’a pas pu rattraper les jours, alors il n’y a rien à faire : ni jeûne, ni nourriture à donner pour lui, et ses héritiers ne doivent rien faire pour cela.<br><br></div><div><strong>Capacité de rattraper mais omission</strong> :<br><br></div><div>Si, toutefois, il avait la capacité de rattraper ces jours mais ne l’a pas fait, il est préférable (mustahabb) pour ses héritiers de jeûner pour lui le nombre de jours qu’il a manqués.<br><br></div><div>S’ils ne le font pas, ils doivent donner à manger un pauvre pour chaque jour (fidya).<br><br></div><div>Concernant le hadith : lorsque le Prophète (ﷺ) dit : « من مات وعليه صيام، صام عنه وليه » (Celui qui meurt alors qu’il lui reste des jeûnes, que son tuteur jeûne pour lui), cela signifie celui qui avait une excuse légale (ʿUdhr), comme la maladie, le voyage ou d’autres, pour laquelle il était capable de rattraper ces jours mais ne l’a pas fait, et, par conséquent, il est recommandé pour ses proches de jeûner pour lui.<br><br></div><div>Dans ʿAwn al-Maʿbūd, il est dit : les savants s’accordent que si quelqu’un a manqué des jours en raison de maladie ou de voyage et n’a pas rattrapé ces jours jusqu’à sa mort, il n’y a rien à faire, sauf l’opinion faible attribuée à Qatādah ou Ṭāwūs selon laquelle on doit nourrir un pauvre pour chaque jour.<br><br></div><div>Et Shaykh Ibn ʿUthaymīn – qu’Allah lui fasse miséricorde – explique que si la <strong>personne</strong> est <strong>décédée </strong>alors qu’elle ne <strong>pouvait toujours pas jeûner à cause de la maladie</strong>, alors, d’après le sens du verset : « وَمَن كَانَ مَرِيضًا أَوْ عَلَى سَفَرٍ فَعِدَّةٌ مِنْ أَيَّامٍ أُخَرَ », elle est comme morte avant l’obligation de jeûner, et rien n’est requis pour elle ni pour ses héritiers (rattrapage, jeûne ou nourriture).<br><br></div><div>S’il est dit au sujet de celui qui ne connaît pas le nombre exact des jours à rattraper, on l’estime (yusaddiru-hā) en se fondant sur ce qui est le plus vraisemblable jusqu’à ce que l’on ait atteint une estimation raisonnable de ce nombre.</div>",
+   "reference": "<div>Question numéro 14 du livre Fatawa de Dr Ahmad Lo</div>",
+   "theme": "le-jeune",
+   "publishedAt": "2026-09-24T18:51:00+00:00"
+  },
+  {
+   "id": 10,
+   "title": "Considérer le Witr suffisant pour la prière de salutation de la mosquée",
+   "question": "Je me lève pour la prière de nuit (qiyamoul layl) bien avant l’heure de la prière de l’aube  puis j’attends de rentrer dans la mosquée pour y prier le Witr.  Ce dernier me dispense-t-il de faire la prière de salutation à la mosquée (tahiyatoul masjid) ?",
+   "answer": "<div>La louange appartient à Allah.<br><br></div><div>Il a été rapporté de manière authentique que le Prophète (paix soit sur lui) a dit :&nbsp;</div><blockquote>« Lorsque l'un d'entre vous entre dans la mosquée, qu'il ne s'assoit pas avant d'avoir prié deux rak'ahs. »</blockquote><div><br></div><div>Le Prophète, à travers ce hadith, a apposé <strong>2 conditions rendant obligatoire l’exécution de la prière de salutation de la mosquée </strong>:<br><br></div><div><strong>1- Le fait d’entrer dans la mosquée.<br>2- Le fait d’avoir l'intention de s'asseoir.</strong><br><br></div><div>Et cette salutation est concrétisée <strong>dès lors qu’une prière est faite après être entré dans la mosquée, qu’elle soit le Witr ou les 2 unités de prière surérogatoire de Fajr ou autres.</strong><br><br></div><div>Il est toutefois<strong> préférable et plus judicieux</strong>, dans le cas présent, <strong>de prier d’abord le Witr et de le faire suivre par 2 unités de prière correspondant à la salutation de la mosquée.</strong><br><br></div><div>Et Allah sait mieux.<br><br></div>",
+   "reference": "<div>Question numéro 10 du livre Fatawa de Dr Ahmad Lo</div>",
+   "theme": "witr-et-qunut",
+   "publishedAt": "2026-09-23T21:17:00+00:00"
+  }
+ ]
+}

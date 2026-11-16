@@ -29,6 +29,14 @@ sealed class Screen(
         ) = "fatawa/$tagId/${categoryName.replace("/", "|")}"
     }
 
+    data object WrittenFatwaTheme : Screen("written/themes/{slug}") {
+        fun createRoute(slug: String) = "written/themes/$slug"
+    }
+
+    data object WrittenFatwa : Screen("written/{fatwaId}") {
+        fun createRoute(id: Int) = "written/$id"
+    }
+
     data object Favorites : Screen("favorites")
 
     data object History : Screen("history")

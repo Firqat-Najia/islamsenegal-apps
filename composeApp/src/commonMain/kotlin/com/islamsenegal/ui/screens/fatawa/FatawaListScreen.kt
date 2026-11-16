@@ -16,14 +16,19 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.islamsenegal.platform.AppPreferences
+import com.islamsenegal.platform.PrefsKeys
 import com.islamsenegal.shared.Res
 import com.islamsenegal.shared.fatawa_choose
 import com.islamsenegal.shared.tab_fatawa
+import com.islamsenegal.ui.components.common.ContentKind
+import com.islamsenegal.ui.components.common.ContentKindSwitch
 import com.islamsenegal.ui.components.common.ErrorView
 import com.islamsenegal.ui.components.common.ListDetail
 import com.islamsenegal.ui.components.common.ListDetailPane
@@ -31,12 +36,41 @@ import com.islamsenegal.ui.components.common.RefreshContent
 import com.islamsenegal.ui.components.common.TopicGridItem
 import com.islamsenegal.ui.components.common.fatawaTagIcon
 import com.islamsenegal.ui.components.shimmer.ShimmerGridItem
+import com.islamsenegal.ui.screens.writtenfatawa.WrittenFatawaHomeContent
 import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
+/** The Fatawa tab: audio fatawa or written ones, the reader's last choice kept across launches. */
 @Composable
 fun FatawaListScreen(
+    onCategoryClick: (tagId: Int, categoryName: String) -> Unit,
+    onWrittenThemeClick: (slug: String) -> Unit,
+    onWrittenFatwaClick: (id: Int) -> Unit,
+    modifier: Modifier = Modifier,
+    preferences: AppPreferences = koinInject(),
+) {
+    var kind by remember {
+        mutableStateOf(ContentKind.entries.getOrElse(preferences.getInt(PrefsKeys.FATAWA_CONTENT_KIND, 0)) { ContentKind.Audio })
+    }
+    Column(modifier.fillMaxSize()) {
+        ContentKindSwitch(
+            selected = kind,
+            onSelect = {
+                kind = it
+                preferences.putInt(PrefsKeys.FATAWA_CONTENT_KIND, it.ordinal)
+            },
+        )
+        when (kind) {
+            ContentKind.Audio -> AudioFatawa(onCategoryClick, Modifier.weight(1f))
+            ContentKind.Written -> WrittenFatawaHomeContent(onWrittenThemeClick, onWrittenFatwaClick, Modifier.weight(1f))
+        }
+    }
+}
+
+@Composable
+private fun AudioFatawa(
     onCategoryClick: (tagId: Int, categoryName: String) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: FatawaListViewModel = koinViewModel(),

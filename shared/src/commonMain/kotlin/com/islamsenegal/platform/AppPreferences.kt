@@ -32,4 +32,5 @@ object PrefsKeys {
     const val HAS_RATED = "has_rated"
     const val PLAYBACK_SPEED = "playback_speed"
     const val HIGH_AUDIO_QUALITY = "high_audio_quality"
+    const val FATAWA_CONTENT_KIND = "fatawa_content_kind"
 }

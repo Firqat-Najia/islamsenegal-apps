@@ -39,6 +39,7 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="https" android:host="islamsenegal.com" android:pathPrefix="/a/" />
                 <data android:scheme="https" android:host="islamsenegal.com" android:pathPrefix="/p/" />
+                <data android:scheme="https" android:host="islamsenegal.com" android:pathPrefix="/f/" />
                 <data android:scheme="https" android:host="islamsenegal.com" android:path="/" />
                 <data android:scheme="https" android:host="islamsenegal.com" android:path="/open/home" />
                 <data android:scheme="https" android:host="islamsenegal.com" android:pathPrefix="/track/" />

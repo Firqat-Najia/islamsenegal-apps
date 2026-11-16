@@ -107,4 +107,25 @@
         <item quantity="one">%1$s min left</item>
         <item quantity="other">%1$s min left</item>
     </plurals>
+    <!-- Written fatawa -->
+    <string name="content_audio">Audio</string>
+    <string name="content_written">Written</string>
+    <string name="content_with_count">%1$s · %2$s</string>
+    <string name="written_subtitle">Questions and answers by theme</string>
+    <string name="written_themes">Themes</string>
+    <string name="written_recent">Recent questions</string>
+    <string name="written_all">All</string>
+    <string name="written_question">Question</string>
+    <string name="written_answer">Answer</string>
+    <string name="written_reference">Reference</string>
+    <string name="written_read_also">Read also</string>
+    <string name="written_empty">No written fatawa yet</string>
+    <string name="written_favorites_empty">No favourite written fatawa</string>
+    <string name="written_favorites_hint">Tap the heart on a written fatwa to keep it here, even offline.</string>
+    <string name="search_no_audio">No audio found</string>
+    <string name="search_see_written">See written fatawa</string>
+    <plurals name="written_questions_count">
+        <item quantity="one">%1$s question</item>
+        <item quantity="other">%1$s questions</item>
+    </plurals>
 </resources>

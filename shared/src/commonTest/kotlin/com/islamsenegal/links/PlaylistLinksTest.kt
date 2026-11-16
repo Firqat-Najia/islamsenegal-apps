@@ -36,6 +36,7 @@ class PlaylistLinksTest {
                     fetchTrack = { error("Unexpected track fetch") },
                     openHome = { error("Unexpected Home navigation") },
                     openPlaylist = { events += "playlist $it" },
+                    openWrittenFatwa = { error("Unexpected written fatwa navigation") },
                     openPlayer = { error("Unexpected playback change") },
                     onFailure = { error("Unexpected link failure") },
                     resolveWebTrack = { error("Unexpected track resolution") },

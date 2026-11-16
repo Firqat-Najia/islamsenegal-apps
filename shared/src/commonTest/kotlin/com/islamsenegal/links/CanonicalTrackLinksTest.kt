@@ -55,6 +55,7 @@ class CanonicalTrackLinksTest {
                     },
                     openHome = { events += "home" },
                     openPlaylist = { error("Unexpected Playlist navigation") },
+                    openWrittenFatwa = { error("Unexpected written fatwa navigation") },
                     openPlayer = { events += "paused ${it.id}" },
                     onFailure = { events += "error" },
                     openWebsite = { error("Mapped track must not browse") },
@@ -82,6 +83,7 @@ class CanonicalTrackLinksTest {
                         },
                         openHome = { events += "home" },
                         openPlaylist = { error("Unexpected Playlist navigation") },
+                        openWrittenFatwa = { error("Unexpected written fatwa navigation") },
                         openPlayer = { events += "player" },
                         openWebsite = {
                             events += "browser"
@@ -121,6 +123,7 @@ class CanonicalTrackLinksTest {
                         },
                         openHome = {},
                         openPlaylist = { error("Unexpected Playlist navigation") },
+                        openWrittenFatwa = { error("Unexpected written fatwa navigation") },
                         openPlayer = { events += "paused ${it.id}" },
                         onFailure = { events += "error" },
                         openWebsite = { error("Mapped track must not browse") },
@@ -154,6 +157,7 @@ class CanonicalTrackLinksTest {
                     fetchTrack = { error("Unmapped web IDs must not reach backend") },
                     openHome = {},
                     openPlaylist = { error("Unexpected Playlist navigation") },
+                    openWrittenFatwa = { error("Unexpected written fatwa navigation") },
                     openPlayer = { audio = "replaced" },
                     openWebsite = {
                         if (browserAvailable) viewed += it
@@ -193,6 +197,7 @@ class CanonicalTrackLinksTest {
                     fetchTrack = { track(it) },
                     openHome = {},
                     openPlaylist = { error("Unexpected Playlist navigation") },
+                    openWrittenFatwa = { error("Unexpected written fatwa navigation") },
                     openPlayer = { audio = "paused ${it.id}" },
                     onFailure = { failed = it },
                     openWebsite = { error("Mapped track must not browse") },
@@ -226,6 +231,7 @@ class CanonicalTrackLinksTest {
                     },
                     openHome = {},
                     openPlaylist = { error("Unexpected Playlist navigation") },
+                    openWrittenFatwa = { error("Unexpected written fatwa navigation") },
                     openPlayer = { audio = "replaced" },
                     onFailure = { audio = "error" },
                     openWebsite = { error("Mapped track must not browse") },
@@ -255,6 +261,7 @@ class CanonicalTrackLinksTest {
                     resolveWebTrack = { 4242 },
                     openHome = { events += "home" },
                     openPlaylist = { error("Unexpected Playlist navigation") },
+                    openWrittenFatwa = { error("Unexpected written fatwa navigation") },
                     openPlayer = {
                         events += "player failed"
                         error("player unavailable")

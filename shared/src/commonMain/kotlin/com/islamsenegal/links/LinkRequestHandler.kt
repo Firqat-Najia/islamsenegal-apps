@@ -10,6 +10,7 @@ class LinkRequestHandler(
     private val fetchTrack: suspend (Int) -> PlayerTrack,
     private val openHome: () -> Unit,
     private val openPlaylist: (Int) -> Unit,
+    private val openWrittenFatwa: (Int) -> Unit,
     private val openPlayer: (PlayerTrack) -> Unit,
     private val onFailure: (TrackLinkInbox.Request) -> Unit,
     private val resolveWebTrack: suspend (Long) -> Int?,
@@ -27,6 +28,11 @@ class LinkRequestHandler(
                 is LinkTarget.Playlist ->
                     commit(request) {
                         openPlaylist(target.id)
+                        dismissWebsite()
+                    }
+                is LinkTarget.WrittenFatwa ->
+                    commit(request) {
+                        openWrittenFatwa(target.id)
                         dismissWebsite()
                     }
                 is LinkTarget.BackendTrack -> {

@@ -8,6 +8,7 @@ import com.islamsenegal.data.remote.IslamSenegalApi
 class SearchPagingSource(
     private val api: IslamSenegalApi,
     private val query: String,
+    private val onTotal: (Int) -> Unit = {},
 ) : PagingSource<Int, AudioTrack>() {
     override fun getRefreshKey(state: PagingState<Int, AudioTrack>): Int? =
         state.anchorPosition?.let { position ->
@@ -19,6 +20,7 @@ class SearchPagingSource(
         val page = params.key ?: 1
         return try {
             val response = api.searchTracks(query, page)
+            onTotal(response.totalItems)
             LoadResult.Page(
                 data = response.items,
                 prevKey = if (page == 1) null else page - 1,

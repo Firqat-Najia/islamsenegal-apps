@@ -1,0 +1,10 @@
+CREATE TABLE FavoriteWrittenFatwa (
+    id INTEGER NOT NULL PRIMARY KEY,
+    title TEXT NOT NULL,
+    themeName TEXT NOT NULL,
+    themeSlug TEXT NOT NULL,
+    question TEXT NOT NULL,
+    answer TEXT NOT NULL,
+    reference TEXT,
+    savedAt TEXT NOT NULL DEFAULT (datetime('now'))
+);

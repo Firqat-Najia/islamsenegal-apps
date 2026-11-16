@@ -5,7 +5,9 @@ import androidx.lifecycle.viewModelScope
 import com.islamsenegal.data.models.AudioTrack
 import com.islamsenegal.data.models.Author
 import com.islamsenegal.data.models.Category
+import com.islamsenegal.data.models.WrittenFatwaSummary
 import com.islamsenegal.data.repository.FavoriteRepository
+import com.islamsenegal.data.repository.WrittenFatwaFavoriteRepository
 import com.islamsenegal.db.FavoritePlaylist
 import com.islamsenegal.db.FavoriteTrack
 import com.islamsenegal.player.AudioPlayerController
@@ -19,7 +21,15 @@ import kotlinx.coroutines.launch
 class FavoritesViewModel(
     private val favoriteRepository: FavoriteRepository,
     private val playerController: AudioPlayerController,
+    private val writtenFavorites: WrittenFatwaFavoriteRepository,
 ) : ViewModel() {
+    val writtenFatawa: StateFlow<List<WrittenFatwaSummary>> =
+        writtenFavorites.observe().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    fun removeWrittenFatwa(id: Int) {
+        viewModelScope.launch { writtenFavorites.remove(id) }
+    }
+
     val favorites: StateFlow<List<AudioTrack>> =
         favoriteRepository
             .getAllFavorites()
