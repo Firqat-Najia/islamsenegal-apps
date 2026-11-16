@@ -1,5 +1,17 @@
 # Changelog
 
+## [2.11.0](https://github.com/Firqat-Najia/islamsenegal/compare/mobile-v2.10.1...mobile-v2.11.0) (2026-11-16)
+
+
+### Features
+
+* **mobile:** read, favourite, search and share written fatawa ([#413](https://github.com/Firqat-Najia/islamsenegal/issues/413)) ([21f9a61](https://github.com/Firqat-Najia/islamsenegal/commit/21f9a610e1afab4dad594a770b5fd75aa8b3b22f))
+
+
+### Bug Fixes
+
+* **mobile:** ask for a store rating once instead of on every favourite ([#414](https://github.com/Firqat-Najia/islamsenegal/issues/414)) ([41219cf](https://github.com/Firqat-Najia/islamsenegal/commit/41219cf48b5bd9d0f819748ad6151884f9dd02cc))
+
 ## [2.10.1](https://github.com/Firqat-Najia/islamsenegal/compare/mobile-v2.10.0...mobile-v2.10.1) (2026-11-15)
 
 
