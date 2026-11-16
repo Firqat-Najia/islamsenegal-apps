@@ -129,6 +129,7 @@
     <string name="written_reference">Référence</string>
     <string name="written_read_also">À lire aussi</string>
     <string name="written_empty">Aucune fatwa écrite pour le moment</string>
+    <string name="written_favorites">Fatawa écrites</string>
     <string name="written_favorites_empty">Aucune fatwa écrite en favori</string>
     <string name="written_favorites_hint">Touchez le cœur d’une fatwa écrite pour la retrouver ici, même hors ligne.</string>
     <string name="search_no_audio">Aucun audio trouvé</string>

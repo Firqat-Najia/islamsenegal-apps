@@ -115,6 +115,7 @@
     <string name="written_reference">Referencia</string>
     <string name="written_read_also">Lee también</string>
     <string name="written_empty">Aún no hay fatawas escritas</string>
+    <string name="written_favorites">Fatawas escritas</string>
     <string name="written_favorites_empty">Ninguna fatwa escrita en favoritos</string>
     <string name="written_favorites_hint">Toca el corazón de una fatwa escrita para guardarla aquí, incluso sin conexión.</string>
     <string name="search_no_audio">No se encontró ningún audio</string>

@@ -87,6 +87,7 @@ fun HomeScreen(
     onFavoritesClick: () -> Unit,
     onHistoryClick: () -> Unit,
     onDownloadsClick: () -> Unit,
+    onWrittenFavoritesClick: () -> Unit,
     onSettingsClick: () -> Unit,
     onAboutClick: () -> Unit,
     onSearchClick: () -> Unit = {},
@@ -184,7 +185,7 @@ fun HomeScreen(
                                 onPlaylistClick = onPlaylistLibraryItemClick,
                                 onHistoryClick = onHistoryClick,
                                 onDownloadsClick = onDownloadsClick,
-                                onWrittenFatwaClick = onWrittenFatwaClick,
+                                onWrittenFavoritesClick = onWrittenFavoritesClick,
                             )
                     }
                 }

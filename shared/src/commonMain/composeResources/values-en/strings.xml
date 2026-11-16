@@ -113,6 +113,7 @@
     <string name="written_reference">Reference</string>
     <string name="written_read_also">Read also</string>
     <string name="written_empty">No written fatawa yet</string>
+    <string name="written_favorites">Written fatawa</string>
     <string name="written_favorites_empty">No favourite written fatawa</string>
     <string name="written_favorites_hint">Tap the heart on a written fatwa to keep it here, even offline.</string>
     <string name="search_no_audio">No audio found</string>

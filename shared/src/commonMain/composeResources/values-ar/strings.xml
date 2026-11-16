@@ -122,6 +122,7 @@
     <string name="written_reference">المرجع</string>
     <string name="written_read_also">اقرأ أيضًا</string>
     <string name="written_empty">لا توجد فتاوى مكتوبة بعد</string>
+    <string name="written_favorites">الفتاوى المكتوبة</string>
     <string name="written_favorites_empty">لا توجد فتاوى مكتوبة في المفضلة</string>
     <string name="written_favorites_hint">اضغط على القلب في فتوى مكتوبة لتجدها هنا، حتى دون اتصال.</string>
     <string name="search_no_audio">لم يُعثر على أي صوتي</string>

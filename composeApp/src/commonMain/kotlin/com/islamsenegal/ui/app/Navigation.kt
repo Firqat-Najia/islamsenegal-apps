@@ -53,5 +53,7 @@ sealed class Screen(
 
     data object Downloads : Screen("downloads")
 
+    data object WrittenFavorites : Screen("favorites/written")
+
     data object Search : Screen("search")
 }
