@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.12.0](https://github.com/Firqat-Najia/islamsenegal/compare/mobile-v2.11.0...mobile-v2.12.0) (2026-11-16)
+
+
+### Features
+
+* **mobile:** open saved written fatawa from a Library row ([#417](https://github.com/Firqat-Najia/islamsenegal/issues/417)) ([2ce4f23](https://github.com/Firqat-Najia/islamsenegal/commit/2ce4f237401feff1f09f9ec49eb6036cfafba98d))
+
 ## [2.11.0](https://github.com/Firqat-Najia/islamsenegal/compare/mobile-v2.10.1...mobile-v2.11.0) (2026-11-16)
 
 
