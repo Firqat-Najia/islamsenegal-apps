@@ -113,8 +113,18 @@ class DeliveryTests(unittest.TestCase):
 
     def test_existing_upload_waits_without_upload(self):
         self.configure(upload=True, latest="20103")
-        self.assertIn("available:", self.run_delivery())
+        output = self.run_delivery()
+        self.assertIn("available:", output)
+        self.assertIn("uploads [('upload-1', 'COMPLETE', None)]", output)
         self.assertNotIn("upload_count", self.state())
+
+    def test_export_reservation_alone_uploads_once(self):
+        self.configure(upload=True, upload_state="AWAITING_UPLOAD", latest="20103")
+        self.assertIn("not uploaded", self.run_delivery("--status"))
+        self.assertNotIn("upload_count", self.state())
+        self.assertIn("uploaded", self.run_delivery())
+        self.assertIn("available:", self.run_delivery())
+        self.assertEqual(self.state()["upload_count"], 1)
 
     def test_already_assigned_and_all_build_access_skip_group_write(self):
         for membership in ("member", "all_builds"):
@@ -159,10 +169,10 @@ class DeliveryTests(unittest.TestCase):
         self.assertIn("available:", self.run_delivery())
         self.assertNotIn("upload_count", self.state())
 
-    def test_processing_and_discovery_timeouts_are_pending(self):
+    def test_processing_and_discovery_timeouts_fail_delivery(self):
         for phase in ("discovery", "processing"):
             self.configure(upload=True, pending=True, phase=phase)
-            output = self.run_delivery()
+            output = self.run_delivery(expected=1)
             self.assertIn(f"{phase} pending", output)
             self.assertNotIn("(20103): available:", output)
             self.assertNotIn("upload_count", self.state())
@@ -249,7 +259,8 @@ class DeliveryTests(unittest.TestCase):
             {"delayed_membership": True},
         ):
             self.configure(build=True, **state)
-            self.assertIn("processed/unavailable", self.run_delivery())
+            self.assertIn("processed/unavailable", self.run_delivery(expected=1))
+            self.assertIn("processed/unavailable", self.run_delivery("--status"))
 
     def test_status_never_uploads_or_assigns(self):
         for state in (

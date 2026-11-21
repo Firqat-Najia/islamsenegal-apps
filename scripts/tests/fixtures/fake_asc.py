@@ -155,8 +155,10 @@ if matches("builds", "uploads", "list"):
     )
 if matches("builds", "upload"):
     assert option("--app") == "app-1" and Path(option("--ipa")).is_file()
-    assert not state.get("build") and not state.get("upload"), "duplicate upload"
+    reserved = state.get("upload_state") == "AWAITING_UPLOAD"
+    assert not state.get("build") and (reserved or not state.get("upload")), "duplicate upload"
     state["upload"] = True
+    state["upload_state"] = "COMPLETE"
     state["upload_count"] = state.get("upload_count", 0) + 1
     payload = {"uploadId": "upload-1", "uploaded": True}
 elif matches("builds", "wait"):

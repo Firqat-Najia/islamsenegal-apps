@@ -168,8 +168,21 @@ def deliver(version, build, ipa, group, status=False):
                 f"Release build {build} is older than App Store Connect build {observed}."
             )
     builds, uploads = matching(app, version, build)
-    if not builds and not uploads:
-        if latest is not None and number(latest) == number(build):
+    # IDs and states only: shows why an upload was skipped or which record is pending.
+    print(
+        f"Store records for {version} ({build}): latest build {latest}; "
+        f"builds {[(b['id'], b['attributes'].get('processingState')) for b in builds]}; "
+        f"uploads {[(u['id'], (u['attributes'].get('state') or {}).get('state'), u['attributes'].get('createdDate')) for u in uploads]}",
+        flush=True,
+    )
+    # Xcode's App Store Connect export reserves an upload (AWAITING_UPLOAD) without sending the
+    # file, and next-build-number counts that reservation, so it must not suppress the upload.
+    reserved = bool(uploads) and all(
+        (u["attributes"].get("state") or {}).get("state") == "AWAITING_UPLOAD"
+        for u in uploads
+    )
+    if not builds and (not uploads or reserved):
+        if not reserved and latest is not None and number(latest) == number(build):
             raise DeliveryError(
                 "Equivalent store build number has a different release identity."
             )
@@ -273,7 +286,10 @@ def main():
             )
         if args.status:
             os.environ["ASC_READ_ONLY"] = "1"
-        message = f"{args.tag} ({build}): {deliver(version, build, args.ipa, args.group, args.status)}"
+        result = deliver(version, build, args.ipa, args.group, args.status)
+        message = f"{args.tag} ({build}): {result}"
+        if not args.status and not result.startswith("available:"):
+            raise DeliveryError(f"{message}; delivery did not reach the internal group")
     except (
         DeliveryError,
         KeyError,
