@@ -64,9 +64,16 @@ store-screenshots: ## Install and capture 20 committed store JPEGs (ANDROID_SERI
 	"$(ADB)" -s "$(ANDROID_SERIAL)" install -r androidApp/build/outputs/apk/androidTest/debug/androidApp-debug-androidTest.apk
 	ADB="$(ADB)" scripts/capture-play-screenshots.sh
 
-ios-test: ## Run iOS simulator tests (Apple Silicon macOS)
+ios-test: ## Run iOS tests and build the simulator app (Apple Silicon macOS)
 	@test "$$(uname -s)-$$(uname -m)" = Darwin-arm64 || { echo 'Requires Apple Silicon macOS and Xcode.'; exit 1; }
 	./gradlew :shared:iosSimulatorArm64Test
+	@set -e; \
+	if [ ! -f iosApp/iosApp/GoogleService-Info.plist ]; then \
+		trap 'rm -f iosApp/iosApp/GoogleService-Info.plist' EXIT; \
+		cp ci/GoogleService-Info.plist.example iosApp/iosApp/GoogleService-Info.plist; \
+	fi; \
+	xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp -configuration Debug \
+		-destination 'generic/platform=iOS Simulator' ARCHS=arm64 ONLY_ACTIVE_ARCH=YES CODE_SIGNING_ALLOWED=NO build
 
 help:
 	@awk 'BEGIN {FS=":.*## "} /^[a-zA-Z0-9_-]+:.*## / {printf "  %-15s %s\n", $$1, $$2}' Makefile

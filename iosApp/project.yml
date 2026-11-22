@@ -19,6 +19,10 @@ targets:
   iosApp:
     type: application
     platform: iOS
+    attributes:
+      SystemCapabilities:
+        com.apple.Push:
+          enabled: 1
     sources:
       - path: iosApp
         type: group
@@ -44,11 +48,13 @@ targets:
           - UIInterfaceOrientationLandscapeRight
         CFBundleIconName: AppIcon
         ITSAppUsesNonExemptEncryption: false
+        FirebaseMessagingAutoInitEnabled: false
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
     entitlements:
       path: iosApp/iosApp.entitlements
       properties:
+        aps-environment: "$(APS_ENVIRONMENT)"
         com.apple.developer.associated-domains:
           - applinks:islamsenegal.com
     settings:
@@ -67,10 +73,12 @@ targets:
         GENERATE_INFOPLIST_FILE: "NO"
       configs:
         Debug:
+          APS_ENVIRONMENT: development
           FRAMEWORK_SEARCH_PATHS:
             - "$(SRCROOT)/../composeApp/build/bin/iosSimulatorArm64/debugFramework"
           CODE_SIGN_STYLE: Automatic
         Release:
+          APS_ENVIRONMENT: production
           FRAMEWORK_SEARCH_PATHS:
             - "$(SRCROOT)/../composeApp/build/bin/iosArm64/releaseFramework"
           CODE_SIGN_STYLE: Automatic
@@ -87,6 +95,8 @@ targets:
         product: FirebaseAnalytics
       - package: Firebase
         product: FirebaseCrashlytics
+      - package: Firebase
+        product: FirebaseMessaging
     preBuildScripts:
       - name: "Build Kotlin Frameworks and Stage Resources"
         script: |
