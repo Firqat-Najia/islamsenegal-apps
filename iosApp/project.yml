@@ -8,7 +8,7 @@ options:
 packages:
   Firebase:
     url: https://github.com/firebase/firebase-ios-sdk
-    majorVersion: 11.7.0
+    majorVersion: 11.15.0
 
 settings:
   base:
