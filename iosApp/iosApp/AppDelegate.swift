@@ -8,26 +8,6 @@ import UserNotifications
 @main
 class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterDelegate, MessagingDelegate {
 
-    var window: UIWindow?
-
-    func application(
-        _ application: UIApplication,
-        continue userActivity: NSUserActivity,
-        restorationHandler: @escaping ([UIUserActivityRestoring]?) -> Void
-    ) -> Bool {
-        guard userActivity.activityType == NSUserActivityTypeBrowsingWeb,
-              let url = userActivity.webpageURL else { return false }
-        return MainViewControllerKt.openTrackLink(url: url.absoluteString)
-    }
-
-    func application(
-        _ app: UIApplication,
-        open url: URL,
-        options: [UIApplication.OpenURLOptionsKey: Any] = [:]
-    ) -> Bool {
-        MainViewControllerKt.openTrackLink(url: url.absoluteString)
-    }
-
     func application(
         _ application: UIApplication,
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
@@ -41,17 +21,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterD
         MainViewControllerKt.observeFirstPlayback {
             self.requestPushPermission()
         }
-
-        window = UIWindow(frame: UIScreen.main.bounds)
-        let rootViewController = MainViewControllerKt.MainViewController()
-        window?.rootViewController = rootViewController
-        window?.makeKeyAndVisible()
         return true
-    }
-
-    func applicationDidBecomeActive(_ application: UIApplication) {
-        // Also picks up permission granted later in Settings, without asking at launch.
-        registerForPushIfAuthorized()
     }
 
     private func requestPushPermission() {
@@ -69,7 +39,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterD
         }
     }
 
-    private func registerForPushIfAuthorized() {
+    func registerForPushIfAuthorized() {
         UNUserNotificationCenter.current().getNotificationSettings { settings in
             guard settings.authorizationStatus == .authorized else { return }
             DispatchQueue.main.async {
