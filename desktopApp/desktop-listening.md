@@ -11,6 +11,7 @@
 | Destination | What the listener can do |
 | --- | --- |
 | Browse | Find playlists by title, open their audio tracks, or continue an unfinished track. |
+| Audio | Browse recent audio tracks, search the full audio catalogue and save favorites. |
 | Quran | Filter and choose a reciter, open their recitations, and listen using the same player. |
 | Fatawa | Filter audio answers by category, search or browse written fatawa by topic, save written fatawa, and copy links. |
 | Library | Return to listening history and saved audio tracks, playlists, and written fatawa (with undo on removal). Add Downloads here when offline listening is available. |

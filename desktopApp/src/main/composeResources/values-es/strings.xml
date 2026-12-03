@@ -1,4 +1,7 @@
 <resources>
+    <string name="desktop_audio">Audios</string>
+    <string name="desktop_audio_latest">Añadidos recientemente</string>
+    <string name="desktop_audio_search">Buscar audios</string>
     <string name="desktop_browse">Explorar</string>
     <string name="desktop_continue">Seguir escuchando</string>
     <string name="desktop_load_more">Mostrar más listas</string>

@@ -1,4 +1,7 @@
 <resources>
+    <string name="desktop_audio">الصوتيات</string>
+    <string name="desktop_audio_latest">أضيفت مؤخرًا</string>
+    <string name="desktop_audio_search">ابحث في الصوتيات</string>
     <string name="desktop_browse">تصفّح</string>
     <string name="desktop_continue">متابعة الاستماع</string>
     <string name="desktop_load_more">عرض المزيد من قوائم التشغيل</string>

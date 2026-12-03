@@ -21,9 +21,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.DropdownMenu
@@ -67,10 +69,12 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.islamsenegal.data.models.AudioTrack
 import com.islamsenegal.data.models.PaginatedResponse
 import com.islamsenegal.data.models.PlaylistSummary
 import com.islamsenegal.data.remote.IslamSenegalApi
 import com.islamsenegal.desktop.player.DesktopAudioPlayerController
+import com.islamsenegal.desktop.resources.desktop_audio
 import com.islamsenegal.desktop.resources.desktop_browse
 import com.islamsenegal.player.PlayerState
 import com.islamsenegal.player.toPlayerTrack
@@ -101,6 +105,7 @@ internal enum class DesktopSection(
     val unselectedIcon: () -> ImageVector,
 ) {
     Browse(DesktopRes.string.desktop_browse, { DesktopIcons.BrowseFilled }, { DesktopIcons.BrowseOutlined }),
+    Audio(DesktopRes.string.desktop_audio, { Icons.AutoMirrored.Filled.List }, { Icons.AutoMirrored.Filled.List }),
     Quran(Res.string.tab_quran, { DesktopIcons.QuranFilled }, { DesktopIcons.QuranOutlined }),
     Fatawa(Res.string.tab_fatawa, { DesktopIcons.FatawaFilled }, { DesktopIcons.FatawaOutlined }),
     Library(Res.string.tab_library, { DesktopIcons.LibraryFilled }, { DesktopIcons.LibraryOutlined }),
@@ -120,11 +125,15 @@ internal fun DesktopListening(
 ) {
     var playlistId by remember { mutableStateOf(initialPlaylistId) }
     val libraryArticles = remember { mutableStateListOf<Int>() }
+    var audioVisited by remember { mutableStateOf(false) }
     var quranVisited by remember { mutableStateOf(false) }
     var returningToSection by remember { mutableStateOf(false) }
-    val browse = remember { PlaylistCatalogue() }
-    val quran = remember { PlaylistCatalogue() }
+    val browse = remember { DesktopCataloguePages(PlaylistSummary::id) }
+    val audio = remember { DesktopCataloguePages(AudioTrack::id) }
+    val quran = remember { DesktopCataloguePages(PlaylistSummary::id) }
+    var reciterFilter by remember { mutableStateOf("") }
     val browseGrid = rememberLazyGridState()
+    val audioList = rememberLazyListState()
     val quranGrid = rememberLazyGridState()
     val fatawa = remember { FatawaNavigation() }
     val searchFocus = remember { FocusRequester() }
@@ -165,6 +174,7 @@ internal fun DesktopListening(
             }
         } else {
             onSectionChange(next)
+            if (next == DesktopSection.Audio) audioVisited = true
             if (next == DesktopSection.Quran) quranVisited = true
             playlistId = null
             libraryArticles.clear()
@@ -174,8 +184,14 @@ internal fun DesktopListening(
         }
     }
 
-    browse.Load(browseGrid, api::fetchPlaylistLibrary)
-    if (quranVisited) quran.Load(quranGrid) { page, _ -> api.fetchDesktopReciters(page) }
+    browse.Load({ browseGrid.scrollToItem(0) }, api::fetchPlaylistLibrary)
+    if (audioVisited || section == DesktopSection.Audio) {
+        audio.Load({ audioList.scrollToItem(0) }) { page, query ->
+            val result = if (query.isBlank()) api.fetchLatestTracks(page) else api.searchTracks(query, page)
+            result.copy(items = result.items.filter { it.id != null && !it.audioUrl.isNullOrBlank() })
+        }
+    }
+    if (quranVisited) quran.Load({ quranGrid.scrollToItem(0) }) { page, _ -> api.fetchDesktopReciters(page) }
     val requested = pendingTrack
     LaunchedEffect(requested) {
         if (requested == null) return@LaunchedEffect
@@ -322,6 +338,8 @@ internal fun DesktopListening(
                                         DesktopCatalogue(
                                             section = section,
                                             catalogue = if (browsing) browse else quran,
+                                            reciterFilter = reciterFilter,
+                                            onReciterFilterChange = { reciterFilter = it },
                                             gridState = if (browsing) browseGrid else quranGrid,
                                             searchFocus = searchFocus,
                                             checkpoint = checkpoint.takeIf { browsing },
@@ -338,6 +356,7 @@ internal fun DesktopListening(
                                             },
                                         )
                                     }
+                                    DesktopSection.Audio -> DesktopAudioScreen(audio, audioList, player, library)
                                     DesktopSection.Fatawa -> DesktopFatawa(api, player, fatawa, library)
                                     DesktopSection.Library ->
                                         DesktopLibraryScreen(
@@ -451,12 +470,13 @@ private fun DestinationButton(
             else -> Color.Transparent
         }
     val contentColor = if (selected) colors.onPrimary else colors.onSurfaceVariant
+    val focusColor = if (selected) colors.onPrimary else colors.primary
     Row(
         modifier =
             modifier
                 .clip(shape)
                 .background(background)
-                .border(if (focused) 2.dp else 0.dp, if (focused) colors.primary else Color.Transparent, shape)
+                .border(if (focused) 2.dp else 0.dp, if (focused) focusColor else Color.Transparent, shape)
                 .hoverable(interactionSource)
                 .pointerHoverIcon(PointerIcon.Hand)
                 .onFocusChanged { focused = it.isFocused }

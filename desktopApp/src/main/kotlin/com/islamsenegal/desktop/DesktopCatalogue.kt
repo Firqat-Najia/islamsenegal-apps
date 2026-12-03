@@ -81,11 +81,12 @@ import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import com.islamsenegal.desktop.resources.Res as DesktopRes
 
-internal class PlaylistCatalogue {
+internal class DesktopCataloguePages<T>(
+    private val itemId: (T) -> Int?,
+) {
     var query by mutableStateOf("")
         private set
-    var filter by mutableStateOf("")
-    var items by mutableStateOf(emptyList<PlaylistSummary>())
+    var items by mutableStateOf(emptyList<T>())
         private set
     var loading by mutableStateOf(true)
         private set
@@ -124,13 +125,13 @@ internal class PlaylistCatalogue {
 
     @Composable
     fun Load(
-        gridState: LazyGridState,
-        fetchPage: suspend (Int, String) -> PaginatedResponse<PlaylistSummary>,
+        onQueryChanged: suspend () -> Unit,
+        fetchPage: suspend (Int, String) -> PaginatedResponse<T>,
     ) {
         val requested = request
         LaunchedEffect(requested) {
             if (loadedQuery != requested.query) {
-                gridState.scrollToItem(0)
+                onQueryChanged()
                 delay(280)
             }
             try {
@@ -138,12 +139,12 @@ internal class PlaylistCatalogue {
                 if (requested != request) return@LaunchedEffect
                 loadedQuery = requested.query
                 val prior = if (requested.page == 1) emptyList() else items
-                items = (prior + page.items).distinctBy { it.id }
+                items = (prior + page.items).distinctBy(itemId)
                 hasMore = page.hasNextPage
-            } catch (error: Exception) {
-                if (error is kotlinx.coroutines.CancellationException) throw error
+            } catch (failure: Exception) {
+                if (failure is kotlinx.coroutines.CancellationException) throw failure
                 if (requested != request) return@LaunchedEffect
-                this@PlaylistCatalogue.error = error
+                error = failure
             }
             loading = false
         }
@@ -159,7 +160,9 @@ private data class BrowseRequest(
 @Composable
 internal fun DesktopCatalogue(
     section: DesktopSection,
-    catalogue: PlaylistCatalogue,
+    catalogue: DesktopCataloguePages<PlaylistSummary>,
+    reciterFilter: String,
+    onReciterFilterChange: (String) -> Unit,
     gridState: LazyGridState,
     searchFocus: FocusRequester,
     checkpoint: ResumeCheckpoint?,
@@ -170,43 +173,30 @@ internal fun DesktopCatalogue(
 ) {
     val colors = MaterialTheme.colorScheme
     val browsing = section == DesktopSection.Browse
-    val activeFilter = if (browsing) catalogue.query else catalogue.filter
+    val activeFilter = if (browsing) catalogue.query else reciterFilter
     val visibleItems =
-        remember(browsing, catalogue.items, catalogue.filter) {
-            if (browsing || catalogue.filter.isBlank()) {
+        remember(browsing, catalogue.items, reciterFilter) {
+            if (browsing || reciterFilter.isBlank()) {
                 catalogue.items
             } else {
-                catalogue.items.filter { it.title.matchesFilter(catalogue.filter) }
+                catalogue.items.filter { it.title.matchesFilter(reciterFilter) }
             }
         }
     if (!browsing) {
-        LaunchedEffect(catalogue.filter, catalogue.items.size, catalogue.hasMore, catalogue.loading, catalogue.error) {
-            if (catalogue.filter.isNotBlank() && catalogue.hasMore && !catalogue.loading && catalogue.error == null) {
+        LaunchedEffect(reciterFilter, catalogue.items.size, catalogue.hasMore, catalogue.loading, catalogue.error) {
+            if (reciterFilter.isNotBlank() && catalogue.hasMore && !catalogue.loading && catalogue.error == null) {
                 catalogue.loadMore()
             }
         }
     }
     Column(Modifier.fillMaxSize()) {
-        Column(
-            modifier = Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 24.dp, bottom = 14.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
-        ) {
-            Text(
-                text = stringResource(section.label),
-                modifier = Modifier.fillMaxWidth().semantics { heading() },
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold,
-            )
-            DesktopSearchField(
-                value = activeFilter,
-                onValueChange = { value ->
-                    val trimmed = value.take(160)
-                    if (browsing) catalogue.search(trimmed) else catalogue.filter = trimmed
-                },
-                placeholder = stringResource(if (browsing) Res.string.playlist_search_hint else Res.string.search),
-                modifier = Modifier.fillMaxWidth().then(if (browsing) Modifier.focusRequester(searchFocus) else Modifier),
-            )
-        }
+        DesktopCatalogueHeader(
+            title = stringResource(section.label),
+            query = activeFilter,
+            onQueryChange = if (browsing) catalogue::search else onReciterFilterChange,
+            searchHint = stringResource(if (browsing) Res.string.playlist_search_hint else Res.string.search),
+            searchModifier = if (browsing) Modifier.focusRequester(searchFocus) else Modifier,
+        )
         Box(Modifier.weight(1f).fillMaxWidth()) {
             LazyVerticalGrid(
                 columns = GridCells.Adaptive(166.dp),
@@ -263,6 +253,33 @@ internal fun DesktopCatalogue(
                 )
             }
         }
+    }
+}
+
+@Composable
+internal fun DesktopCatalogueHeader(
+    title: String,
+    query: String,
+    onQueryChange: (String) -> Unit,
+    searchHint: String,
+    searchModifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 24.dp, bottom = 14.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        Text(
+            text = title,
+            modifier = Modifier.fillMaxWidth().semantics { heading() },
+            style = MaterialTheme.typography.headlineSmall,
+            fontWeight = FontWeight.Bold,
+        )
+        DesktopSearchField(
+            value = query,
+            onValueChange = { onQueryChange(it.take(160)) },
+            placeholder = searchHint,
+            modifier = searchModifier.fillMaxWidth(),
+        )
     }
 }
 
