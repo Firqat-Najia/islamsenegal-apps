@@ -53,3 +53,5 @@ Library stores listening history and favorites in an SQLite database under the o
 application-data directory. Set `ISLAMSENEGAL_DESKTOP_DATA_DIR` to an isolated directory when
 testing. Settings controls the interface language and appearance independently of the catalogue's
 published language.
+
+See [desktop distribution](packaging/README.md) to stage installers for Homebrew, APT and WinGet.
