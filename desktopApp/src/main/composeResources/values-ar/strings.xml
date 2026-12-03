@@ -1,0 +1,20 @@
+<resources>
+    <string name="desktop_browse">تصفّح</string>
+    <string name="desktop_continue">متابعة الاستماع</string>
+    <string name="desktop_load_more">عرض المزيد من قوائم التشغيل</string>
+    <string name="desktop_loading">جارٍ التحميل…</string>
+    <string name="desktop_playback_position">موضع التشغيل</string>
+    <string name="desktop_audio_fatawa">فتاوى صوتية</string>
+    <string name="desktop_load_entries">عرض المزيد</string>
+    <string name="desktop_storage_unavailable">ستبقى المفضلة المحفوظة هنا متاحة خلال هذه الجلسة فقط.</string>
+    <string name="desktop_language">اللغة</string>
+    <string name="desktop_no_saved_items">لا توجد عناصر محفوظة هنا بعد.</string>
+    <string name="desktop_undo">تراجع</string>
+    <string name="desktop_copy_link">نسخ الرابط</string>
+    <string name="desktop_link_copied">تم نسخ الرابط</string>
+    <string name="desktop_shortcuts">اختصارات لوحة المفاتيح</string>
+    <string name="desktop_shortcut_play_pause">تشغيل / إيقاف مؤقت</string>
+    <string name="desktop_shortcut_seek">رجوع / تقديم ٣٠ ثانية</string>
+    <string name="desktop_shortcut_focus_player">الانتقال إلى المشغّل</string>
+    <string name="desktop_website">الموقع الإلكتروني</string>
+</resources>

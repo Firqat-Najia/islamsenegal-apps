@@ -43,6 +43,30 @@ install: ## Build and install debug (ANDROID_SERIAL selects the device; API=<bas
 run: install ## Install and launch on ANDROID_SERIAL
 	"$(ADB)" shell am start -W -n com.islam.senegal/com.islamsenegal.MainActivity
 
+desktop-test: ## Run desktop JVM unit tests
+	./gradlew :desktopApp:test :shared:desktopTest
+
+desktop-package: export DESKTOP_PACKAGE_PLATFORM = $(PLATFORM)
+desktop-package: ## Build a desktop installer (PLATFORM=linux|macos|windows)
+	@set -e; \
+	case "$$DESKTOP_PACKAGE_PLATFORM" in \
+		linux) task=packageDeb ;; \
+		macos) task=packageDmg ;; \
+		windows) task=packageMsi ;; \
+		*) printf '%s\n' 'Set PLATFORM to linux, macos, or windows.' >&2; exit 2 ;; \
+	esac; \
+	host=$$(uname -s); \
+	case "$$host" in \
+		Linux) host=linux ;; \
+		Darwin) host=macos ;; \
+		MINGW*|MSYS*|CYGWIN*) host=windows ;; \
+	esac; \
+	if [[ "$$host" != "$$DESKTOP_PACKAGE_PLATFORM" ]]; then \
+		printf 'PLATFORM=%s requires a matching build host (detected %s).\n' "$$DESKTOP_PACKAGE_PLATFORM" "$$host" >&2; \
+		exit 2; \
+	fi; \
+	./gradlew ":desktopApp:$$task"
+
 fixture-api: ## Serve fixture data to the emulator (FIXTURE_EMPTY=1 for empty states)
 	"$(ADB)" reverse tcp:$(FIXTURE_PORT) tcp:$(FIXTURE_PORT)
 	FIXTURE_PORT=$(FIXTURE_PORT) python3 tools/fixture-api/server.py
@@ -79,4 +103,4 @@ help:
 	@awk 'BEGIN {FS=":.*## "} /^[a-zA-Z0-9_-]+:.*## / {printf "  %-15s %s\n", $$1, $$2}' Makefile
 
 .NOTPARALLEL: ci
-.PHONY: setup test lint fix ci python-image emulator install run fixture-api fixture-refresh screenshot store-screenshots-build store-screenshots ios-test help
+.PHONY: setup test lint fix ci python-image emulator install run desktop-test desktop-package fixture-api fixture-refresh screenshot store-screenshots-build store-screenshots ios-test help

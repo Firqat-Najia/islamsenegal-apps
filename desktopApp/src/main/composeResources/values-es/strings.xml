@@ -1,0 +1,20 @@
+<resources>
+    <string name="desktop_browse">Explorar</string>
+    <string name="desktop_continue">Seguir escuchando</string>
+    <string name="desktop_load_more">Mostrar más listas</string>
+    <string name="desktop_loading">Cargando…</string>
+    <string name="desktop_playback_position">Posición de reproducción</string>
+    <string name="desktop_audio_fatawa">Fatuas en audio</string>
+    <string name="desktop_load_entries">Mostrar más</string>
+    <string name="desktop_storage_unavailable">Los favoritos guardados aquí solo estarán disponibles durante esta sesión.</string>
+    <string name="desktop_language">Idioma</string>
+    <string name="desktop_no_saved_items">Aún no hay elementos guardados aquí.</string>
+    <string name="desktop_undo">Deshacer</string>
+    <string name="desktop_copy_link">Copiar enlace</string>
+    <string name="desktop_link_copied">Enlace copiado</string>
+    <string name="desktop_shortcuts">Atajos de teclado</string>
+    <string name="desktop_shortcut_play_pause">Reproducir / Pausar</string>
+    <string name="desktop_shortcut_seek">Retroceder / Avanzar 30 s</string>
+    <string name="desktop_shortcut_focus_player">Ir al reproductor</string>
+    <string name="desktop_website">Sitio web</string>
+</resources>

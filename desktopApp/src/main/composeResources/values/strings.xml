@@ -1,0 +1,20 @@
+<resources>
+    <string name="desktop_browse">Parcourir</string>
+    <string name="desktop_continue">Reprendre l’écoute</string>
+    <string name="desktop_load_more">Afficher plus de playlists</string>
+    <string name="desktop_loading">Chargement…</string>
+    <string name="desktop_playback_position">Position de lecture</string>
+    <string name="desktop_audio_fatawa">Fatawa audio</string>
+    <string name="desktop_load_entries">Afficher la suite</string>
+    <string name="desktop_storage_unavailable">Les favoris enregistrés ici seront disponibles uniquement pendant cette session.</string>
+    <string name="desktop_language">Langue</string>
+    <string name="desktop_no_saved_items">Aucun élément enregistré ici.</string>
+    <string name="desktop_undo">Annuler</string>
+    <string name="desktop_copy_link">Copier le lien</string>
+    <string name="desktop_link_copied">Lien copié</string>
+    <string name="desktop_shortcuts">Raccourcis clavier</string>
+    <string name="desktop_shortcut_play_pause">Lecture / Pause</string>
+    <string name="desktop_shortcut_seek">Reculer / Avancer de 30 s</string>
+    <string name="desktop_shortcut_focus_player">Aller au lecteur</string>
+    <string name="desktop_website">Site web</string>
+</resources>

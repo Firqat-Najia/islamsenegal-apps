@@ -1,0 +1,20 @@
+<resources>
+    <string name="desktop_browse">Browse</string>
+    <string name="desktop_continue">Continue listening</string>
+    <string name="desktop_load_more">Show more playlists</string>
+    <string name="desktop_loading">Loading…</string>
+    <string name="desktop_playback_position">Playback position</string>
+    <string name="desktop_audio_fatawa">Audio fatawa</string>
+    <string name="desktop_load_entries">Show more</string>
+    <string name="desktop_storage_unavailable">Favorites saved here will only be available during this session.</string>
+    <string name="desktop_language">Language</string>
+    <string name="desktop_no_saved_items">Nothing saved here yet.</string>
+    <string name="desktop_undo">Undo</string>
+    <string name="desktop_copy_link">Copy link</string>
+    <string name="desktop_link_copied">Link copied</string>
+    <string name="desktop_shortcuts">Keyboard shortcuts</string>
+    <string name="desktop_shortcut_play_pause">Play / Pause</string>
+    <string name="desktop_shortcut_seek">Back / Forward 30 s</string>
+    <string name="desktop_shortcut_focus_player">Focus player</string>
+    <string name="desktop_website">Website</string>
+</resources>
