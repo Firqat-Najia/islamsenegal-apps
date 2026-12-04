@@ -1,4 +1,8 @@
 <resources>
+    <string name="desktop_browse_playlists">Playlists</string>
+    <string name="desktop_browse_no_featured_playlists">Aucune playlist en vedette</string>
+    <string name="desktop_browse_featured_playlists">Playlists en vedette</string>
+    <string name="desktop_browse_all_audio">Tous les audios</string>
     <string name="desktop_audio">Audios</string>
     <string name="desktop_audio_latest">Ajouts récents</string>
     <string name="desktop_audio_search">Rechercher un audio</string>

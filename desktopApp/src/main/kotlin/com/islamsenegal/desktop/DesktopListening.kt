@@ -124,6 +124,9 @@ internal fun DesktopListening(
     onSectionChange: (DesktopSection) -> Unit,
 ) {
     var playlistId by remember { mutableStateOf(initialPlaylistId) }
+    var showPlaylistLibrary by remember { mutableStateOf(false) }
+    var playlistLibraryVisited by remember { mutableStateOf(false) }
+    var restorePlaylistFocus by remember { mutableStateOf(false) }
     val libraryArticles = remember { mutableStateListOf<Int>() }
     var audioVisited by remember { mutableStateOf(false) }
     var quranVisited by remember { mutableStateOf(false) }
@@ -131,7 +134,10 @@ internal fun DesktopListening(
     val browse = remember { DesktopCataloguePages(PlaylistSummary::id) }
     val audio = remember { DesktopCataloguePages(AudioTrack::id) }
     val quran = remember { DesktopCataloguePages(PlaylistSummary::id) }
+    val featured = remember { DesktopBrowsePreview<PlaylistSummary>() }
+    val latest = remember { DesktopBrowsePreview<AudioTrack>() }
     var reciterFilter by remember { mutableStateOf("") }
+    val browseHomeList = rememberLazyListState()
     val browseGrid = rememberLazyGridState()
     val audioList = rememberLazyListState()
     val quranGrid = rememberLazyGridState()
@@ -146,12 +152,15 @@ internal fun DesktopListening(
     val status by player.playerState.collectAsState()
     val checkpoint = if (activeTrack == null) resume.checkpoint.collectAsState().value else null
     var pendingTrack by remember { mutableStateOf<TrackRequest?>(null) }
-    var playError by remember { mutableStateOf<StringResource?>(null) }
+    var playError by remember { mutableStateOf<TrackRequestError?>(null) }
 
     fun goBack() {
         if (playlistId != null) {
             returningToSection = true
             playlistId = null
+        } else if (showPlaylistLibrary) {
+            showPlaylistLibrary = false
+            restorePlaylistFocus = true
         } else if (libraryArticles.isNotEmpty()) {
             libraryArticles.removeAt(libraryArticles.lastIndex)
             returningToSection = libraryArticles.isEmpty()
@@ -177,6 +186,8 @@ internal fun DesktopListening(
             if (next == DesktopSection.Audio) audioVisited = true
             if (next == DesktopSection.Quran) quranVisited = true
             playlistId = null
+            showPlaylistLibrary = false
+            restorePlaylistFocus = false
             libraryArticles.clear()
             pendingTrack = null
             playError = null
@@ -184,11 +195,44 @@ internal fun DesktopListening(
         }
     }
 
-    browse.Load({ browseGrid.scrollToItem(0) }, api::fetchPlaylistLibrary)
+    fun openPlaylist(id: Int) {
+        pendingTrack = null
+        playError = null
+        playlistId = id
+    }
+
+    fun playHistory(
+        id: Int,
+        position: Long,
+    ) {
+        playError = null
+        if (player.currentTrack.value?.id == id) {
+            pendingTrack = null
+            player.togglePlayPause()
+        } else {
+            pendingTrack = TrackRequest(id, position)
+        }
+    }
+
+    featured.Load {
+        api
+            .fetchPromotedPlaylists(1)
+            .items
+            .distinctBy(PlaylistSummary::id)
+            .take(3)
+    }
+    latest.Load {
+        api
+            .fetchLatestTracks(1)
+            .playableAudio()
+            .items
+            .distinctBy(AudioTrack::id)
+    }
+    if (playlistLibraryVisited) browse.Load({ browseGrid.scrollToItem(0) }, api::fetchPlaylistLibrary)
     if (audioVisited || section == DesktopSection.Audio) {
         audio.Load({ audioList.scrollToItem(0) }) { page, query ->
             val result = if (query.isBlank()) api.fetchLatestTracks(page) else api.searchTracks(query, page)
-            result.copy(items = result.items.filter { it.id != null && !it.audioUrl.isNullOrBlank() })
+            result.playableAudio()
         }
     }
     if (quranVisited) quran.Load({ quranGrid.scrollToItem(0) }) { page, _ -> api.fetchDesktopReciters(page) }
@@ -197,20 +241,22 @@ internal fun DesktopListening(
         if (requested == null) return@LaunchedEffect
         try {
             val track = catalogueRequest { api.fetchTrack(requested.trackId) }.toPlayerTrack()
+            if (pendingTrack != requested) return@LaunchedEffect
             if (track.id != requested.trackId || track.audioUrl.isBlank()) {
                 if (requested.isResumeShortcut) resume.forget(requested.trackId)
-                playError = Res.string.history_unavailable
+                playError = TrackRequestError(Res.string.history_unavailable, requested.isResumeShortcut)
             } else {
                 player.loadTrack(track, requested.positionMs)
             }
         } catch (error: CancellationException) {
             throw error
         } catch (error: Exception) {
+            if (pendingTrack != requested) return@LaunchedEffect
             if (error is ResponseException && error.response.status == HttpStatusCode.NotFound) {
                 if (requested.isResumeShortcut) resume.forget(requested.trackId)
-                playError = Res.string.history_unavailable
+                playError = TrackRequestError(Res.string.history_unavailable, requested.isResumeShortcut)
             } else {
-                playError = Res.string.history_temporary_error
+                playError = TrackRequestError(Res.string.history_temporary_error, requested.isResumeShortcut)
             }
         }
         pendingTrack = null
@@ -219,7 +265,7 @@ internal fun DesktopListening(
     val fatawaDetail = fatawa.current.takeIf { section == DesktopSection.Fatawa }
     val inFatawaDetail = fatawaDetail != null
     val libraryArticleId = libraryArticles.lastOrNull()
-    val hasDetail = playlistId != null || libraryArticleId != null || inFatawaDetail
+    val hasDetail = playlistId != null || libraryArticleId != null || inFatawaDetail || showPlaylistLibrary
     val canSeek = status == PlayerState.READY || status == PlayerState.ENDED
     BoxWithConstraints(
         Modifier.fillMaxSize().onPreviewKeyEvent { event ->
@@ -276,12 +322,16 @@ internal fun DesktopListening(
     ) {
         val wide = maxWidth >= 800.dp
         val opened = playlistId
-        LaunchedEffect(opened, libraryArticleId, fatawaDetail, returningToSection) {
+        LaunchedEffect(opened, libraryArticleId, fatawaDetail, showPlaylistLibrary, returningToSection) {
             when {
                 inFatawaDetail || libraryArticleId != null -> backFocus.requestFocus()
                 opened != null -> if (wide) sidebarFocus.requestFocus() else backFocus.requestFocus()
+                showPlaylistLibrary -> {
+                    searchFocus.requestFocus()
+                    returningToSection = false
+                }
                 returningToSection -> {
-                    if (section == DesktopSection.Browse) searchFocus.requestFocus() else sidebarFocus.requestFocus()
+                    sidebarFocus.requestFocus()
                     returningToSection = false
                 }
             }
@@ -335,26 +385,63 @@ internal fun DesktopListening(
                                 when (section) {
                                     DesktopSection.Browse, DesktopSection.Quran -> {
                                         val browsing = section == DesktopSection.Browse
-                                        DesktopCatalogue(
-                                            section = section,
-                                            catalogue = if (browsing) browse else quran,
-                                            reciterFilter = reciterFilter,
-                                            onReciterFilterChange = { reciterFilter = it },
-                                            gridState = if (browsing) browseGrid else quranGrid,
-                                            searchFocus = searchFocus,
-                                            checkpoint = checkpoint.takeIf { browsing },
-                                            resuming = requested != null,
-                                            resumeError = playError.takeIf { browsing }?.let { stringResource(it) },
-                                            onResume = {
-                                                playError = null
-                                                pendingTrack = TrackRequest(it.trackId, it.positionMs, isResumeShortcut = true)
-                                            },
-                                            onOpenPlaylist = {
-                                                pendingTrack = null
-                                                playError = null
-                                                playlistId = it
-                                            },
-                                        )
+                                        if (browsing && !showPlaylistLibrary) {
+                                            DesktopBrowseHome(
+                                                listState = browseHomeList,
+                                                featured = featured,
+                                                latest = latest,
+                                                player = player,
+                                                library = library,
+                                                checkpoint = checkpoint,
+                                                pendingTrackId = requested?.trackId,
+                                                resumeError = playError?.takeIf { it.isResumeShortcut }?.let { stringResource(it.message) },
+                                                historyError =
+                                                    playError?.takeUnless { it.isResumeShortcut }?.let {
+                                                        stringResource(
+                                                            it.message,
+                                                        )
+                                                    },
+                                                restorePlaylistFocus = restorePlaylistFocus,
+                                                onPlaylistFocusRestored = { restorePlaylistFocus = false },
+                                                onResume = {
+                                                    playError = null
+                                                    pendingTrack = TrackRequest(it.trackId, it.positionMs, isResumeShortcut = true)
+                                                },
+                                                onOpenPlaylists = {
+                                                    pendingTrack = null
+                                                    playError = null
+                                                    browse.search("")
+                                                    playlistLibraryVisited = true
+                                                    showPlaylistLibrary = true
+                                                },
+                                                onOpenPlaylist = ::openPlaylist,
+                                                onOpenAudio = {
+                                                    audio.search("")
+                                                    selectSection(DesktopSection.Audio)
+                                                },
+                                                onOpenLibrary = { selectSection(DesktopSection.Library) },
+                                                onPlayAudio = { queue, index ->
+                                                    pendingTrack = null
+                                                    playError = null
+                                                    if (player.currentTrack.value?.id == queue[index].id) {
+                                                        player.togglePlayPause()
+                                                    } else {
+                                                        player.loadQueue(queue, startIndex = index)
+                                                    }
+                                                },
+                                                onPlayHistory = ::playHistory,
+                                            )
+                                        } else {
+                                            DesktopCatalogue(
+                                                section = section,
+                                                catalogue = if (browsing) browse else quran,
+                                                reciterFilter = reciterFilter,
+                                                onReciterFilterChange = { reciterFilter = it },
+                                                gridState = if (browsing) browseGrid else quranGrid,
+                                                searchFocus = searchFocus,
+                                                onOpenPlaylist = ::openPlaylist,
+                                            )
+                                        }
                                     }
                                     DesktopSection.Audio -> DesktopAudioScreen(audio, audioList, player, library)
                                     DesktopSection.Fatawa -> DesktopFatawa(api, player, fatawa, library)
@@ -364,20 +451,9 @@ internal fun DesktopListening(
                                             activeTrackId = activeTrack?.id,
                                             playing = playing,
                                             pendingTrackId = requested?.trackId,
-                                            playError = playError?.let { stringResource(it) },
-                                            onPlaylist = {
-                                                pendingTrack = null
-                                                playlistId = it
-                                            },
-                                            onTrack = { id, position ->
-                                                playError = null
-                                                if (player.currentTrack.value?.id == id) {
-                                                    pendingTrack = null
-                                                    player.togglePlayPause()
-                                                } else {
-                                                    pendingTrack = TrackRequest(id, position)
-                                                }
-                                            },
+                                            playError = playError?.let { stringResource(it.message) },
+                                            onPlaylist = ::openPlaylist,
+                                            onTrack = ::playHistory,
                                             onWrittenFatwa = { id ->
                                                 pendingTrack = null
                                                 libraryArticles.add(id)
@@ -624,6 +700,11 @@ private data class TrackRequest(
     val isResumeShortcut: Boolean = false,
 )
 
+private data class TrackRequestError(
+    val message: StringResource,
+    val isResumeShortcut: Boolean,
+)
+
 private suspend fun IslamSenegalApi.fetchDesktopReciters(pageNumber: Int) =
     fetchQuranReciters(pageNumber).let { page ->
         PaginatedResponse(
@@ -641,6 +722,8 @@ private suspend fun IslamSenegalApi.fetchDesktopReciters(pageNumber: Int) =
             totalItems = page.totalItems,
         )
     }
+
+private fun PaginatedResponse<AudioTrack>.playableAudio() = copy(items = items.filter { it.id != null && !it.audioUrl.isNullOrBlank() })
 
 internal suspend fun <T : Any> catalogueRequest(load: suspend () -> T): T =
     withTimeoutOrNull(12_000) { load() } ?: throw SocketTimeoutException()

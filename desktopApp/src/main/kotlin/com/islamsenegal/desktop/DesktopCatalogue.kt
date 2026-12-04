@@ -65,6 +65,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.islamsenegal.data.models.PaginatedResponse
 import com.islamsenegal.data.models.PlaylistSummary
+import com.islamsenegal.desktop.resources.desktop_browse_playlists
 import com.islamsenegal.desktop.resources.desktop_continue
 import com.islamsenegal.desktop.resources.desktop_load_more
 import com.islamsenegal.desktop.resources.desktop_loading
@@ -165,10 +166,6 @@ internal fun DesktopCatalogue(
     onReciterFilterChange: (String) -> Unit,
     gridState: LazyGridState,
     searchFocus: FocusRequester,
-    checkpoint: ResumeCheckpoint?,
-    resuming: Boolean,
-    resumeError: String?,
-    onResume: (ResumeCheckpoint) -> Unit,
     onOpenPlaylist: (Int) -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
@@ -191,7 +188,7 @@ internal fun DesktopCatalogue(
     }
     Column(Modifier.fillMaxSize()) {
         DesktopCatalogueHeader(
-            title = stringResource(section.label),
+            title = stringResource(if (browsing) DesktopRes.string.desktop_browse_playlists else section.label),
             query = activeFilter,
             onQueryChange = if (browsing) catalogue::search else onReciterFilterChange,
             searchHint = stringResource(if (browsing) Res.string.playlist_search_hint else Res.string.search),
@@ -206,23 +203,6 @@ internal fun DesktopCatalogue(
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                if (activeFilter.isBlank() && (checkpoint != null || resumeError != null)) {
-                    item(span = { GridItemSpan(maxLineSpan) }) {
-                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            if (checkpoint != null) {
-                                ContinueListening(checkpoint, resuming) { onResume(checkpoint) }
-                            }
-                            if (resumeError != null) {
-                                Text(
-                                    resumeError,
-                                    color = colors.error,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                                )
-                            }
-                        }
-                    }
-                }
                 items(visibleItems, key = { it.id }) { playlist ->
                     PlaylistTile(playlist, showZeroCount = browsing) { onOpenPlaylist(playlist.id) }
                 }
@@ -336,7 +316,7 @@ internal fun DesktopSearchField(
 }
 
 @Composable
-private fun PlaylistTile(
+internal fun PlaylistTile(
     playlist: PlaylistSummary,
     showZeroCount: Boolean,
     onOpen: () -> Unit,
@@ -399,7 +379,7 @@ private fun PlaylistTile(
 }
 
 @Composable
-private fun ContinueListening(
+internal fun ContinueListening(
     checkpoint: ResumeCheckpoint,
     resuming: Boolean,
     onResume: () -> Unit,

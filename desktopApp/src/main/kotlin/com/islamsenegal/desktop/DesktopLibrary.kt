@@ -64,6 +64,7 @@ import com.islamsenegal.data.repository.WrittenFatwaFavoriteRepository
 import com.islamsenegal.db.FavoritePlaylist
 import com.islamsenegal.db.FavoriteTrack
 import com.islamsenegal.db.IslamSenegalDatabase
+import com.islamsenegal.db.ListeningHistory
 import com.islamsenegal.desktop.resources.desktop_no_saved_items
 import com.islamsenegal.desktop.resources.desktop_storage_unavailable
 import com.islamsenegal.desktop.resources.desktop_undo
@@ -319,20 +320,7 @@ internal fun DesktopLibraryScreen(
             if (section == LibrarySection.History) {
                 if (history.isEmpty()) item { DesktopEmpty(stringResource(Res.string.history_empty)) }
                 items(history, key = { "history-${it.trackId}" }) { entry ->
-                    val position = entry.positionMs.takeIf { it > 0 }?.let { localizedDuration(it) }
-                    val id = entry.trackId.toInt()
-                    val active = activeTrackId == id
-                    LibraryRow(
-                        title = entry.title,
-                        subtitle = listOfNotNull(entry.speaker.takeIf(String::isNotBlank), position).joinToString(" · "),
-                        artwork = entry.artworkUrl,
-                        active = active,
-                        playing = playing,
-                        isAudio = true,
-                        loading = pendingTrackId == id,
-                        enabled = pendingTrackId == null,
-                        onOpen = { onTrack(id, entry.positionMs) },
-                    )
+                    DesktopHistoryRow(entry, activeTrackId, playing, pendingTrackId, onTrack)
                 }
             }
             if (section == LibrarySection.Tracks) {
@@ -512,6 +500,29 @@ private fun LibraryWrittenRow(
             FavoriteButton(true, onRemove)
         }
     }
+}
+
+@Composable
+internal fun DesktopHistoryRow(
+    entry: ListeningHistory,
+    activeTrackId: Int?,
+    playing: Boolean,
+    pendingTrackId: Int?,
+    onTrack: (Int, Long) -> Unit,
+) {
+    val position = entry.positionMs.takeIf { it > 0 }?.let { localizedDuration(it) }
+    val id = entry.trackId.toInt()
+    LibraryRow(
+        title = entry.title,
+        subtitle = listOfNotNull(entry.speaker.takeIf(String::isNotBlank), position).joinToString(" · "),
+        artwork = entry.artworkUrl,
+        active = activeTrackId == id,
+        playing = playing,
+        isAudio = true,
+        loading = pendingTrackId == id,
+        enabled = pendingTrackId == null,
+        onOpen = { onTrack(id, entry.positionMs) },
+    )
 }
 
 @Composable

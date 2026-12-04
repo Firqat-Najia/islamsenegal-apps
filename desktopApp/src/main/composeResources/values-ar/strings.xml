@@ -1,4 +1,8 @@
 <resources>
+    <string name="desktop_browse_playlists">قوائم التشغيل</string>
+    <string name="desktop_browse_no_featured_playlists">لا توجد قوائم تشغيل مختارة</string>
+    <string name="desktop_browse_featured_playlists">قوائم تشغيل مختارة</string>
+    <string name="desktop_browse_all_audio">كل الصوتيات</string>
     <string name="desktop_audio">الصوتيات</string>
     <string name="desktop_audio_latest">أضيفت مؤخرًا</string>
     <string name="desktop_audio_search">ابحث في الصوتيات</string>
