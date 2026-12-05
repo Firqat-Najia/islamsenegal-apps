@@ -8,7 +8,9 @@
     <string name="desktop_audio_search">ابحث في الصوتيات</string>
     <string name="desktop_browse">تصفّح</string>
     <string name="desktop_continue">متابعة الاستماع</string>
-    <string name="desktop_load_more">عرض المزيد من قوائم التشغيل</string>
+    <string name="desktop_show_description">عرض الوصف</string>
+    <string name="desktop_hide_description">إخفاء الوصف</string>
+    <string name="desktop_track_description">وصف المقطع</string>
     <string name="desktop_loading">جارٍ التحميل…</string>
     <string name="desktop_playback_position">موضع التشغيل</string>
     <string name="desktop_audio_fatawa">فتاوى صوتية</string>

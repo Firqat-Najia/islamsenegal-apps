@@ -7,6 +7,8 @@ import java.util.concurrent.TimeUnit
 import java.util.prefs.BackingStoreException
 import java.util.prefs.Preferences
 
+internal const val MIN_RESUME_POSITION_MS = 5_000L
+
 internal data class ResumeCheckpoint(
     val trackId: Int,
     val title: String,
@@ -19,7 +21,7 @@ internal data class ResumeCheckpoint(
             val parts = value.split('\n', limit = 3)
             if (parts.size != 3) return null
             val trackId = parts[0].toIntOrNull()?.takeIf { it > 0 } ?: return null
-            val positionMs = parts[1].toLongOrNull()?.takeIf { it > 0 } ?: return null
+            val positionMs = parts[1].toLongOrNull()?.takeIf { it >= MIN_RESUME_POSITION_MS } ?: return null
             return ResumeCheckpoint(trackId, parts[2], positionMs)
         }
     }
@@ -46,7 +48,13 @@ internal class DesktopResume(
             forget(sample.track.id)
             return
         }
-        if (sample.track.id <= 0 || sample.positionMs <= 0 || sample.positionMs >= sample.durationMs) return
+        if (sample.track.id <= 0 || sample.positionMs >= sample.durationMs) return
+        // A few seconds in is not worth a "Continue listening" shortcut that would read 0:00. Back
+        // at the start of the saved track, its older position no longer applies.
+        if (sample.positionMs < MIN_RESUME_POSITION_MS) {
+            forget(sample.track.id)
+            return
+        }
 
         _checkpoint.value = ResumeCheckpoint(sample.track.id, sample.track.title.take(512), sample.positionMs)
         if (paused || sample.discontinuity || nanoTime() - lastSave >= TimeUnit.SECONDS.toNanos(10)) write()

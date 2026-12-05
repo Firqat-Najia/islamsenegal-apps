@@ -14,6 +14,14 @@ class TrackDescriptionTest {
     }
 
     @Test
+    fun dropsChatBoldMarkers() {
+        assertEquals(
+            "N° (935) 04-11-2026\nL'être humain\nNote 2*3 et 4*5",
+            plainDescription("*N° (935)* *04-11-2026*\n*L'être humain* *\nNote 2*3 et 4*5"),
+        )
+    }
+
+    @Test
     fun stripsEditorHtml() {
         assertEquals(
             "Le sermon intitulé 'Le mal'\nÉvoque l'Islam & la foi.",

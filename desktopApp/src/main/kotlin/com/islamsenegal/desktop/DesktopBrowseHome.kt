@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.rememberScrollbarAdapter
@@ -37,7 +36,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -67,6 +65,8 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import com.islamsenegal.desktop.resources.Res as DesktopRes
+
+private const val RECENT_AUDIO_PREVIEW_COUNT = 6
 
 internal class DesktopBrowsePreview<T> {
     var result by mutableStateOf<Result<List<T>>?>(null)
@@ -121,7 +121,7 @@ internal fun DesktopBrowseHome(
     val latestTracks = latest.result?.getOrNull().orEmpty()
     val recent =
         remember(history, checkpoint?.trackId, latestTracks) {
-            val visibleTrackIds = latestTracks.take(3).mapNotNull { it.id?.toLong() }
+            val visibleTrackIds = latestTracks.take(RECENT_AUDIO_PREVIEW_COUNT).mapNotNull { it.id?.toLong() }.toSet()
             history
                 .asSequence()
                 .filterNot { it.trackId == checkpoint?.trackId?.toLong() || it.trackId in visibleTrackIds }
@@ -130,12 +130,13 @@ internal fun DesktopBrowseHome(
         }
     val scope = rememberCoroutineScope()
 
-    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
-        Box(Modifier.widthIn(max = 960.dp).fillMaxSize()) {
+    val insets = pageInsets()
+    Box(Modifier.fillMaxSize()) {
+        Box(Modifier.fillMaxSize()) {
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 state = listState,
-                contentPadding = PaddingValues(start = 24.dp, end = 24.dp, top = 24.dp, bottom = 24.dp),
+                contentPadding = PaddingValues(start = insets.start, end = insets.end, top = 24.dp, bottom = 24.dp),
                 verticalArrangement = Arrangement.spacedBy(20.dp),
             ) {
                 item("browse-title") {
@@ -195,7 +196,7 @@ internal fun DesktopBrowseHome(
                         BrowsePreviewContent(latest, stringResource(Res.string.search_no_audio), 188.dp) { tracks ->
                             val queue = remember(tracks) { tracks.map(AudioTrack::toPlayerTrack) }
                             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                tracks.take(3).forEachIndexed { index, audio ->
+                                tracks.take(RECENT_AUDIO_PREVIEW_COUNT).forEachIndexed { index, audio ->
                                     val track = queue[index]
                                     TrackRow(
                                         track = track,
@@ -269,7 +270,7 @@ private fun BrowseSection(
             )
             TextButton(
                 onClick = onAction,
-                modifier = actionModifier.onFocusChanged { actionFocused = it.isFocused }.pointerHoverIcon(PointerIcon.Hand),
+                modifier = actionModifier.onFocusVisibleChanged { actionFocused = it }.pointerHoverIcon(PointerIcon.Hand),
                 border = if (actionFocused) BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else null,
             ) {
                 Text(action)

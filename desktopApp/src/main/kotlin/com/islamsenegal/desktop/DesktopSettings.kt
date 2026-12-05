@@ -39,7 +39,6 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
@@ -272,7 +271,7 @@ internal fun DesktopSettingsScreen(settings: DesktopSettings) {
                             onClick = { runCatching { uriHandler.openUri("https://islamsenegal.com") } },
                             modifier =
                                 Modifier
-                                    .onFocusChanged { linkFocused = it.isFocused }
+                                    .onFocusVisibleChanged { linkFocused = it }
                                     .pointerHoverIcon(PointerIcon.Hand),
                             shape = RoundedCornerShape(8.dp),
                             color = Color.Transparent,
@@ -321,7 +320,7 @@ private fun SettingChoiceRow(
                 modifier =
                     Modifier
                         .heightIn(min = 36.dp)
-                        .onFocusChanged { focused = it.isFocused }
+                        .onFocusVisibleChanged { focused = it }
                         .pointerHoverIcon(PointerIcon.Hand),
                 shape = RoundedCornerShape(10.dp),
                 color = colors.surfaceVariant.copy(alpha = 0.65f),
@@ -466,7 +465,7 @@ internal fun SectionChoice(
                 .border(if (focused) 2.dp else 0.dp, if (focused) colors.primary else Color.Transparent, shape)
                 .hoverable(interactionSource)
                 .pointerHoverIcon(PointerIcon.Hand)
-                .onFocusChanged { focused = it.isFocused }
+                .onFocusVisibleChanged { focused = it }
                 .semantics { this.selected = selected }
                 .clickable(
                     interactionSource = interactionSource,

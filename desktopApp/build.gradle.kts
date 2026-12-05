@@ -27,10 +27,11 @@ val desktopVersion =
         }.getProperty("version")
 
 val operatingSystem = System.getProperty("os.name").lowercase()
+val isMac = operatingSystem.startsWith("mac")
 val arm64 = System.getProperty("os.arch") in listOf("arm64", "aarch64")
 val javafxPlatform =
     when {
-        operatingSystem.startsWith("mac") -> if (arm64) "mac-aarch64" else "mac"
+        isMac -> if (arm64) "mac-aarch64" else "mac"
         operatingSystem.startsWith("windows") -> "win"
         else -> if (arm64) "linux-aarch64" else "linux"
     }
@@ -56,6 +57,38 @@ dependencies {
     }
 }
 
+val nativeResources = layout.buildDirectory.dir("now-playing")
+if (isMac) {
+    val source = layout.projectDirectory.file("src/main/macos/NowPlaying.m")
+    val library = nativeResources.map { it.file("macos/libislam-senegal-now-playing.dylib") }
+    val javaIncludes = file(System.getProperty("java.home")).resolve("include")
+    val compileNowPlaying by tasks.registering(Exec::class) {
+        inputs.file(source)
+        outputs.file(library)
+        val output = library.get().asFile
+        commandLine(
+            "xcrun",
+            "clang",
+            "-dynamiclib",
+            "-fobjc-arc",
+            "-mmacosx-version-min=11.0",
+            "-I",
+            javaIncludes.path,
+            "-I",
+            javaIncludes.resolve("darwin").path,
+            "-framework",
+            "Foundation",
+            "-framework",
+            "MediaPlayer",
+            source.asFile.path,
+            "-o",
+            output.path,
+        )
+        doFirst { output.parentFile.mkdirs() }
+    }
+    tasks.matching { it.name == "prepareAppResources" }.configureEach { dependsOn(compileNowPlaying) }
+}
+
 compose.resources {
     packageOfResClass = "com.islamsenegal.desktop.resources"
 }
@@ -70,18 +103,22 @@ compose.desktop {
             packageVersion = desktopVersion
             vendor = "Islam Senegal"
             includeAllModules = true
+            if (isMac) appResourcesRootDir.set(nativeResources)
 
             macOS {
                 bundleID = "com.islamsenegal.desktop"
+                iconFile.set(project.file("packaging/icons/islam-senegal.icns"))
             }
             linux {
                 packageName = "islam-senegal"
                 shortcut = true
+                iconFile.set(project.file("packaging/icons/islam-senegal.png"))
             }
             windows {
                 menu = true
                 menuGroup = "Islam Senegal"
                 upgradeUuid = "ecec1538-18cb-4fd9-824f-3b015676a449"
+                iconFile.set(project.file("packaging/icons/islam-senegal.ico"))
             }
         }
     }

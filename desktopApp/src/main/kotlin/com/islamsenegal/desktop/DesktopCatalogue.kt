@@ -39,14 +39,15 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -67,7 +68,6 @@ import com.islamsenegal.data.models.PaginatedResponse
 import com.islamsenegal.data.models.PlaylistSummary
 import com.islamsenegal.desktop.resources.desktop_browse_playlists
 import com.islamsenegal.desktop.resources.desktop_continue
-import com.islamsenegal.desktop.resources.desktop_load_more
 import com.islamsenegal.desktop.resources.desktop_loading
 import com.islamsenegal.shared.Res
 import com.islamsenegal.shared.playlist_clear_search
@@ -78,6 +78,7 @@ import com.islamsenegal.shared.search
 import com.islamsenegal.shared.search_no_results
 import com.islamsenegal.shared.tracks_count
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import com.islamsenegal.desktop.resources.Res as DesktopRes
@@ -97,6 +98,7 @@ internal class DesktopCataloguePages<T>(
         private set
     private var request by mutableStateOf(BrowseRequest())
     private var loadedQuery = ""
+    val page get() = request.page
 
     fun search(value: String) {
         query = value
@@ -159,6 +161,22 @@ private data class BrowseRequest(
 )
 
 @Composable
+internal fun PrefetchNextPage(
+    enabled: Boolean,
+    page: Int,
+    nearEnd: () -> Boolean,
+    loadMore: () -> Unit,
+) {
+    val reachEnd by rememberUpdatedState(nearEnd)
+    LaunchedEffect(enabled, page) {
+        if (enabled) {
+            snapshotFlow { reachEnd() }.first { it }
+            loadMore()
+        }
+    }
+}
+
+@Composable
 internal fun DesktopCatalogue(
     section: DesktopSection,
     catalogue: DesktopCataloguePages<PlaylistSummary>,
@@ -179,13 +197,21 @@ internal fun DesktopCatalogue(
                 catalogue.items.filter { it.title.matchesFilter(reciterFilter) }
             }
         }
-    if (!browsing) {
-        LaunchedEffect(reciterFilter, catalogue.items.size, catalogue.hasMore, catalogue.loading, catalogue.error) {
-            if (reciterFilter.isNotBlank() && catalogue.hasMore && !catalogue.loading && catalogue.error == null) {
-                catalogue.loadMore()
-            }
-        }
-    }
+    PrefetchNextPage(
+        enabled = catalogue.hasMore && !catalogue.loading && catalogue.error == null,
+        page = catalogue.page,
+        nearEnd = {
+            val layout = gridState.layoutInfo
+            (!browsing && reciterFilter.isNotBlank()) ||
+                visibleItems.isEmpty() ||
+                (
+                    layout.totalItemsCount == visibleItems.size + 1 &&
+                        (layout.visibleItemsInfo.lastOrNull()?.index ?: -1) >= visibleItems.lastIndex - 5
+                )
+        },
+        loadMore = catalogue::loadMore,
+    )
+    val insets = pageInsets()
     Column(Modifier.fillMaxSize()) {
         DesktopCatalogueHeader(
             title = stringResource(if (browsing) DesktopRes.string.desktop_browse_playlists else section.label),
@@ -199,7 +225,7 @@ internal fun DesktopCatalogue(
                 columns = GridCells.Adaptive(166.dp),
                 state = gridState,
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(start = 24.dp, end = 24.dp, bottom = 20.dp),
+                contentPadding = PaddingValues(start = insets.start, end = insets.end, bottom = 20.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
@@ -210,7 +236,7 @@ internal fun DesktopCatalogue(
                     when {
                         catalogue.loading -> DesktopLoading()
                         catalogue.error != null -> CatalogueError(requireNotNull(catalogue.error), catalogue::retry)
-                        visibleItems.isEmpty() ->
+                        visibleItems.isEmpty() && !catalogue.hasMore ->
                             Text(
                                 text =
                                     stringResource(
@@ -219,10 +245,6 @@ internal fun DesktopCatalogue(
                                 color = colors.onSurfaceVariant,
                                 modifier = Modifier.padding(vertical = 12.dp),
                             )
-                        catalogue.hasMore ->
-                            TextButton(
-                                onClick = catalogue::loadMore,
-                            ) { Text(stringResource(DesktopRes.string.desktop_load_more)) }
                     }
                 }
             }
@@ -244,8 +266,9 @@ internal fun DesktopCatalogueHeader(
     searchHint: String,
     searchModifier: Modifier = Modifier,
 ) {
+    val insets = pageInsets()
     Column(
-        modifier = Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 24.dp, bottom = 14.dp),
+        modifier = Modifier.fillMaxWidth().padding(start = insets.start, end = insets.end, top = 24.dp, bottom = 14.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Text(
@@ -339,7 +362,7 @@ internal fun PlaylistTile(
                 .fillMaxWidth()
                 .hoverable(interactionSource)
                 .pointerHoverIcon(PointerIcon.Hand)
-                .onFocusChanged { focused = it.isFocused }
+                .onFocusVisibleChanged { focused = it }
                 .clickable(
                     interactionSource = interactionSource,
                     indication = null,
@@ -351,7 +374,7 @@ internal fun PlaylistTile(
         border = BorderStroke(if (focused) 2.dp else 1.dp, borderColor),
     ) {
         Column(Modifier.padding(10.dp)) {
-            Artwork(playlist.coverUrl, Modifier.fillMaxWidth().aspectRatio(1.55f), Alignment.TopCenter)
+            Artwork(playlist.coverUrl, Modifier.fillMaxWidth().aspectRatio(1.55f), Alignment.TopCenter, playlist.title)
             Text(
                 text = playlist.title,
                 modifier = Modifier.fillMaxWidth().padding(start = 2.dp, end = 2.dp, top = 8.dp),
@@ -401,7 +424,7 @@ internal fun ContinueListening(
                 .fillMaxWidth()
                 .hoverable(interactionSource)
                 .pointerHoverIcon(PointerIcon.Hand)
-                .onFocusChanged { focused = it.isFocused }
+                .onFocusVisibleChanged { focused = it }
                 .clickable(
                     interactionSource = interactionSource,
                     indication = null,

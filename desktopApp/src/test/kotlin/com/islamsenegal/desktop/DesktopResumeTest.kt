@@ -38,6 +38,22 @@ class DesktopResumeTest {
         }
 
     @Test
+    fun theFirstSecondsOfATrackDoNotOfferAResumeShortcut() =
+        withPreferences { preferences ->
+            val recording = DesktopResume(preferences)
+            recording.observe(sample(800, playing = true))
+            recording.observe(sample(800, playing = false))
+            assertNull(recording.checkpoint.value)
+
+            preferences.put("unfinished-track", "589\n800\n${track.title}")
+            assertNull(DesktopResume(preferences).checkpoint.value)
+
+            recording.observe(sample(60_000, playing = true))
+            recording.observe(sample(2_000, playing = false))
+            assertNull(DesktopResume(preferences).checkpoint.value)
+        }
+
+    @Test
     fun ignoresInvalidSavedValueAndForgetsOnlyTheRequestedTrack() =
         withPreferences { preferences ->
             preferences.put("unfinished-track", "broken")

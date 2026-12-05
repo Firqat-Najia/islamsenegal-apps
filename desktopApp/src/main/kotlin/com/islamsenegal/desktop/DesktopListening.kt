@@ -37,6 +37,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -49,7 +50,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.key.Key
@@ -150,7 +150,11 @@ internal fun DesktopListening(
     val activeTrack by player.currentTrack.collectAsState()
     val playing by player.isPlaying.collectAsState()
     val status by player.playerState.collectAsState()
-    val checkpoint = if (activeTrack == null) resume.checkpoint.collectAsState().value else null
+    val savedCheckpoint by resume.checkpoint.collectAsState()
+    // Browse keeps the shortcut it opened with until the listener leaves the section: hiding it as
+    // soon as playback starts would shift the whole page under the pointer.
+    val openingCheckpoint = remember(section) { savedCheckpoint.takeIf { player.currentTrack.value == null } }
+    val checkpoint = openingCheckpoint?.takeIf { activeTrack != null || savedCheckpoint?.trackId == it.trackId }
     var pendingTrack by remember { mutableStateOf<TrackRequest?>(null) }
     var playError by remember { mutableStateOf<TrackRequestError?>(null) }
 
@@ -341,125 +345,142 @@ internal fun DesktopListening(
                 if (wide) {
                     DesktopSidebar(section, ::selectSection, sidebarFocus)
                 }
-                Box(Modifier.weight(1f).fillMaxHeight()) {
-                    Column(Modifier.fillMaxSize()) {
-                        if (!wide && !hasDetail) {
-                            CompactDesktopMenu(section, ::selectSection, sidebarFocus)
-                        }
-                        if (hasDetail) {
-                            val backLabel = stringResource(Res.string.back)
-                            DesktopTooltip("$backLabel (Esc)") {
-                                TextButton(
-                                    onClick = ::goBack,
-                                    modifier =
-                                        Modifier
-                                            .padding(start = 16.dp, top = 12.dp, bottom = 2.dp)
-                                            .focusRequester(backFocus)
-                                            .pointerHoverIcon(PointerIcon.Hand),
-                                ) {
-                                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null, modifier = Modifier.size(18.dp))
-                                    Text(backLabel, modifier = Modifier.padding(start = 8.dp))
+                BoxWithConstraints(Modifier.weight(1f).fillMaxHeight()) {
+                    CompositionLocalProvider(LocalPaneWidth provides maxWidth) {
+                        Column(Modifier.fillMaxSize()) {
+                            if (!wide && !hasDetail) {
+                                CompactDesktopMenu(section, ::selectSection, sidebarFocus)
+                            }
+                            if (hasDetail) {
+                                val backLabel = stringResource(Res.string.back)
+                                DesktopTooltip("$backLabel (Esc)") {
+                                    TextButton(
+                                        onClick = ::goBack,
+                                        modifier =
+                                            Modifier
+                                                // Aligns the arrow with the page column below; the
+                                                // button's own 12 dp padding sits in the gutter.
+                                                .padding(start = pageInsets().start - 12.dp, top = 12.dp, bottom = 2.dp)
+                                                .focusRequester(backFocus)
+                                                .pointerHoverIcon(PointerIcon.Hand),
+                                    ) {
+                                        Icon(
+                                            Icons.AutoMirrored.Filled.ArrowBack,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(18.dp),
+                                        )
+                                        Text(backLabel, modifier = Modifier.padding(start = 8.dp))
+                                    }
                                 }
                             }
-                        }
-                        Box(Modifier.weight(1f).fillMaxWidth()) {
-                            if (opened != null) {
-                                PlaylistWindow(api, opened, player, library)
-                            } else if (libraryArticleId != null) {
-                                WrittenFatwaReader(
-                                    api = api,
-                                    id = libraryArticleId,
-                                    library = library,
-                                    onOpenTheme = { slug ->
-                                        libraryArticles.clear()
-                                        fatawa.written = true
-                                        fatawa.reset()
-                                        fatawa.open(FatawaDestination.Theme(slug))
-                                        onSectionChange(DesktopSection.Fatawa)
-                                    },
-                                    onOpenArticle = { nextId ->
-                                        if (libraryArticles.lastOrNull() != nextId) libraryArticles.add(nextId)
-                                    },
-                                )
-                            } else {
-                                when (section) {
-                                    DesktopSection.Browse, DesktopSection.Quran -> {
-                                        val browsing = section == DesktopSection.Browse
-                                        if (browsing && !showPlaylistLibrary) {
-                                            DesktopBrowseHome(
-                                                listState = browseHomeList,
-                                                featured = featured,
-                                                latest = latest,
-                                                player = player,
-                                                library = library,
-                                                checkpoint = checkpoint,
-                                                pendingTrackId = requested?.trackId,
-                                                resumeError = playError?.takeIf { it.isResumeShortcut }?.let { stringResource(it.message) },
-                                                historyError =
-                                                    playError?.takeUnless { it.isResumeShortcut }?.let {
-                                                        stringResource(
-                                                            it.message,
-                                                        )
+                            Box(Modifier.weight(1f).fillMaxWidth()) {
+                                if (opened != null) {
+                                    PlaylistWindow(api, opened, player, library)
+                                } else if (libraryArticleId != null) {
+                                    WrittenFatwaReader(
+                                        api = api,
+                                        id = libraryArticleId,
+                                        library = library,
+                                        onOpenTheme = { slug ->
+                                            libraryArticles.clear()
+                                            fatawa.written = true
+                                            fatawa.reset()
+                                            fatawa.open(FatawaDestination.Theme(slug))
+                                            onSectionChange(DesktopSection.Fatawa)
+                                        },
+                                        onOpenArticle = { nextId ->
+                                            if (libraryArticles.lastOrNull() != nextId) libraryArticles.add(nextId)
+                                        },
+                                    )
+                                } else {
+                                    when (section) {
+                                        DesktopSection.Browse, DesktopSection.Quran -> {
+                                            val browsing = section == DesktopSection.Browse
+                                            if (browsing && !showPlaylistLibrary) {
+                                                DesktopBrowseHome(
+                                                    listState = browseHomeList,
+                                                    featured = featured,
+                                                    latest = latest,
+                                                    player = player,
+                                                    library = library,
+                                                    checkpoint = checkpoint,
+                                                    pendingTrackId = requested?.trackId,
+                                                    resumeError =
+                                                        playError?.takeIf { it.isResumeShortcut }?.let {
+                                                            stringResource(
+                                                                it.message,
+                                                            )
+                                                        },
+                                                    historyError =
+                                                        playError?.takeUnless { it.isResumeShortcut }?.let {
+                                                            stringResource(
+                                                                it.message,
+                                                            )
+                                                        },
+                                                    restorePlaylistFocus = restorePlaylistFocus,
+                                                    onPlaylistFocusRestored = { restorePlaylistFocus = false },
+                                                    onResume = {
+                                                        playError = null
+                                                        if (player.currentTrack.value?.id == it.trackId) {
+                                                            player.togglePlayPause()
+                                                        } else {
+                                                            pendingTrack = TrackRequest(it.trackId, it.positionMs, isResumeShortcut = true)
+                                                        }
                                                     },
-                                                restorePlaylistFocus = restorePlaylistFocus,
-                                                onPlaylistFocusRestored = { restorePlaylistFocus = false },
-                                                onResume = {
-                                                    playError = null
-                                                    pendingTrack = TrackRequest(it.trackId, it.positionMs, isResumeShortcut = true)
-                                                },
-                                                onOpenPlaylists = {
-                                                    pendingTrack = null
-                                                    playError = null
-                                                    browse.search("")
-                                                    playlistLibraryVisited = true
-                                                    showPlaylistLibrary = true
-                                                },
-                                                onOpenPlaylist = ::openPlaylist,
-                                                onOpenAudio = {
-                                                    audio.search("")
-                                                    selectSection(DesktopSection.Audio)
-                                                },
-                                                onOpenLibrary = { selectSection(DesktopSection.Library) },
-                                                onPlayAudio = { queue, index ->
-                                                    pendingTrack = null
-                                                    playError = null
-                                                    if (player.currentTrack.value?.id == queue[index].id) {
-                                                        player.togglePlayPause()
-                                                    } else {
-                                                        player.loadQueue(queue, startIndex = index)
-                                                    }
-                                                },
-                                                onPlayHistory = ::playHistory,
-                                            )
-                                        } else {
-                                            DesktopCatalogue(
-                                                section = section,
-                                                catalogue = if (browsing) browse else quran,
-                                                reciterFilter = reciterFilter,
-                                                onReciterFilterChange = { reciterFilter = it },
-                                                gridState = if (browsing) browseGrid else quranGrid,
-                                                searchFocus = searchFocus,
-                                                onOpenPlaylist = ::openPlaylist,
-                                            )
+                                                    onOpenPlaylists = {
+                                                        pendingTrack = null
+                                                        playError = null
+                                                        browse.search("")
+                                                        playlistLibraryVisited = true
+                                                        showPlaylistLibrary = true
+                                                    },
+                                                    onOpenPlaylist = ::openPlaylist,
+                                                    onOpenAudio = {
+                                                        audio.search("")
+                                                        selectSection(DesktopSection.Audio)
+                                                    },
+                                                    onOpenLibrary = { selectSection(DesktopSection.Library) },
+                                                    onPlayAudio = { queue, index ->
+                                                        pendingTrack = null
+                                                        playError = null
+                                                        if (player.currentTrack.value?.id == queue[index].id) {
+                                                            player.togglePlayPause()
+                                                        } else {
+                                                            player.loadQueue(queue, startIndex = index)
+                                                        }
+                                                    },
+                                                    onPlayHistory = ::playHistory,
+                                                )
+                                            } else {
+                                                DesktopCatalogue(
+                                                    section = section,
+                                                    catalogue = if (browsing) browse else quran,
+                                                    reciterFilter = reciterFilter,
+                                                    onReciterFilterChange = { reciterFilter = it },
+                                                    gridState = if (browsing) browseGrid else quranGrid,
+                                                    searchFocus = searchFocus,
+                                                    onOpenPlaylist = ::openPlaylist,
+                                                )
+                                            }
                                         }
+                                        DesktopSection.Audio -> DesktopAudioScreen(audio, audioList, player, library)
+                                        DesktopSection.Fatawa -> DesktopFatawa(api, player, fatawa, library)
+                                        DesktopSection.Library ->
+                                            DesktopLibraryScreen(
+                                                library = library,
+                                                activeTrackId = activeTrack?.id,
+                                                playing = playing,
+                                                pendingTrackId = requested?.trackId,
+                                                playError = playError?.let { stringResource(it.message) },
+                                                onPlaylist = ::openPlaylist,
+                                                onTrack = ::playHistory,
+                                                onWrittenFatwa = { id ->
+                                                    pendingTrack = null
+                                                    libraryArticles.add(id)
+                                                },
+                                            )
+                                        DesktopSection.Settings -> DesktopSettingsScreen(settings)
                                     }
-                                    DesktopSection.Audio -> DesktopAudioScreen(audio, audioList, player, library)
-                                    DesktopSection.Fatawa -> DesktopFatawa(api, player, fatawa, library)
-                                    DesktopSection.Library ->
-                                        DesktopLibraryScreen(
-                                            library = library,
-                                            activeTrackId = activeTrack?.id,
-                                            playing = playing,
-                                            pendingTrackId = requested?.trackId,
-                                            playError = playError?.let { stringResource(it.message) },
-                                            onPlaylist = ::openPlaylist,
-                                            onTrack = ::playHistory,
-                                            onWrittenFatwa = { id ->
-                                                pendingTrack = null
-                                                libraryArticles.add(id)
-                                            },
-                                        )
-                                    DesktopSection.Settings -> DesktopSettingsScreen(settings)
                                 }
                             }
                         }
@@ -555,7 +576,7 @@ private fun DestinationButton(
                 .border(if (focused) 2.dp else 0.dp, if (focused) focusColor else Color.Transparent, shape)
                 .hoverable(interactionSource)
                 .pointerHoverIcon(PointerIcon.Hand)
-                .onFocusChanged { focused = it.isFocused }
+                .onFocusVisibleChanged { focused = it }
                 .semantics { this.selected = selected }
                 .clickable(
                     interactionSource = interactionSource,
@@ -613,7 +634,7 @@ private fun CompactDesktopMenu(
                             Modifier
                                 .heightIn(min = 36.dp)
                                 .focusRequester(focusRequester)
-                                .onFocusChanged { triggerFocused = it.isFocused }
+                                .onFocusVisibleChanged { triggerFocused = it }
                                 .pointerHoverIcon(PointerIcon.Hand),
                         shape = RoundedCornerShape(10.dp),
                         color = colors.surface,

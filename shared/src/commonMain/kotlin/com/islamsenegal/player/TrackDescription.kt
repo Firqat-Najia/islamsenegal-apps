@@ -10,6 +10,10 @@ private val namedEntities =
     mapOf("&nbsp;" to " ", "&quot;" to "\"", "&#39;" to "'", "&apos;" to "'", "&lt;" to "<", "&gt;" to ">", "&amp;" to "&")
 private val blankLines = Regex("\n{3,}")
 
+// Telegram and WhatsApp mark bold as *text*; the bot copies channel posts with the markers in.
+private val chatBold = Regex("""(?<![\p{L}\p{N}])\*(\S(?:[^*\n]*\S)?)\*(?![\p{L}\p{N}])""")
+private val strayAsterisk = Regex("""(^|\s)\*+(?=\s|$)""", RegexOption.MULTILINE)
+
 /** Turns a track description, plain text or editor HTML, into display text; null when nothing is left. */
 fun plainDescription(raw: String?): String? {
     if (raw.isNullOrBlank()) return null
@@ -33,6 +37,8 @@ fun plainDescription(raw: String?): String? {
         namedEntities.forEach { (entity, value) -> text = text.replace(entity, value) }
     }
     return text
+        .replace(chatBold, "$1")
+        .replace(strayAsterisk, "$1")
         .lines()
         .joinToString("\n") { it.trim() }
         .replace(blankLines, "\n\n")

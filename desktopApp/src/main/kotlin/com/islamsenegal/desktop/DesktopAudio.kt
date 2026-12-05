@@ -9,14 +9,12 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollbarAdapter
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -34,7 +32,6 @@ import com.islamsenegal.desktop.resources.desktop_audio_search
 import com.islamsenegal.player.AudioPlayerController
 import com.islamsenegal.player.toPlayerTrack
 import com.islamsenegal.shared.Res
-import com.islamsenegal.shared.playlist_show_more
 import com.islamsenegal.shared.search_no_audio
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
@@ -53,9 +50,25 @@ internal fun DesktopAudioScreen(
     val playing by player.isPlaying.collectAsState()
     val favorites by library.favoriteIds.collectAsState(emptySet())
     val scope = rememberCoroutineScope()
+    val showLatestHeading = catalogue.query.isBlank() && tracks.isNotEmpty()
+    PrefetchNextPage(
+        enabled = catalogue.hasMore && !catalogue.loading && catalogue.error == null,
+        page = catalogue.page,
+        nearEnd = {
+            val layout = listState.layoutInfo
+            val lastTrackIndex = tracks.lastIndex + if (showLatestHeading) 1 else 0
+            tracks.isEmpty() ||
+                (
+                    layout.totalItemsCount == lastTrackIndex + 2 &&
+                        (layout.visibleItemsInfo.lastOrNull()?.index ?: -1) >= lastTrackIndex - 3
+                )
+        },
+        loadMore = catalogue::loadMore,
+    )
 
-    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
-        Column(Modifier.widthIn(max = 960.dp).fillMaxSize()) {
+    val insets = pageInsets()
+    Box(Modifier.fillMaxSize()) {
+        Column(Modifier.fillMaxSize()) {
             DesktopCatalogueHeader(
                 title = stringResource(DesktopRes.string.desktop_audio),
                 query = catalogue.query,
@@ -66,10 +79,10 @@ internal fun DesktopAudioScreen(
                 LazyColumn(
                     state = listState,
                     modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(start = 24.dp, end = 24.dp, bottom = 20.dp),
+                    contentPadding = PaddingValues(start = insets.start, end = insets.end, bottom = 20.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    if (catalogue.query.isBlank() && tracks.isNotEmpty()) {
+                    if (showLatestHeading) {
                         item {
                             Text(
                                 text = stringResource(DesktopRes.string.desktop_audio_latest),
@@ -99,11 +112,7 @@ internal fun DesktopAudioScreen(
                         when {
                             catalogue.loading -> DesktopLoading()
                             error != null -> CatalogueError(error, catalogue::retry)
-                            catalogue.hasMore ->
-                                TextButton(onClick = catalogue::loadMore) {
-                                    Text(stringResource(Res.string.playlist_show_more))
-                                }
-                            tracks.isEmpty() ->
+                            tracks.isEmpty() && !catalogue.hasMore ->
                                 Text(
                                     text = stringResource(Res.string.search_no_audio),
                                     modifier = Modifier.padding(vertical = 12.dp),

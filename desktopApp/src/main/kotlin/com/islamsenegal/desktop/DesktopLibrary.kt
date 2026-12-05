@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.items
@@ -36,6 +37,7 @@ import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -45,15 +47,18 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import app.cash.sqldelight.db.SqlDriver
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
@@ -74,6 +79,7 @@ import com.islamsenegal.shared.Res
 import com.islamsenegal.shared.add_to_favorites
 import com.islamsenegal.shared.favorite_playlists
 import com.islamsenegal.shared.favorite_tracks
+import com.islamsenegal.shared.favorites
 import com.islamsenegal.shared.history_empty
 import com.islamsenegal.shared.recently_listened
 import com.islamsenegal.shared.remove_favorite
@@ -256,6 +262,8 @@ internal fun DesktopLibraryScreen(
     val playlists by library.playlists.collectAsState(emptyList())
     val writtenFatawa by library.writtenFatawa.collectAsState(emptyList())
     var section by remember { mutableStateOf(LibrarySection.History) }
+    var favoriteSection by remember { mutableStateOf(LibrarySection.Tracks) }
+    val historyByTrack = remember(history) { history.associateBy { it.trackId } }
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val removedMessage = stringResource(Res.string.remove_favorite)
@@ -291,8 +299,23 @@ internal fun DesktopLibraryScreen(
                     DesktopHeading(stringResource(Res.string.tab_library))
                     Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())) {
                         DesktopSegmentedRow {
-                            LibrarySection.entries.forEach { choice ->
-                                SectionChoice(sectionLabels.getValue(choice), section == choice) { section = choice }
+                            SectionChoice(sectionLabels.getValue(LibrarySection.History), section == LibrarySection.History) {
+                                section = LibrarySection.History
+                            }
+                            SectionChoice(stringResource(Res.string.favorites), section != LibrarySection.History) {
+                                section = favoriteSection
+                            }
+                        }
+                    }
+                    if (section != LibrarySection.History) {
+                        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())) {
+                            DesktopSegmentedRow {
+                                LibrarySection.entries.drop(1).forEach { choice ->
+                                    SectionChoice(sectionLabels.getValue(choice), section == choice) {
+                                        favoriteSection = choice
+                                        section = choice
+                                    }
+                                }
                             }
                         }
                     }
@@ -328,6 +351,7 @@ internal fun DesktopLibraryScreen(
                 items(tracks, key = { "saved-track-${it.id}" }) { entry ->
                     val id = entry.id.toInt()
                     val active = activeTrackId == id
+                    val checkpoint = historyByTrack[entry.id]
                     LibraryRow(
                         title = entry.title.orEmpty(),
                         subtitle = entry.authorName,
@@ -335,9 +359,10 @@ internal fun DesktopLibraryScreen(
                         active = active,
                         playing = playing,
                         isAudio = true,
+                        progress = checkpoint?.resumeProgress(),
                         loading = pendingTrackId == id,
                         enabled = pendingTrackId == null,
-                        onOpen = { onTrack(id, 0) },
+                        onOpen = { onTrack(id, checkpoint?.positionMs ?: 0L) },
                     ) {
                         FavoriteButton(true) {
                             scope.launch {
@@ -460,7 +485,7 @@ private fun LibraryWrittenRow(
                         .weight(1f)
                         .hoverable(interactionSource)
                         .pointerHoverIcon(PointerIcon.Hand)
-                        .onFocusChanged { focused = it.isFocused }
+                        .onFocusVisibleChanged { focused = it }
                         .clickable(
                             interactionSource = interactionSource,
                             indication = null,
@@ -519,11 +544,19 @@ internal fun DesktopHistoryRow(
         active = activeTrackId == id,
         playing = playing,
         isAudio = true,
+        progress = entry.resumeProgress(),
         loading = pendingTrackId == id,
         enabled = pendingTrackId == null,
         onOpen = { onTrack(id, entry.positionMs) },
     )
 }
+
+private fun ListeningHistory.resumeProgress(): Float? =
+    if (positionMs > 0 && durationMs > 0) {
+        (positionMs.toFloat() / durationMs).coerceIn(0f, 1f)
+    } else {
+        null
+    }
 
 @Composable
 private fun LibraryRow(
@@ -533,6 +566,7 @@ private fun LibraryRow(
     active: Boolean,
     playing: Boolean,
     isAudio: Boolean,
+    progress: Float? = null,
     loading: Boolean = false,
     enabled: Boolean = true,
     onOpen: () -> Unit,
@@ -572,7 +606,7 @@ private fun LibraryRow(
                         .weight(1f)
                         .hoverable(interactionSource)
                         .pointerHoverIcon(PointerIcon.Hand)
-                        .onFocusChanged { focused = it.isFocused }
+                        .onFocusVisibleChanged { focused = it }
                         .clickable(
                             interactionSource = interactionSource,
                             indication = null,
@@ -590,7 +624,7 @@ private fun LibraryRow(
                         modifier = Modifier.fillMaxWidth(),
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.SemiBold,
-                        color = if (active) colors.primary else colors.onSurface,
+                        color = colors.onSurface,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -603,6 +637,21 @@ private fun LibraryRow(
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
+                    }
+                    if (progress != null) {
+                        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                            Box(
+                                Modifier
+                                    .padding(top = 4.dp)
+                                    .fillMaxWidth()
+                                    .height(3.dp)
+                                    .clip(CircleShape)
+                                    .background(colors.outlineVariant)
+                                    .semantics { progressBarRangeInfo = ProgressBarRangeInfo(progress, 0f..1f) },
+                            ) {
+                                Box(Modifier.fillMaxWidth(progress).height(3.dp).background(colors.primary))
+                            }
+                        }
                     }
                 }
                 if (isAudio) {

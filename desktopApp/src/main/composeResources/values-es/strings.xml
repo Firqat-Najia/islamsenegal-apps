@@ -8,7 +8,9 @@
     <string name="desktop_audio_search">Buscar audios</string>
     <string name="desktop_browse">Explorar</string>
     <string name="desktop_continue">Seguir escuchando</string>
-    <string name="desktop_load_more">Mostrar más listas</string>
+    <string name="desktop_show_description">Mostrar descripción</string>
+    <string name="desktop_hide_description">Ocultar descripción</string>
+    <string name="desktop_track_description">Descripción de la pista</string>
     <string name="desktop_loading">Cargando…</string>
     <string name="desktop_playback_position">Posición de reproducción</string>
     <string name="desktop_audio_fatawa">Fatuas en audio</string>

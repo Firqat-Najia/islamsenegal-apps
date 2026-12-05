@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -25,13 +26,18 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.rememberScrollbarAdapter
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -65,8 +71,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.layout.ContentScale
@@ -81,18 +90,27 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Popup
+import androidx.compose.ui.window.PopupProperties
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
+import androidx.compose.ui.window.rememberComponentRectPositionProvider
 import androidx.compose.ui.window.rememberWindowState
 import coil3.compose.AsyncImage
 import com.islamsenegal.data.models.PlayablePlaylist
 import com.islamsenegal.data.remote.IslamSenegalApi
 import com.islamsenegal.data.remote.createPlatformHttpClient
 import com.islamsenegal.desktop.player.DesktopAudioPlayerController
+import com.islamsenegal.desktop.player.MacNowPlaying
+import com.islamsenegal.desktop.resources.desktop_hide_description
 import com.islamsenegal.desktop.resources.desktop_playback_position
+import com.islamsenegal.desktop.resources.desktop_show_description
+import com.islamsenegal.desktop.resources.desktop_track_description
 import com.islamsenegal.history.ListeningHistoryRecorder
 import com.islamsenegal.i18n.localizeDigits
 import com.islamsenegal.player.AudioPlayerController
@@ -100,6 +118,7 @@ import com.islamsenegal.player.PLAYBACK_SPEEDS
 import com.islamsenegal.player.PlayerState
 import com.islamsenegal.player.PlayerTrack
 import com.islamsenegal.player.formatPlaybackSpeed
+import com.islamsenegal.player.plainDescription
 import com.islamsenegal.player.toPlayerTrack
 import com.islamsenegal.shared.Res
 import com.islamsenegal.shared.app_name
@@ -142,6 +161,7 @@ fun main() {
     val settings = DesktopSettings(preferences)
     val library = DesktopLibrary.open()
     val scope = CoroutineScope(Dispatchers.IO)
+    val nowPlaying = MacNowPlaying.open(player)?.observe(scope)
     val historyRecording =
         ListeningHistoryRecorder(record = {
             track,
@@ -184,6 +204,7 @@ fun main() {
         }
     } finally {
         runBlocking {
+            nowPlaying?.cancelAndJoin()
             recording.cancelAndJoin()
             historyRecording.cancelAndJoin()
         }
@@ -253,11 +274,12 @@ private fun PlaylistContent(
     val scope = rememberCoroutineScope()
 
     Column(Modifier.fillMaxSize()) {
-        Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
+        val insets = pageInsets()
+        Box(Modifier.weight(1f).fillMaxWidth()) {
             LazyColumn(
                 state = listState,
-                modifier = Modifier.widthIn(max = 960.dp).fillMaxSize(),
-                contentPadding = PaddingValues(start = 24.dp, top = 8.dp, end = 24.dp, bottom = 22.dp),
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(start = insets.start, top = 8.dp, end = insets.end, bottom = 22.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 item {
@@ -310,34 +332,63 @@ private fun PlaylistHeader(
 ) {
     val count = pluralStringResource(Res.plurals.tracks_count, playableCount, localizedDigits(playableCount.toString()))
     val duration = playlist.durationMs?.takeIf { it > 0 }?.let { localizedDuration(it) }
+    val description = remember(playlist.description) { plainDescription(playlist.description) }
+    var expanded by remember(playlist) { mutableStateOf(false) }
+    var hasMore by remember(description) { mutableStateOf(false) }
     Surface(
         modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
         shape = RoundedCornerShape(16.dp),
         color = MaterialTheme.colorScheme.surfaceVariant,
         border = BorderStroke(1.dp, desktopColors.cardBorder),
     ) {
-        Row(
+        Column(
             modifier = Modifier.padding(16.dp),
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
-            verticalAlignment = Alignment.CenterVertically,
+            verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Artwork(playlist.coverUrl, Modifier.size(94.dp))
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(
-                    text = playlist.title,
-                    modifier = Modifier.fillMaxWidth().semantics { heading() },
-                    style = MaterialTheme.typography.headlineSmall,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    fontWeight = FontWeight.Bold,
-                )
-                Text(
-                    text = listOfNotNull(count, duration).joinToString(" · "),
-                    modifier = Modifier.fillMaxWidth(),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Artwork(playlist.coverUrl, Modifier.size(94.dp))
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(
+                        text = playlist.title,
+                        modifier = Modifier.fillMaxWidth().semantics { heading() },
+                        style = MaterialTheme.typography.headlineSmall,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        fontWeight = FontWeight.Bold,
+                    )
+                    Text(
+                        text = listOfNotNull(count, duration).joinToString(" · "),
+                        modifier = Modifier.fillMaxWidth(),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                FavoriteButton(favorite, onFavorite)
             }
-            FavoriteButton(favorite, onFavorite)
+            if (description != null) {
+                SelectionContainer {
+                    Text(
+                        text = description,
+                        modifier = Modifier.widthIn(max = 720.dp),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = if (expanded) Int.MAX_VALUE else 2,
+                        overflow = TextOverflow.Ellipsis,
+                        onTextLayout = { if (!expanded) hasMore = it.hasVisualOverflow },
+                    )
+                }
+                if (expanded || hasMore) {
+                    TextButton(onClick = { expanded = !expanded }) {
+                        Text(
+                            stringResource(
+                                if (expanded) DesktopRes.string.desktop_hide_description else DesktopRes.string.desktop_show_description,
+                            ),
+                        )
+                    }
+                }
+            }
         }
     }
 }
@@ -387,7 +438,7 @@ internal fun TrackRow(
                         .weight(1f)
                         .hoverable(interactionSource)
                         .pointerHoverIcon(PointerIcon.Hand)
-                        .onFocusChanged { focused = it.isFocused }
+                        .onFocusVisibleChanged { focused = it }
                         .clickable(
                             interactionSource = interactionSource,
                             indication = null,
@@ -405,7 +456,7 @@ internal fun TrackRow(
                         modifier = Modifier.fillMaxWidth(),
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.SemiBold,
-                        color = if (active) colors.primary else colors.onSurface,
+                        color = colors.onSurface,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -463,13 +514,36 @@ internal fun Artwork(
     url: String?,
     modifier: Modifier,
     imageAlignment: Alignment = Alignment.Center,
+    placeholderTitle: String? = null,
 ) {
     val source = url?.takeIf(String::isNotBlank)
-    Box(
-        modifier.clip(RoundedCornerShape(8.dp)).background(MaterialTheme.colorScheme.surfaceVariant),
+    val colors = MaterialTheme.colorScheme
+    val initial = remember(placeholderTitle) { placeholderTitle?.firstOrNull(Char::isLetterOrDigit)?.uppercase() }
+    BoxWithConstraints(
+        modifier.clip(RoundedCornerShape(8.dp)).background(if (initial != null) colors.secondaryContainer else colors.surfaceVariant),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(Icons.AutoMirrored.Filled.List, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        // Without a cover a tile shows its title's initial, sized to the tile, instead of a tiny icon.
+        val side = minOf(maxWidth, maxHeight)
+        if (initial != null) {
+            Text(
+                text = initial,
+                style =
+                    MaterialTheme.typography.displaySmall.copy(
+                        fontSize = (side.value * 0.38f).sp,
+                        lineHeight = (side.value * 0.38f).sp,
+                    ),
+                fontWeight = FontWeight.Bold,
+                color = colors.primary,
+            )
+        } else {
+            Icon(
+                imageVector = Icons.AutoMirrored.Filled.List,
+                contentDescription = null,
+                tint = colors.onSurfaceVariant,
+                modifier = Modifier.size((side * 0.4f).coerceIn(18.dp, 40.dp)),
+            )
+        }
         if (source != null) {
             AsyncImage(
                 model = source,
@@ -500,6 +574,13 @@ internal fun PlaybackControls(
     val currentIndex by player.currentIndex.collectAsState()
     var seeking by remember(track.id, duration) { mutableStateOf(false) }
     var seekPosition by remember(track.id, duration) { mutableFloatStateOf(0f) }
+    var showDescription by remember(track.id) { mutableStateOf(false) }
+    // A press on the info button first dismisses the open popover as an outside click; without
+    // this the button's own click would immediately reopen it.
+    var descriptionDismissedAt by remember(track.id) { mutableStateOf(0L) }
+    val toggleDescription = {
+        if (showDescription || System.nanoTime() - descriptionDismissedAt > 300_000_000L) showDescription = !showDescription
+    }
     val canSeek = status == PlayerState.READY || status == PlayerState.ENDED
     LaunchedEffect(canSeek) {
         if (!canSeek) seeking = false
@@ -508,7 +589,7 @@ internal fun PlaybackControls(
     val transportModifier =
         Modifier
             .focusRequester(playerFocus)
-            .onFocusChanged { transportFocused = it.isFocused }
+            .onFocusVisibleChanged { transportFocused = it }
             .border(2.dp, if (transportFocused) MaterialTheme.colorScheme.onSurface else Color.Transparent, CircleShape)
             .padding(2.dp)
             .pointerHoverIcon(PointerIcon.Hand)
@@ -516,6 +597,13 @@ internal fun PlaybackControls(
     Surface(color = MaterialTheme.colorScheme.surface) {
         Column(Modifier.fillMaxWidth()) {
             HorizontalDivider(color = desktopColors.sidebarDivider)
+            val description = track.description
+            if (showDescription && description != null) {
+                TrackDescriptionPopover(description) {
+                    showDescription = false
+                    descriptionDismissedAt = System.nanoTime()
+                }
+            }
             BoxWithConstraints(Modifier.fillMaxWidth()) {
                 val wideBar = maxWidth >= 680.dp
                 Column(
@@ -536,18 +624,7 @@ internal fun PlaybackControls(
                                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                Artwork(artwork, Modifier.size(46.dp))
-                                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                    Text(
-                                        text = track.title,
-                                        modifier = Modifier.fillMaxWidth(),
-                                        style = MaterialTheme.typography.titleSmall,
-                                        fontWeight = FontWeight.SemiBold,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
-                                    )
-                                    TrackMetadata(track.artist)
-                                }
+                                PlayingTrackMetadata(track, artwork, true, showDescription, toggleDescription)
                             }
                             Row(
                                 modifier = Modifier.weight(0.66f),
@@ -596,17 +673,12 @@ internal fun PlaybackControls(
                             horizontalArrangement = Arrangement.spacedBy(10.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Artwork(artwork, Modifier.size(42.dp))
-                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                Text(
-                                    text = track.title,
-                                    modifier = Modifier.fillMaxWidth(),
-                                    style = MaterialTheme.typography.titleSmall,
-                                    fontWeight = FontWeight.SemiBold,
-                                    maxLines = 2,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
-                                TrackMetadata(track.artist)
+                            Row(
+                                modifier = Modifier.weight(1f),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                PlayingTrackMetadata(track, artwork, false, showDescription, toggleDescription)
                             }
                             TransportAction(
                                 status = status,
@@ -655,6 +727,110 @@ internal fun PlaybackControls(
                         )
                     }
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun TrackDescriptionPopover(
+    description: String,
+    onDismiss: () -> Unit,
+) {
+    val colors = MaterialTheme.colorScheme
+    val closeFocus = remember { FocusRequester() }
+    Popup(
+        popupPositionProvider =
+            rememberComponentRectPositionProvider(
+                anchor = Alignment.TopStart,
+                alignment = Alignment.TopEnd,
+                offset = DpOffset(0.dp, (-8).dp),
+            ),
+        onDismissRequest = onDismiss,
+        properties = PopupProperties(focusable = true),
+        onKeyEvent = { event ->
+            if (event.type == KeyEventType.KeyDown && event.key == Key.Escape) {
+                onDismiss()
+                true
+            } else {
+                false
+            }
+        },
+    ) {
+        LaunchedEffect(Unit) { closeFocus.requestFocus() }
+        Surface(
+            // Inset from the window edge on whichever side the reading direction starts.
+            modifier = Modifier.padding(horizontal = 12.dp).widthIn(max = 460.dp),
+            shape = RoundedCornerShape(14.dp),
+            color = colors.surface,
+            border = BorderStroke(1.dp, desktopColors.cardBorder),
+            shadowElevation = 8.dp,
+        ) {
+            Column(Modifier.padding(start = 16.dp, end = 6.dp, top = 6.dp, bottom = 14.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = stringResource(DesktopRes.string.desktop_track_description),
+                        style = MaterialTheme.typography.titleSmall,
+                        modifier = Modifier.weight(1f).semantics { heading() },
+                    )
+                    IconButton(
+                        onClick = onDismiss,
+                        modifier = Modifier.size(36.dp).focusRequester(closeFocus).pointerHoverIcon(PointerIcon.Hand),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Close,
+                            contentDescription = stringResource(DesktopRes.string.desktop_hide_description),
+                            modifier = Modifier.size(18.dp),
+                        )
+                    }
+                }
+                Box(Modifier.padding(end = 10.dp).heightIn(max = 260.dp).verticalScroll(rememberScrollState())) {
+                    SelectionContainer {
+                        Text(
+                            text = description,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = colors.onSurfaceVariant,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun RowScope.PlayingTrackMetadata(
+    track: PlayerTrack,
+    artwork: String?,
+    wide: Boolean,
+    expanded: Boolean,
+    toggleDescription: () -> Unit,
+) {
+    Artwork(artwork, Modifier.size(if (wide) 46.dp else 42.dp))
+    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text(
+            text = track.title,
+            modifier = Modifier.fillMaxWidth(),
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.SemiBold,
+            maxLines = if (wide) 1 else 2,
+            overflow = TextOverflow.Ellipsis,
+        )
+        TrackMetadata(track.artist)
+    }
+    if (!track.description.isNullOrBlank()) {
+        val label = stringResource(if (expanded) DesktopRes.string.desktop_hide_description else DesktopRes.string.desktop_show_description)
+        DesktopTooltip(label) {
+            IconButton(
+                onClick = toggleDescription,
+                modifier = Modifier.size(36.dp).pointerHoverIcon(PointerIcon.Hand),
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.Info,
+                    contentDescription = label,
+                    tint = if (expanded) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(18.dp),
+                )
             }
         }
     }
@@ -872,7 +1048,7 @@ private fun PlaybackSpeedSelector(
                 modifier =
                     Modifier
                         .heightIn(min = 28.dp)
-                        .onFocusChanged { focused = it.isFocused }
+                        .onFocusVisibleChanged { focused = it }
                         .pointerHoverIcon(PointerIcon.Hand)
                         .semantics {
                             contentDescription = speedDescription

@@ -8,18 +8,22 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollbarAdapter
@@ -48,7 +52,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.semantics.Role
@@ -67,6 +70,7 @@ import androidx.compose.ui.unit.dp
 import com.islamsenegal.data.models.PaginatedResponse
 import com.islamsenegal.data.models.WrittenFatwa
 import com.islamsenegal.data.models.WrittenFatwaSummary
+import com.islamsenegal.data.models.WrittenFatwaThemeCard
 import com.islamsenegal.data.remote.IslamSenegalApi
 import com.islamsenegal.desktop.resources.desktop_audio_fatawa
 import com.islamsenegal.desktop.resources.desktop_copy_link
@@ -148,13 +152,13 @@ internal fun DesktopFatawa(
         when (destination) {
             null ->
                 Column(Modifier.fillMaxSize()) {
-                    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
+                    val insets = pageInsets()
+                    Box(Modifier.fillMaxWidth()) {
                         Column(
                             modifier =
                                 Modifier
-                                    .widthIn(max = 960.dp)
                                     .fillMaxWidth()
-                                    .padding(start = 24.dp, end = 24.dp, top = 24.dp, bottom = 6.dp),
+                                    .padding(start = insets.start, end = insets.end, top = 24.dp, bottom = 6.dp),
                             verticalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
                             DesktopHeading(stringResource(Res.string.tab_fatawa))
@@ -210,8 +214,8 @@ internal fun DesktopFatawa(
                                         )
                                     }
                                 }
-                                items(filtered, key = { it.id }) { category ->
-                                    TopicRow(category.title) { navigation.open(category) }
+                                item("categories") {
+                                    TopicGrid(filtered.map { Topic("category-${it.id}", it.title) { navigation.open(it) } })
                                 }
                             }
                         }
@@ -225,8 +229,12 @@ internal fun DesktopFatawa(
                 FatawaPages(
                     destination.title,
                     stringResource(Res.string.search_no_audio),
-                    { api.fetchFatawaDetails(destination.id, it) },
+                    { page ->
+                        val result = api.fetchFatawaDetails(destination.id, page)
+                        result.copy(items = result.items.filter { it.id != null && !it.audioUrl.isNullOrBlank() })
+                    },
                     { it.id },
+                    autoLoad = true,
                 ) { entry, allEntries ->
                     val track = entry.toPlayerTrack()
                     if (track.id > 0 && track.audioUrl.isNotBlank()) {
@@ -261,10 +269,8 @@ internal fun DesktopFatawa(
                         fetch = { api.fetchWrittenFatwaThemeQuestions(destination.slug, it) },
                         identity = { it.id },
                         beforeEntries = {
-                            items(detail.childThemes, key = { "theme-${it.slug}" }) { theme ->
-                                TopicRow(theme.name, questionCount(theme.questionsCount)) {
-                                    navigation.open(FatawaDestination.Theme(theme.slug))
-                                }
+                            if (detail.childThemes.isNotEmpty()) {
+                                item("themes") { ThemeGrid(detail.childThemes, navigation) }
                             }
                         },
                     ) { question, _ -> QuestionRow(question, navigation, showTheme = false) }
@@ -294,11 +300,7 @@ private fun WrittenFatawaHome(
                         DesktopHeading(stringResource(Res.string.written_themes), small = true)
                     }
                 }
-                items(home.themes, key = { "theme-${it.slug}" }) { theme ->
-                    TopicRow(theme.name, questionCount(theme.questionsCount)) {
-                        navigation.open(FatawaDestination.Theme(theme.slug))
-                    }
-                }
+                item("themes") { ThemeGrid(home.themes, navigation) }
             }
             if (home.recentQuestions.isNotEmpty()) {
                 item {
@@ -438,7 +440,7 @@ internal fun WrittenFatwaReader(
                                 onClick = { onOpenTheme(current.theme.slug) },
                                 modifier =
                                     Modifier
-                                        .onFocusChanged { themeFocused = it.isFocused }
+                                        .onFocusVisibleChanged { themeFocused = it }
                                         .pointerHoverIcon(PointerIcon.Hand),
                                 shape = RoundedCornerShape(8.dp),
                                 color = colors.surfaceVariant,
@@ -624,6 +626,7 @@ private fun <T> FatawaPages(
     emptyMessage: String,
     fetch: suspend (Int) -> PaginatedResponse<T>,
     identity: (T) -> Any?,
+    autoLoad: Boolean = false,
     beforeEntries: LazyListScope.() -> Unit = {},
     render: @Composable (T, List<T>) -> Unit,
 ) {
@@ -648,7 +651,28 @@ private fun <T> FatawaPages(
             loading = false
         }
     }
-    DesktopList(topPadding = 8) {
+    val listState = rememberLazyListState()
+
+    fun loadMore() {
+        loading = true
+        page++
+    }
+    if (autoLoad) {
+        PrefetchNextPage(
+            enabled = hasMore && !loading && error == null,
+            page = page,
+            nearEnd = {
+                val layout = listState.layoutInfo
+                entries.isEmpty() ||
+                    (
+                        layout.totalItemsCount == entries.size + 2 &&
+                            (layout.visibleItemsInfo.lastOrNull()?.index ?: -1) >= entries.size - 3
+                    )
+            },
+            loadMore = ::loadMore,
+        )
+    }
+    DesktopList(topPadding = 8, listState = listState) {
         item {
             Box(Modifier.padding(bottom = 4.dp)) {
                 DesktopHeading(title)
@@ -664,14 +688,11 @@ private fun <T> FatawaPages(
                         loading = true
                         attempt++
                     }
-                hasMore ->
-                    TextButton(onClick = {
-                        loading = true
-                        page++
-                    }) {
+                hasMore && !autoLoad ->
+                    TextButton(onClick = ::loadMore) {
                         Text(stringResource(DesktopRes.string.desktop_load_entries))
                     }
-                entries.isEmpty() -> DesktopEmpty(emptyMessage)
+                entries.isEmpty() && !hasMore -> DesktopEmpty(emptyMessage)
             }
         }
     }
@@ -706,14 +727,15 @@ internal fun <T : Any> DesktopRequest(
 internal fun DesktopList(
     maxWidth: Int = 960,
     topPadding: Int = 24,
+    listState: LazyListState = rememberLazyListState(),
     content: LazyListScope.() -> Unit,
 ) {
-    val listState = rememberLazyListState()
-    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+    val insets = pageInsets(maxWidth)
+    Box(Modifier.fillMaxSize()) {
         LazyColumn(
             state = listState,
-            modifier = Modifier.widthIn(max = maxWidth.dp).fillMaxSize(),
-            contentPadding = PaddingValues(start = 24.dp, top = topPadding.dp, end = 24.dp, bottom = 22.dp),
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(start = insets.start, top = topPadding.dp, end = insets.end, bottom = 22.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
             content = content,
         )
@@ -746,10 +768,58 @@ internal fun DesktopEmpty(text: String) {
     )
 }
 
+internal class Topic(
+    val key: String,
+    val title: String,
+    val description: String? = null,
+    val onOpen: () -> Unit,
+)
+
+/**
+ * Category and theme indexes are short labels: a grid lets the listener scan them at once
+ * instead of scrolling a column of full-width rows.
+ */
+@Composable
+internal fun TopicGrid(topics: List<Topic>) {
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val columns = ((maxWidth + 8.dp) / (240.dp + 8.dp)).toInt().coerceIn(1, 4)
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            topics.chunked(columns).forEach { row ->
+                Row(
+                    modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    row.forEach { topic ->
+                        key(topic.key) {
+                            TopicRow(topic.title, topic.description, Modifier.weight(1f).fillMaxHeight(), topic.onOpen)
+                        }
+                    }
+                    repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ThemeGrid(
+    themes: List<WrittenFatwaThemeCard>,
+    navigation: FatawaNavigation,
+) {
+    TopicGrid(
+        themes.map { theme ->
+            Topic("theme-${theme.slug}", theme.name, questionCount(theme.questionsCount)) {
+                navigation.open(FatawaDestination.Theme(theme.slug))
+            }
+        },
+    )
+}
+
 @Composable
 internal fun TopicRow(
     title: String,
     description: String? = null,
+    modifier: Modifier = Modifier,
     onOpen: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
@@ -765,11 +835,11 @@ internal fun TopicRow(
         }
     Surface(
         modifier =
-            Modifier
+            modifier
                 .fillMaxWidth()
                 .hoverable(interactionSource)
                 .pointerHoverIcon(PointerIcon.Hand)
-                .onFocusChanged { focused = it.isFocused }
+                .onFocusVisibleChanged { focused = it }
                 .clickable(
                     interactionSource = interactionSource,
                     indication = null,
