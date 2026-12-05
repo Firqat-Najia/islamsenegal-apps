@@ -1,0 +1,3 @@
+# Owners are asked to review every pull request. Releases are approved through the
+# `release` environment, whose reviewers are the same two people (see docs/releases.md).
+* @abuhamza @omardoucoure
