@@ -1,0 +1,26 @@
+{
+  "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
+  "bootstrap-sha": "ea4fa53f3437f214884bd0b15322f46526e91442",
+  "include-component-in-tag": true,
+  "packages": {
+    ".": {
+      "release-type": "simple",
+      "component": "mobile",
+      "extra-files": [
+        {
+          "type": "generic",
+          "path": "composeApp/build.gradle.kts"
+        },
+        {
+          "type": "generic",
+          "path": "iosApp/project.yml"
+        },
+        {
+          "type": "generic",
+          "path": "iosApp/iosApp.xcodeproj/project.pbxproj"
+        }
+      ],
+      "pull-request-title-pattern": "chore(mobile): release${component} ${version}"
+    }
+  }
+}

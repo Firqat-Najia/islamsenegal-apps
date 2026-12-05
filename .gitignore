@@ -29,3 +29,14 @@ credentials/
 .playwright-mcp/
 iosApp/build/
 iosApp/compose-resources/
+.kotlin/
+__pycache__/
+# Signing and store credentials: never commit them to this public repository.
+*.p12
+*.p8
+*.cer
+*.keystore
+*.mobileprovision
+*.provisionprofile
+*service-account*.json
+AuthKey_*.p8

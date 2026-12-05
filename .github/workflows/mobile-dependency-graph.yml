@@ -1,0 +1,32 @@
+name: mobile dependency graph
+
+# Lets Dependabot alerts see the resolved (including transitive) Gradle dependencies of main.
+# Weekly instead of on every push, to save Actions minutes (Firqat-Najia/islamsenegal#122); Renovate opens security
+# fixes as soon as they are published either way.
+on:
+  schedule:
+    # Mondays 05:43 UTC, off the hour to stay clear of the busy slots.
+    - cron: '43 5 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: mobile-dependency-graph
+  cancel-in-progress: true
+
+jobs:
+  submit:
+    name: mobile dependency graph
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/dependency-submission@v4

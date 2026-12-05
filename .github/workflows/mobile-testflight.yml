@@ -1,0 +1,104 @@
+name: mobile TestFlight internal testing
+
+# Delivery tooling comes from the workflow revision; app identity comes from the resolved tag.
+on:
+  workflow_call:
+    inputs:
+      tag:
+        type: string
+        required: true
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag (mobile-vX.Y.Z); iOS only, never rebuilds
+        type: string
+        required: true
+      operation:
+        description: Deliver/retry or inspect without store writes
+        type: choice
+        options: [status, deliver]
+        default: status
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mobile-testflight-internal
+  cancel-in-progress: false
+
+jobs:
+  release:
+    uses: ./.github/workflows/_release-ref.yml
+    with:
+      tag: ${{ inputs.tag }}
+
+  deliver:
+    name: Deliver iOS to internal TestFlight
+    needs: release
+    runs-on: ubuntu-latest
+    environment: release
+    timeout-minutes: 30
+    env:
+      TAG: ${{ inputs.tag }}
+      OPERATION: ${{ inputs.operation || 'deliver' }}
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.workflow_sha }}
+          persist-credentials: false
+
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.release.outputs.sha }}
+          path: release-source
+          persist-credentials: false
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.15'
+
+      - name: Download and verify the existing release IPA
+        run: |
+          identity=$(python scripts/testflight_delivery.py --tag "$TAG" --source release-source --identity-only)
+          read -r version build <<< "$identity"
+          asset="islamsenegal-$version-$build.ipa"
+          gh release download "$TAG" --pattern "$asset" --dir "$RUNNER_TEMP"
+          digest=$(gh release view "$TAG" --json assets --jq ".assets[] | select(.name == \"$asset\") | .digest")
+          [[ $digest =~ ^sha256:[0-9a-f]{64}$ ]] || { echo '::error::Missing release SHA-256'; exit 1; }
+          echo "${digest#sha256:}  $RUNNER_TEMP/$asset" | sha256sum -c -
+          echo "IPA=$RUNNER_TEMP/$asset" >> "$GITHUB_ENV"
+
+      - name: Install pinned Linux App Store Connect CLI
+        env:
+          ASC_VERSION: 5.16.1
+          ASC_SHA256: ee85caf906ece8af10986c219c294c4adad1463d8fe79b37bf4f2e58143122a4
+        run: |
+          mkdir -p "$RUNNER_TEMP/asc-bin"
+          gh release download "$ASC_VERSION" --repo rudrankriyam/App-Store-Connect-CLI \
+            --pattern "asc_${ASC_VERSION}_linux_amd64" --dir "$RUNNER_TEMP/asc-bin"
+          binary="$RUNNER_TEMP/asc-bin/asc_${ASC_VERSION}_linux_amd64"
+          echo "$ASC_SHA256  $binary" | sha256sum -c -
+          mv "$binary" "$RUNNER_TEMP/asc-bin/asc"
+          chmod +x "$RUNNER_TEMP/asc-bin/asc"
+          echo "$RUNNER_TEMP/asc-bin" >> "$GITHUB_PATH"
+
+      - name: Check history, upload once, wait and assign the internal group
+        env:
+          ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          ASC_PRIVATE_KEY_B64: ${{ secrets.APP_STORE_CONNECT_API_KEY_BASE64 }}
+          ASC_BYPASS_KEYCHAIN: '1'
+          ASC_TIMEOUT: 60s
+          ASC_UPLOAD_TIMEOUT: 9m
+          TESTFLIGHT_GROUP_ID: ${{ vars.TESTFLIGHT_INTERNAL_GROUP_ID }}
+        run: |
+          for name in ASC_KEY_ID ASC_ISSUER_ID ASC_PRIVATE_KEY_B64 TESTFLIGHT_GROUP_ID; do
+            [[ -n ${!name} ]] || { echo "::error::Missing $name; see mobile-testflight docs"; missing=1; }
+          done
+          [[ -z ${missing:-} ]]
+          args=()
+          if [[ $OPERATION == status ]]; then args+=(--status); fi
+          python scripts/testflight_delivery.py --tag "$TAG" --source release-source \
+            --ipa "$IPA" --group "$TESTFLIGHT_GROUP_ID" "${args[@]}"

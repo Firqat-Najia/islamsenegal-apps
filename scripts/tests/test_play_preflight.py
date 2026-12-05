@@ -236,15 +236,15 @@ class InputTests(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.source = Path(self.temp.name)
-        (self.source / "apps/mobile/composeApp").mkdir(parents=True)
+        (self.source / "composeApp").mkdir(parents=True)
         self.set_version("2.1.3")
 
     def set_version(self, version):
-        (self.source / "apps/mobile/composeApp/build.gradle.kts").write_text(
+        (self.source / "composeApp/build.gradle.kts").write_text(
             f'val appVersion = "{version}" // x-release-please-version\n'
         )
         (self.source / ".release-please-manifest.json").write_text(
-            json.dumps({"apps/mobile": version})
+            json.dumps({".": version})
         )
 
     def test_release_identity_and_version_collision_boundaries(self):
@@ -271,7 +271,7 @@ class InputTests(unittest.TestCase):
             with self.subTest(tag=tag), self.assertRaises(DeliveryError):
                 release_identity(tag, self.source)
         (self.source / ".release-please-manifest.json").write_text(
-            '{"apps/mobile":"2.1.4"}'
+            '{".":"2.1.4"}'
         )
         with self.assertRaises(DeliveryError):
             release_identity("mobile-v2.1.3", self.source)
@@ -279,7 +279,7 @@ class InputTests(unittest.TestCase):
     def test_action_notes_format_and_fallback(self):
         fallback = notes_directory(self.source, "2.1.3")
         self.assertTrue((fallback / "whatsnew-fr-FR").is_file())
-        directory = self.source / "apps/mobile/store/play/release-notes/2.1.3"
+        directory = self.source / "store/play/release-notes/2.1.3"
         directory.mkdir(parents=True)
         with self.assertRaises(DeliveryError):
             notes_directory(self.source, "2.1.3")
@@ -294,7 +294,7 @@ class InputTests(unittest.TestCase):
                 notes_directory(self.source, "2.1.3")
 
     def test_notes_preview_matches_delivery_selection_without_store_access(self):
-        directory = self.source / "apps/mobile/store/play/release-notes/2.1.3"
+        directory = self.source / "store/play/release-notes/2.1.3"
         for per_version in (False, True):
             if per_version:
                 directory.mkdir(parents=True)
@@ -327,7 +327,7 @@ class InputTests(unittest.TestCase):
                 self.assertIn(note["text"].strip(), output.getvalue())
 
     def test_invalid_notes_fail_cli_before_sdk_access(self):
-        directory = self.source / "apps/mobile/store/play/release-notes/2.1.3"
+        directory = self.source / "store/play/release-notes/2.1.3"
         directory.mkdir(parents=True)
         aab = self.source / "verified.aab"
         aab.write_bytes(b"verified")

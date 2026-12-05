@@ -1,7 +1,7 @@
 # Desktop distribution
 
 The public download repository can hold GitHub Release installers, a Homebrew cask under
-`Casks/`, and an APT archive on GitHub Pages. Keep the application source in the monorepo.
+`Casks/`, and an APT archive on GitHub Pages. The application source stays in this repository.
 The first supported targets are Apple Silicon macOS, Windows x64, and Ubuntu 24.04 x64.
 
 ## Stage a release

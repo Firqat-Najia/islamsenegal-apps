@@ -1,6 +1,20 @@
-# mobile
+# Islam Sénégal apps
 
-Gradle commands below run from `apps/mobile`.
+The Islam Sénégal apps for Android, iOS and desktop (Linux, macOS, Windows), in one public
+repository. The backend, website and server live in the private `Firqat-Najia/islamsenegal`
+repository; these apps only use the public API. Commands below run from the repository root.
+
+## Rules
+
+- Prefer the smallest change that meets the task; add abstractions only for concrete needs.
+- Run `make ci` locally before every push.
+- PRs are squash-merged and the PR title becomes the commit on `main`: a Conventional Commit with
+  one of the scopes `mobile`, `desktop`, `docs` or `ci` (checked by `pr-title.yml`), for example
+  `fix(mobile): target Android API 36`. Use the same convention for branch commits.
+- Open a draft PR (`gh pr create --draft`) the first time you push a branch.
+- Merge only when `ci-gate` is green and the Claude review has no blocking finding.
+- This repository is public: never commit signing keys, store credentials, `google-services.json`
+  or `GoogleService-Info.plist`, and never print secrets in workflow logs.
 
 ## Project overview
 
@@ -21,17 +35,17 @@ Kotlin Multiplatform + Compose Multiplatform rewrite of the Islam Senegal Androi
 ./gradlew ktlintFormat                                   # Auto-fix Kotlin style
 ```
 
-`make ci` runs the Linux CI checks locally; its Python script checks run in Docker (`scripts/Dockerfile`). To check UI changes or capture PR screenshots, read `docs/content/apps/mobile-screenshots.md` at the repo root: an emulator, the fixture API and scaled-down captures, or the headless desktop app with sandboxed data.
+`make ci` runs the Linux CI checks locally; its Python script checks run in Docker (`scripts/Dockerfile`). To check UI changes or capture PR screenshots, read `docs/screenshots.md`: an emulator, the fixture API and scaled-down captures, or the headless desktop app with sandboxed data.
 
-Release signing is only configured when `keystore/keystore.properties` exists. Android builds need `androidApp/google-services.json` (not committed); CI copies the placeholder from `ci/`. The real one is in 1Password ("Islam Senegal - mobile google-services.json").
+Release signing is only configured when `keystore/keystore.properties` exists. Android builds need `androidApp/google-services.json` (not committed); CI copies the placeholder from `ci/`. Maintainers keep the real one in 1Password.
 
-CI (`.github/workflows/_mobile-checks.yml` at the repo root, called by `ci.yml` when `apps/mobile` changes) runs the version check, ktlint, Android lint, JVM unit tests, and compiles the app's Kotlin for Android and iOS (`compileKotlinIosArm64` runs on Linux; only linking needs macOS). The iOS simulator tests run on macOS, billed at 10x, so only on the mobile release PR and on manual CI runs (`ci.yml`, `mobile-ios`). Dependency updates come from Renovate (root `renovate.json`, rules prefixed `mobile:`). Transitive build-tool libraries are raised to patched versions in `settings.gradle.kts` (`patchedVersions`). A `Could not find <artifact>.jar` from Maven Central in CI is a download failure, not a code problem: re-run the failed jobs (`gh run rerun <id> --failed`).
+CI (`.github/workflows/ci.yml`, on every pull request) runs the version check, ktlint, Android lint, JVM unit tests, and compiles the app's Kotlin for Android and iOS (`compileKotlinIosArm64` runs on Linux; only linking needs macOS). The iOS simulator tests run on macOS in the same workflow; `ci-gate` summarises both jobs. Dependency updates come from Renovate (`renovate.json`). Transitive build-tool libraries are raised to patched versions in `settings.gradle.kts` (`patchedVersions`). A `Could not find <artifact>.jar` from Maven Central in CI is a download failure, not a code problem: re-run the failed jobs (`gh run rerun <id> --failed`).
 
 AGP 9 does not allow the Kotlin Multiplatform plugin in an Android application or `com.android.library` module: `composeApp` and `shared` use `com.android.kotlin.multiplatform.library` (no build variants, unit tests in `androidHostTest`), and everything variant-specific (BuildConfig, signing, manifest placeholders) lives in `androidApp`. Compose Multiplatform 1.12 needs compileSdk 37. iOS targets are `iosArm64` and `iosSimulatorArm64` only; Compose 1.11 dropped `iosX64`.
 
-Version: one for Android and iOS, `appVersion` in `composeApp/build.gradle.kts`, kept in step with `MARKETING_VERSION` in `iosApp/project.yml` and the Xcode project. release-please bumps all three (`x-release-please-version` annotations) in its mobile release PR, opened after `feat(mobile)` or `fix(mobile)` commits; never edit them by hand. The build number on both platforms is `major*10000 + minor*100 + patch` (`./gradlew -q :composeApp:printVersion`); release builds pass it to Xcode. `androidApp` reads both from `composeApp` for `versionName` and `versionCode`. `scripts/check-version.sh` fails CI when the files drift apart, for example when regenerating the Xcode project drops the annotations.
+Version: one for Android and iOS, `appVersion` in `composeApp/build.gradle.kts`, kept in step with `MARKETING_VERSION` in `iosApp/project.yml` and the Xcode project. release-please bumps all three (`x-release-please-version` annotations) in its mobile release PR, opened after `feat` or `fix` commits; never edit them by hand. The build number on both platforms is `major*10000 + minor*100 + patch` (`./gradlew -q :composeApp:printVersion`); release builds pass it to Xcode. `androidApp` reads both from `composeApp` for `versionName` and `versionCode`. `scripts/check-version.sh` fails CI when the files drift apart, for example when regenerating the Xcode project drops the annotations.
 
-Release builds: merging the mobile release PR runs `.github/workflows/mobile-release.yml` (repo root). It always builds a signed App Bundle, checks it with `scripts/verify-aab.sh`, attaches it to the GitHub release and delivers it to Play internal testing. The signed iOS IPA and automatic TestFlight delivery run only when the repository Actions variable `MOBILE_IOS_RELEASE_ENABLED` is set to `true`; they are paused by default until the internal group is ready. Android delivery is independent. Retry Android delivery with `gh workflow run mobile-play.yml -f tag=mobile-vX.Y.Z`; existing AABs are reused. Before changing delivery or retry behaviour, read `docs/content/apps/mobile-play.md` at the repo root for artifact checks, version-history guards and recovery. Signing secrets are listed in #27; Play delivery is #103, TestFlight is #104.
+Release builds: merging the mobile release PR runs `.github/workflows/mobile-release.yml`. It always builds a signed App Bundle, checks it with `scripts/verify-aab.sh`, attaches it to the GitHub release and delivers it to Play internal testing. The signed iOS IPA and automatic TestFlight delivery run only when the repository Actions variable `MOBILE_IOS_RELEASE_ENABLED` is set to `true`; they are paused by default until the internal group is ready. Android delivery is independent. Retry Android delivery with `gh workflow run mobile-play.yml -f tag=mobile-vX.Y.Z`; existing AABs are reused. Before changing delivery or retry behaviour, read `docs/play.md` for artifact checks, version-history guards and recovery, and `docs/testflight.md` for iOS. Secrets and the `release` environment are in `docs/releases.md`.
 
 JVM target is 17. Android minSdk 24, compileSdk 37, targetSdk 36.
 
@@ -87,7 +101,7 @@ Compose Multiplatform resources in `shared/src/commonMain/composeResources/`:
 - `values-ar/strings.xml` (Arabic, right to left)
 - `values-es/strings.xml` (Spanish)
 
-The interface follows the phone's first language using Compose's resource environment. Wolof and an in-app language picker are tracked in #236. Backend content keeps its published language.
+The interface follows the phone's first language using Compose's resource environment. Wolof is tracked in Firqat-Najia/islamsenegal#236. Backend content keeps its published language.
 
 Access via `stringResource(Res.string.key_name)`. The resource class is generated in `com.islamsenegal.shared` package (`publicResClass = true`).
 

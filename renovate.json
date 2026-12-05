@@ -1,0 +1,182 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended"
+  ],
+  "description": "Version updates and lockfile maintenance run in a weekend window (Friday 18:00 UTC through Sunday 23:59 UTC), at most 3 regular update PRs at a time. Security fixes open immediately.",
+  "timezone": "UTC",
+  "schedule": [
+    "* 18-23 * * 5",
+    "* * * * 6,0"
+  ],
+  "prHourlyLimit": 0,
+  "prConcurrentLimit": 3,
+  "branchConcurrentLimit": 0,
+  "dependencyDashboard": true,
+  "constraintsFiltering": "strict",
+  "semanticCommits": "enabled",
+  "semanticCommitScope": "mobile",
+  "osvVulnerabilityAlerts": true,
+  "lockFileMaintenance": {
+    "enabled": true,
+    "schedule": [
+      "* 18-23 * * 5",
+      "* * * * 6,0"
+    ]
+  },
+  "vulnerabilityAlerts": {
+    "enabled": true,
+    "schedule": [
+      "at any time"
+    ],
+    "groupName": null,
+    "prConcurrentLimit": 0,
+    "prHourlyLimit": 0,
+    "dependencyDashboardApproval": false,
+    "minimumReleaseAge": null,
+    "labels": [
+      "dependencies",
+      "security"
+    ],
+    "commitMessageSuffix": "[security]",
+    "rangeStrategy": "auto",
+    "prCreation": "immediate"
+  },
+  "labels": [
+    "dependencies"
+  ],
+  "minimumReleaseAge": "3 days",
+  "prCreation": "immediate",
+  "rebaseWhen": "conflicted",
+  "packageRules": [
+    {
+      "matchUpdateTypes": [
+        "minor",
+        "patch"
+      ],
+      "matchCurrentVersion": "!/^0/",
+      "automerge": true
+    },
+    {
+      "description": "CI's setup-python version moves with the script-check Docker image (Python 3.12), not upstream",
+      "matchManagers": [
+        "github-actions"
+      ],
+      "matchPackageNames": [
+        "python"
+      ],
+      "matchUpdateTypes": [
+        "major",
+        "minor"
+      ],
+      "enabled": false
+    },
+    {
+      "description": "One PR for all GitHub Actions updates",
+      "matchManagers": [
+        "github-actions"
+      ],
+      "groupName": "GitHub Actions",
+      "semanticCommitScope": "ci"
+    },
+    {
+      "description": "One PR for the remaining non-major Gradle updates; the library families below keep their own PRs",
+      "matchManagers": [
+        "gradle"
+      ],
+      "matchUpdateTypes": [
+        "minor",
+        "patch"
+      ],
+      "groupName": "Gradle dependencies (non-major)"
+    },
+    {
+      "description": "Kotlin, its compiler plugins and Compose Multiplatform must move together",
+      "groupName": "Kotlin and Compose",
+      "matchPackageNames": [
+        "org.jetbrains.kotlin{/,}**",
+        "org.jetbrains.compose{/,}**",
+        "org.jetbrains.androidx{/,}**",
+        "org.jetbrains.kotlinx:kotlinx-serialization{/,}**"
+      ],
+      "automerge": false
+    },
+    {
+      "description": "One PR for Android Gradle Plugin",
+      "groupName": "Android Gradle Plugin",
+      "matchPackageNames": [
+        "com.android.application",
+        "com.android.kotlin.multiplatform.library",
+        "com.android.tools.build:gradle"
+      ],
+      "automerge": false
+    },
+    {
+      "description": "One PR for Ktor",
+      "groupName": "Ktor",
+      "matchPackageNames": [
+        "io.ktor:**"
+      ]
+    },
+    {
+      "description": "One PR for Koin",
+      "groupName": "Koin",
+      "matchPackageNames": [
+        "io.insert-koin:**"
+      ]
+    },
+    {
+      "description": "One PR for SQLDelight",
+      "groupName": "SQLDelight",
+      "matchPackageNames": [
+        "app.cash.sqldelight{/,}**"
+      ]
+    },
+    {
+      "description": "One PR for Media3",
+      "groupName": "Media3",
+      "matchPackageNames": [
+        "androidx.media3:**"
+      ]
+    },
+    {
+      "description": "One PR for Coil",
+      "groupName": "Coil",
+      "matchPackageNames": [
+        "io.coil-kt.coil3:**"
+      ]
+    },
+    {
+      "description": "The script-check image runs CI's Python 3.12 (ci.yml); move both together",
+      "matchFileNames": [
+        "scripts/Dockerfile"
+      ],
+      "matchDatasources": [
+        "docker"
+      ],
+      "matchPackageNames": [
+        "python"
+      ],
+      "matchUpdateTypes": [
+        "major",
+        "minor"
+      ],
+      "enabled": false
+    }
+  ],
+  "reviewers": [
+    "abuhamza"
+  ],
+  "hostRules": [
+    {
+      "hostType": "git",
+      "matchHost": "github.com",
+      "token": "{{MEND_RENOVATE_GITHUB_COM_TOKEN}}"
+    },
+    {
+      "hostType": "docker",
+      "matchHost": "ghcr.io",
+      "token": "{{MEND_RENOVATE_GITHUB_COM_TOKEN}}"
+    }
+  ]
+}

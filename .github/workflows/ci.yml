@@ -1,0 +1,95 @@
+name: CI
+
+# Pull requests only: a merge already passed its PR's CI, and the release PR's CI checks main
+# before a release. Public repository, so the macOS iOS tests run on every pull request for free.
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Lint, tests and compilation
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.15'
+      - name: Install Play delivery test dependencies
+        run: python -m pip install -r scripts/requirements-play.txt
+      - name: Preview the release's Play notes
+        if: startsWith(github.head_ref, 'release-please--branches--main')
+        run: |
+          version=$(jq -r '.["."]' .release-please-manifest.json)
+          python scripts/play_preflight.py --source . --tag "mobile-v$version" --notes-only >> "$GITHUB_STEP_SUMMARY"
+      - name: Version, lint, tests and Android/iOS Kotlin compilation
+        run: make ci PY=python
+      - name: Validate GitHub Actions workflows
+        env:
+          ACTIONLINT_SHA256: 8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8
+        run: |
+          curl -fsSL https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz -o "$RUNNER_TEMP/actionlint.tar.gz"
+          echo "$ACTIONLINT_SHA256  $RUNNER_TEMP/actionlint.tar.gz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/actionlint.tar.gz" -C "$RUNNER_TEMP" actionlint
+          "$RUNNER_TEMP/actionlint" -color -shellcheck= -pyflakes=
+      - name: Upload reports
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mobile-reports
+          path: |
+            **/build/reports/ktlint/
+            **/build/reports/lint-results-*.html
+            shared/build/reports/tests/
+
+  test-ios:
+    name: Tests (iOS simulator)
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Unit tests
+        run: make ios-test
+      - name: Upload test reports
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-test-reports
+          path: shared/build/reports/tests/
+
+  # The one required check: it passes only when every job above passed.
+  ci-gate:
+    name: ci-gate
+    if: always()
+    needs: [checks, test-ios]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Every job passed
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: |
+          echo "$NEEDS" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
+          echo "$NEEDS" | jq -e 'to_entries | all(.value.result == "success")' > /dev/null

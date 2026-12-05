@@ -21,14 +21,14 @@ class DeliveryTests(unittest.TestCase):
         self.source = self.root / "source"
         self.source.mkdir()
         (self.source / ".release-please-manifest.json").write_text(
-            json.dumps({"apps/mobile": "2.1.3"})
+            json.dumps({".": "2.1.3"})
         )
         for name, content in {
             "composeApp/build.gradle.kts": 'val appVersion = "2.1.3" // x-release-please-version',
             "iosApp/project.yml": 'MARKETING_VERSION: "2.1.3" # x-release-please-version',
             "iosApp/iosApp.xcodeproj/project.pbxproj": "MARKETING_VERSION = 2.1.3;",
         }.items():
-            target = self.source / "apps/mobile" / name
+            target = self.source / name
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_text(content)
         self.ipa = self.root / "release.ipa"

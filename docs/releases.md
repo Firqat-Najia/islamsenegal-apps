@@ -1,0 +1,61 @@
+# Releases
+
+release-please keeps one changelog and one tag, `mobile-v<semver>`, for Android and iOS.
+`feat` and `fix` commits on `main` open or update the release PR. Its CI checks `main` plus the
+version bump, including the iOS simulator tests. Merging it creates the GitHub release and runs
+[`mobile-release.yml`](../.github/workflows/mobile-release.yml):
+
+1. Build the signed Android App Bundle, verify it and attach it to the release.
+2. Deliver it to [Play internal testing](play.md).
+3. When the repository variable `MOBILE_IOS_RELEASE_ENABLED` is `true`: build the signed IPA,
+   attach it, and deliver it to [TestFlight](testflight.md).
+4. Post the outcome to Slack.
+
+Each step reuses an artifact that is already attached, so a failed release can be retried
+without rebuilding: `gh workflow run mobile-play.yml -f tag=mobile-vX.Y.Z`, or
+`mobile-testflight.yml` for iOS. The desktop installers are built by
+[`desktop-packages.yml`](../.github/workflows/desktop-packages.yml) and are not signed yet.
+
+## The `release` environment
+
+Every job that reads a signing or store secret runs in the `release` environment. Store those
+secrets there, not as repository secrets. The environment requires a maintainer's approval and
+allows only `main` and `mobile-v*`, so a workflow started from another branch or a fork's pull
+request cannot read them, and every release waits for one approval in Actions.
+
+| Secret | What it holds |
+|---|---|
+| `ANDROID_KEYSTORE_BASE64` | upload keystore (`.jks`), base64 |
+| `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD` | keystore and key passwords and the key alias |
+| `GOOGLE_SERVICES_JSON_BASE64` | Android Firebase configuration, base64 |
+| `IOS_GOOGLE_SERVICE_INFO_PLIST_BASE64` | iOS Firebase configuration, base64 |
+| `APP_STORE_CONNECT_KEY_ID`, `APP_STORE_CONNECT_ISSUER_ID`, `APP_STORE_CONNECT_API_KEY_BASE64` | App Store Connect team API key (`.p8`, base64) for iOS signing and TestFlight |
+| `PLAY_SERVICE_ACCOUNT_JSON_BASE64` | Play Console service account, base64 |
+
+Repository level:
+
+| Name | Kind | Use |
+|---|---|---|
+| `SLACK_RELEASES_WEBHOOK` | secret | release notifications; empty skips the post |
+| `CLAUDE_CODE_OAUTH_TOKEN` | secret | Claude review of maintainers' pull requests |
+| `MOBILE_IOS_RELEASE_ENABLED` | variable | `true` builds and delivers iOS on release |
+| `TESTFLIGHT_INTERNAL_GROUP_ID` | variable | internal TestFlight group that receives builds |
+
+Maintainers keep every value in 1Password. GitHub cannot show a stored secret again.
+
+## Public by design
+
+These identifiers are in the code or in every shipped app. They are not leaks:
+
+- Android package `com.islam.senegal`, iOS bundle ID `islam.senegal`, App Store app ID `6478451492`.
+- Apple team ID `FD4Q5PUHPM` (`iosApp/project.yml` and the Xcode project).
+- The API base URL `https://app.islamsenegal.com/api/` and the audio CDN URLs it returns.
+- `ci/google-services.json` and `ci/GoogleService-Info.plist.example` are placeholders. The real
+  Firebase files are secrets above, although their API keys also end up inside the shipped apps.
+
+## Releases before the split
+
+Tags up to `mobile-v2.12.0` were cut in the private monorepo, where the app lived in
+`apps/mobile`. Their commits have no root `.release-please-manifest.json`, so `mobile-play.yml`,
+`mobile-testflight.yml` and `mobile-release.yml` cannot re-deliver them from here. The first
+release from this repository is `mobile-v2.13.0`.

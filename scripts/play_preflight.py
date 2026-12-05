@@ -23,7 +23,7 @@ PACKAGE = "com.islam.senegal"
 
 
 def notes_directory(source, version):
-    directory = source / f"apps/mobile/store/play/release-notes/{version}"
+    directory = source / f"store/play/release-notes/{version}"
     if not directory.exists():
         directory = Path(__file__).parent.parent / "store/play/release-notes/default"
     load_notes(directory)

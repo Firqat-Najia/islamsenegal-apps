@@ -50,8 +50,8 @@ def read(command, **options):
 
 def identity(tag, source):
     version, build = release_identity(tag, source)
-    project = (source / "apps/mobile/iosApp/project.yml").read_text()
-    xcode = (source / "apps/mobile/iosApp/iosApp.xcodeproj/project.pbxproj").read_text()
+    project = (source / "iosApp/project.yml").read_text()
+    xcode = (source / "iosApp/iosApp.xcodeproj/project.pbxproj").read_text()
     if set(re.findall(r'MARKETING_VERSION:\s*["\x27]?([0-9.]+)', project)) != {
         version
     } or set(re.findall(r"MARKETING_VERSION = ([^;]+);", xcode)) != {version}:

@@ -6,7 +6,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 read -r version build < <(./gradlew -q :composeApp:printVersion)
-manifest=$(jq -r '."apps/mobile"' ../../.release-please-manifest.json)
+manifest=$(jq -r '.["."]' .release-please-manifest.json)
 
 failed=0
 expect() { # description, actual count, expected count

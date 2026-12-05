@@ -5,13 +5,13 @@ It downloads and verifies an existing GitHub release AAB, then assigns it to int
 It has no production option. Retry without rebuilding or running iOS:
 
 ```bash
-gh workflow run mobile-play.yml -R Firqat-Najia/islamsenegal -f tag=mobile-v2.1.3
+gh workflow run mobile-play.yml -R Firqat-Najia/islamsenegal-apps -f tag=mobile-v2.1.3
 ```
 
 Setup, testers, release notes, recovery and production promotion:
-[Play internal testing](../../../docs/content/apps/mobile-play.md).
+[Play internal testing](../docs/play.md).
 
-Run the fake-store tests from `apps/mobile`, with Python 3.11+ in a virtual environment:
+Run the fake-store tests from the repository root, with Python 3.11+ in a virtual environment:
 
 ```bash
 python -m pip install -r scripts/requirements-play.txt

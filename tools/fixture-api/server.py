@@ -1,4 +1,4 @@
-"""Offline frozen production catalogue. Run `make fixture-api` from apps/mobile."""
+"""Offline frozen production catalogue. Run `make fixture-api` from the repository root."""
 
 import json
 import os
