@@ -26,6 +26,7 @@ fix: ## Apply Kotlin style fixes
 ci: setup lint test $(if $(filter file,$(origin PY)),python-image) ## Run Linux CI checks
 	./gradlew :androidApp:compileDebugKotlin :composeApp:compileKotlinIosArm64
 	$(PY) scripts/check_strings.py
+	./scripts/check-desktop-patterns.sh
 	$(PY) -m unittest discover -s scripts/tests -v
 
 python-image: ## Build the Docker image that runs the script checks
@@ -45,6 +46,12 @@ run: install ## Install and launch on ANDROID_SERIAL
 
 desktop-test: ## Run desktop JVM unit tests
 	./gradlew :desktopApp:test :shared:desktopTest
+
+desktop-run-headless: ## Run the desktop app on a hidden display with sandboxed data (Linux; then scripts/desktop-drive.sh)
+	./scripts/desktop-drive.sh start $(SIZE)
+
+desktop-stop: ## Stop the headless desktop app
+	./scripts/desktop-drive.sh stop
 
 desktop-package: export DESKTOP_PACKAGE_PLATFORM = $(PLATFORM)
 desktop-package: ## Build a desktop installer (PLATFORM=linux|macos|windows)
@@ -103,4 +110,4 @@ help:
 	@awk 'BEGIN {FS=":.*## "} /^[a-zA-Z0-9_-]+:.*## / {printf "  %-15s %s\n", $$1, $$2}' Makefile
 
 .NOTPARALLEL: ci
-.PHONY: setup test lint fix ci python-image emulator install run desktop-test desktop-package fixture-api fixture-refresh screenshot store-screenshots-build store-screenshots ios-test help
+.PHONY: setup test lint fix ci python-image emulator install run desktop-test desktop-run-headless desktop-stop desktop-package fixture-api fixture-refresh screenshot store-screenshots-build store-screenshots ios-test help

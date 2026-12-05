@@ -51,7 +51,9 @@ that configuration on Linux.
 
 Library stores listening history and favorites in an SQLite database under the operating system’s
 application-data directory. Set `ISLAMSENEGAL_DESKTOP_DATA_DIR` to an isolated directory when
-testing. Settings controls the interface language and appearance independently of the catalogue's
+testing, and `ISLAMSENEGAL_DESKTOP_PREFS_NODE` to a separate preferences node for the resume point
+and settings. `make desktop-run-headless` sets both; see the Desktop section of
+`docs/content/apps/mobile-screenshots.md` to drive the app from a script. Settings controls the interface language and appearance independently of the catalogue's
 published language.
 
 See [desktop distribution](packaging/README.md) to stage installers for Homebrew, APT and WinGet.
