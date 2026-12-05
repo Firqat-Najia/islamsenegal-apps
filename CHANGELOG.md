@@ -1,5 +1,28 @@
 # Changelog
 
+## [2.13.0](https://github.com/Firqat-Najia/islamsenegal-apps/compare/mobile-v2.12.0...mobile-v2.13.0) (2026-12-05)
+
+
+### Features
+
+* **mobile:** add a headless desktop driver and agent workflow checks (Firqat-Najia/islamsenegal[#570](https://github.com/Firqat-Najia/islamsenegal-apps/issues/570)) ([7b20829](https://github.com/Firqat-Najia/islamsenegal-apps/commit/7b208298c3b930ee29e0996d9f457c9cb6534227))
+* **mobile:** add recent tracks and audio search to desktop (Firqat-Najia/islamsenegal[#562](https://github.com/Firqat-Najia/islamsenegal-apps/issues/562)) ([59f8980](https://github.com/Firqat-Najia/islamsenegal-apps/commit/59f8980106b11571ebb7d046f32333634617dead))
+* **mobile:** iOS asks for push permission and registers its token (Firqat-Najia/islamsenegal[#532](https://github.com/Firqat-Najia/islamsenegal-apps/issues/532)) ([1e65deb](https://github.com/Firqat-Najia/islamsenegal-apps/commit/1e65debba4f3d2f2fa0a275c1dca36c7abf898a7))
+* **mobile:** make Desktop Browse a discovery page (Firqat-Najia/islamsenegal[#564](https://github.com/Firqat-Najia/islamsenegal-apps/issues/564)) ([19576c8](https://github.com/Firqat-Najia/islamsenegal-apps/commit/19576c8341e26d472f34f4193955c6d1b4f56cd2))
+* **mobile:** polish the desktop player, layout and Fatawa index (Firqat-Najia/islamsenegal[#568](https://github.com/Firqat-Najia/islamsenegal-apps/issues/568)) ([50aaf7b](https://github.com/Firqat-Najia/islamsenegal-apps/commit/50aaf7bb16877ae07af36bbc719dfe1631047692))
+* **mobile:** prototype desktop audio playback (Firqat-Najia/islamsenegal[#560](https://github.com/Firqat-Najia/islamsenegal-apps/issues/560)) ([ce847dc](https://github.com/Firqat-Najia/islamsenegal-apps/commit/ce847dc48fdbf64ef706868dd3632b2e301c49d0))
+* **mobile:** stage desktop installers for package managers (Firqat-Najia/islamsenegal[#563](https://github.com/Firqat-Najia/islamsenegal-apps/issues/563)) ([7bb63a1](https://github.com/Firqat-Najia/islamsenegal-apps/commit/7bb63a1324ab11974cafc448f94673ff31e93d1e))
+
+
+### Bug Fixes
+
+* **mobile:** adopt the UIScene life cycle on iOS (Firqat-Najia/islamsenegal[#539](https://github.com/Firqat-Najia/islamsenegal-apps/issues/539)) ([098cb34](https://github.com/Firqat-Najia/islamsenegal-apps/commit/098cb3455bcb507f3294de4814ea32dd83d79215))
+* **mobile:** update coil to v3.6.3 (Firqat-Najia/islamsenegal[#522](https://github.com/Firqat-Najia/islamsenegal-apps/issues/522)) ([8a47879](https://github.com/Firqat-Najia/islamsenegal-apps/commit/8a47879addd9aeb85e2435c44eae744fb2eda8a2))
+* **mobile:** update kotlin and compose (Firqat-Najia/islamsenegal[#533](https://github.com/Firqat-Najia/islamsenegal-apps/issues/533)) ([7c2b4f4](https://github.com/Firqat-Najia/islamsenegal-apps/commit/7c2b4f472ff6a3f54afc3affaf1c933603ba8b58))
+* **mobile:** update media3 to v1.11.1 (Firqat-Najia/islamsenegal[#534](https://github.com/Firqat-Najia/islamsenegal-apps/issues/534)) ([36419dc](https://github.com/Firqat-Najia/islamsenegal-apps/commit/36419dc37851290a81817d77f15a81a2437a36c9))
+* **mobile:** update mobile gradle dependencies (non-major) (Firqat-Najia/islamsenegal[#536](https://github.com/Firqat-Najia/islamsenegal-apps/issues/536)) ([04cdfcf](https://github.com/Firqat-Najia/islamsenegal-apps/commit/04cdfcf58016c46dd3ee9a452ea86a5adf53d0a0))
+* **mobile:** upload TestFlight builds held by Xcode's export reservation (Firqat-Najia/islamsenegal[#454](https://github.com/Firqat-Najia/islamsenegal-apps/issues/454)) ([1213d12](https://github.com/Firqat-Najia/islamsenegal-apps/commit/1213d12e9c7e2787f78f91dc7c6362d7bfd0a136))
+
 ## [2.12.0](https://github.com/Firqat-Najia/islamsenegal/compare/mobile-v2.11.0...mobile-v2.12.0) (2026-11-16)
 
 

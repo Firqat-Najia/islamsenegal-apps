@@ -363,7 +363,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 2.12.0; /* x-release-please-version */
+				MARKETING_VERSION = 2.13.0; /* x-release-please-version */
 				OTHER_LINKER_FLAGS = (
 					"-ObjC",
 					"-lsqlite3",
@@ -395,7 +395,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 2.12.0; /* x-release-please-version */
+				MARKETING_VERSION = 2.13.0; /* x-release-please-version */
 				OTHER_LINKER_FLAGS = (
 					"-ObjC",
 					"-lsqlite3",
