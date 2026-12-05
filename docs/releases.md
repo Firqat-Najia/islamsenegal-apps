@@ -1,5 +1,10 @@
 # Releases
 
+Build and submit mobile releases from this repository. Before a manual store upload, confirm the
+build includes the latest `origin/main` and that its build number is newer than the latest
+uploaded build in the target store. Keep `SceneDelegate` and the scene manifest for the iOS
+27 SDK's UIScene lifecycle.
+
 release-please keeps one changelog and one tag, `mobile-v<semver>`, for Android and iOS.
 `feat` and `fix` commits on `main` open or update the release PR. Its CI checks `main` plus the
 version bump, including the iOS simulator tests. Merging it creates the GitHub release and runs
@@ -20,8 +25,8 @@ without rebuilding: `gh workflow run mobile-play.yml -f tag=mobile-vX.Y.Z`, or
 
 Every job that reads a signing or store secret runs in the `release` environment. Store those
 secrets there, not as repository secrets. The environment requires a maintainer's approval and
-allows only `main` and `mobile-v*`, so a workflow started from another branch or a fork's pull
-request cannot read them, and every release waits for one approval in Actions.
+allows only `main` and `mobile-v*`. Jobs await review in Actions before accessing the environment
+secrets.
 
 | Secret | What it holds |
 |---|---|

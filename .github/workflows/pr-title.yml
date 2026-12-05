@@ -3,7 +3,7 @@ name: PR title
 # Squash merges make the PR title the commit on main, and release-please reads those commits.
 on:
   pull_request:
-    types: [opened, edited, reopened]
+    types: [opened, edited, reopened, synchronize]
 
 permissions:
   pull-requests: read

@@ -73,4 +73,3 @@ and [DebugView](https://firebase.google.com/docs/analytics/debugview). Dashboard
 and further useful metrics are tracked in [#263](https://github.com/Firqat-Najia/islamsenegal/issues/263).
 Before release, listen to representative SD lectures, Quran recitations and noisy recordings;
 code checks cannot establish intelligibility or prove live Firebase delivery.
-

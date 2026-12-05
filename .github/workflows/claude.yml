@@ -37,7 +37,7 @@ jobs:
       - name: Run Claude Code
         id: claude
         # Match the pinned action used by claude-code-review.yml; keep formal PR review submission available.
-        uses: anthropics/claude-code-action@4411a9e9b0283becf4b924f7bce360fd7756c78c # v1.0.290
+        uses: anthropics/claude-code-action@9f8ede8e419ef9c96137a6e6da7e943d25a08412 # v1.0.292
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
 
@@ -57,4 +57,3 @@ jobs:
             --permission-mode auto
             --allowedTools "Bash(gh api repos/${{ github.repository }}/pulls/${{ github.event.issue.number || github.event.pull_request.number }}/reviews:*)"
             --append-system-prompt "When the request is to review a pull request, finish by submitting one PR review with gh api repos/${{ github.repository }}/pulls/${{ github.event.issue.number || github.event.pull_request.number }}/reviews --method POST --input - (JSON: event, body, comments). event is REQUEST_CHANGES if a blocking issue remains, otherwise APPROVE. comments holds one inline comment per finding on a diff line ({path, line, side: RIGHT, body}, body starting with Blocking or Non-blocking). body is a short verdict and points to your progress comment. If GitHub answers 422 for a comment line, move that finding into body and submit again."
-
