@@ -7,7 +7,8 @@ uploaded build in the target store. Keep `SceneDelegate` and the scene manifest 
 
 release-please keeps one changelog and one tag, `mobile-v<semver>`, for Android and iOS.
 `feat` and `fix` commits on `main` open or update the release PR. Its CI checks `main` plus the
-version bump, including the iOS simulator tests. Merging it creates the GitHub release and runs
+version bump, including the iOS simulator tests. A maintainer starts the bot-created PR's checks
+with **Approve workflows to run** on the PR page. Merging it creates the GitHub release and runs
 [`mobile-release.yml`](../.github/workflows/mobile-release.yml):
 
 1. Build the signed Android App Bundle, verify it and attach it to the release.
