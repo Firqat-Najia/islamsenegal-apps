@@ -35,7 +35,9 @@ iOS: open `iosApp/iosApp.xcodeproj` in Xcode on Apple Silicon macOS, or run `mak
 
 Pull requests are welcome. Their title must be a Conventional Commit with the scope `mobile`,
 `desktop`, `docs` or `ci`, for example `fix(mobile): keep the player visible on rotation`.
-Run `make ci` before pushing.
+Run `make ci` before pushing. Pull requests from forks run the checks and build unsigned
+packages; signing and store delivery only run from `main` after a maintainer approves the release.
+Report security issues privately, as [SECURITY.md](SECURITY.md) explains.
 
 ## Licence
 

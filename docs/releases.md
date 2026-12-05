@@ -24,9 +24,13 @@ without rebuilding: `gh workflow run mobile-play.yml -f tag=mobile-vX.Y.Z`, or
 ## The `release` environment
 
 Every job that reads a signing or store secret runs in the `release` environment. Store those
-secrets there, not as repository secrets. The environment requires a maintainer's approval and
-allows only `main` and `mobile-v*`. Jobs await review in Actions before accessing the environment
-secrets.
+secrets there, not as repository secrets. The environment requires approval from one of its
+reviewers, the same people as in [`CODEOWNERS`](../.github/CODEOWNERS), and allows only `main` and
+`mobile-v*`. Jobs await review in Actions before accessing the environment secrets.
+
+The `release tags` ruleset stops anyone but an admin from moving or deleting a `mobile-v*` or
+`desktop-v*` tag. Creating one stays open because release-please tags with the workflow token;
+the environment approval still gates the secrets.
 
 | Secret | What it holds |
 |---|---|

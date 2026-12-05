@@ -1,7 +1,8 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
-    "config:recommended"
+    "config:recommended",
+    "helpers:pinGitHubActionDigests"
   ],
   "description": "Version updates and lockfile maintenance run in a weekend window (Friday 18:00 UTC through Sunday 23:59 UTC), at most 3 regular update PRs at a time. Security fixes open immediately.",
   "timezone": "UTC",
