@@ -52,6 +52,14 @@ Repository level:
 
 Maintainers keep every value in 1Password. GitHub cannot show a stored secret again.
 
+## Xcode version
+
+The iOS IPA job and the iOS simulator tests run on the `xcode-27` runner label, not
+`macos-latest`, so the release builds with a known SDK and CI tests the same one. Apple requires
+the newest iOS SDK each April and warns about it beforehand in the delivery email
+(`ITMS-90725`). When it does, move both jobs (`ci.yml`, `mobile-release.yml`) to the next
+`xcode-NN` label from [runner-images](https://github.com/actions/runner-images) and release.
+
 ## Public by design
 
 These identifiers are in the code or in every shipped app. They are not leaks:

@@ -163,7 +163,7 @@ jobs:
     if: ${{ vars.MOBILE_IOS_RELEASE_ENABLED == 'true' }}
     name: iOS IPA
     needs: [release, version]
-    runs-on: macos-latest
+    runs-on: xcode-27   # App Store needs the iOS 27 SDK from April 2027 (ITMS-90725); macos-latest only ships Xcode 26
     environment: release
     timeout-minutes: 60
     env:
