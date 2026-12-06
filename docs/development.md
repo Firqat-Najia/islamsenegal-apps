@@ -70,6 +70,6 @@ Check both Wi-Fi and cellular. Register all four parameters as event-scoped cust
 in the linked Analytics property to build an exploration of streaming starts by connection and
 quality. See [Firebase event reporting](https://firebase.google.com/docs/analytics/android/events)
 and [DebugView](https://firebase.google.com/docs/analytics/debugview). Dashboard setup, iOS reporting
-and further useful metrics are tracked in [#263](https://github.com/Firqat-Najia/islamsenegal/issues/263).
+and further useful metrics are tracked in [#17](https://github.com/Firqat-Najia/islamsenegal-apps/issues/17).
 Before release, listen to representative SD lectures, Quran recitations and noisy recordings;
 code checks cannot establish intelligibility or prove live Firebase delivery.
