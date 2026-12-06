@@ -29,7 +29,7 @@ Kotlin Multiplatform + Compose Multiplatform rewrite of the Islam Senegal Androi
 ./gradlew :androidApp:installDebug                       # Install on connected device
 ./gradlew :shared:linkDebugFrameworkIosSimulatorArm64    # iOS simulator framework
 ./gradlew :shared:allTests                               # Run common unit tests
-./gradlew :shared:testAndroidHostTest                    # Common unit tests on JVM only (what CI runs on Linux)
+make test                                              # JVM unit tests for shared and composeApp (used by make ci)
 ./gradlew :androidApp:lintDebug                          # Android lint (also checks composeApp and shared)
 ./gradlew ktlintCheck                                    # Kotlin style check (config in .editorconfig)
 ./gradlew ktlintFormat                                   # Auto-fix Kotlin style

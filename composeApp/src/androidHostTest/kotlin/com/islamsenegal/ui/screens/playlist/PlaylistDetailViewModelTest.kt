@@ -35,6 +35,7 @@ import kotlin.test.assertTrue
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class PlaylistDetailViewModelTest {
+    // The fake API supplies playlist responses directly. Fail if a test reaches HTTP.
     private val client =
         HttpClient(MockEngine) {
             engine { addHandler { error("Unexpected HTTP request") } }
