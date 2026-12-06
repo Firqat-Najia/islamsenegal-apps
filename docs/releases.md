@@ -31,7 +31,8 @@ release PR runs [`desktop-release.yml`](../.github/workflows/desktop-release.yml
    stapled and checked with Gatekeeper.
 2. Attach both with `SHA256SUMS` to the release. The release is the only copy of the installers.
 3. Deploy https://downloads.islamsenegal.com/ (page and signed APT archive, redirecting to the
-   release assets) and check that a clean Ubuntu 24.04 container installs from it.
+   release assets). Cloudflare Bot Fight Mode blocks GitHub runners, so check the live site by
+   hand (packaging README).
 4. Push the Homebrew cask to `Firqat-Najia/homebrew-islam-senegal`.
 
 How the pieces fit: [`desktopApp/packaging/README.md`](../desktopApp/packaging/README.md). Retry
