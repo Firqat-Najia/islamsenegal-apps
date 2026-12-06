@@ -1,0 +1,64 @@
+name: CodeQL
+
+# Code scanning for the Kotlin app, the Python release scripts and the workflows themselves.
+# Alerts appear under Security > Code scanning and as annotations on pull requests.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    # Mondays 06:17 UTC: new queries find issues in code that has not changed.
+    - cron: '17 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: codeql-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  analyze:
+    name: CodeQL ${{ matrix.language }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      security-events: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - language: actions
+            build-mode: none
+          - language: python
+            build-mode: none
+          - language: java-kotlin
+            build-mode: manual
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        if: matrix.build-mode == 'manual'
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        if: matrix.build-mode == 'manual'
+        with:
+          cache-read-only: true
+      - uses: github/codeql-action/init@v4
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: ${{ matrix.build-mode }}
+      # CodeQL reads Kotlin as kotlinc compiles it: no daemon or cache, so every module compiles here.
+      - name: Compile the Android app and its modules
+        if: matrix.build-mode == 'manual'
+        run: |
+          make setup
+          ./gradlew --no-daemon --no-build-cache --no-configuration-cache :androidApp:compileDebugKotlin :desktopApp:compileKotlin
+      - uses: github/codeql-action/analyze@v4
+        with:
+          category: /language:${{ matrix.language }}
