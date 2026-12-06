@@ -34,8 +34,7 @@
           "path": "desktopApp/src/main/resources/desktop.properties"
         }
       ],
-      "pull-request-title-pattern": "chore(desktop): release${component} ${version}",
-      "release-as": "1.0.0"
+      "pull-request-title-pattern": "chore(desktop): release${component} ${version}"
     }
   },
   "separate-pull-requests": true
