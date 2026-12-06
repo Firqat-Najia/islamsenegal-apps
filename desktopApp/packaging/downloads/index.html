@@ -148,11 +148,17 @@ sudo apt update && sudo apt install islam-senegal</code></pre></div>
       button.className = "copy";
       button.textContent = "Copier";
       button.setAttribute("aria-live", "polite");
+      function show(label) {
+        button.textContent = label;
+        button.dataset.done = "";
+        setTimeout(function () { button.textContent = "Copier"; delete button.dataset.done; }, 2500);
+      }
       button.addEventListener("click", function () {
-        navigator.clipboard.writeText(block.querySelector("code").textContent).then(function () {
-          button.textContent = "Copié";
-          button.dataset.done = "";
-          setTimeout(function () { button.textContent = "Copier"; delete button.dataset.done; }, 2000);
+        var code = block.querySelector("code");
+        navigator.clipboard.writeText(code.textContent).then(function () { show("Copié"); }, function () {
+          // Clipboard denied: select the command so the visitor can copy it with the keyboard.
+          getSelection().selectAllChildren(code);
+          show("Sélectionné, copiez avec Ctrl+C");
         });
       });
       block.appendChild(button);
