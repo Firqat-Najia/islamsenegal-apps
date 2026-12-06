@@ -50,6 +50,7 @@ val patchedVersions =
         "io.opentelemetry:opentelemetry-api" to "1.67.0",
         "io.opentelemetry:opentelemetry-context" to "1.67.0",
         "com.google.guava:guava" to "33.7.2",
+        "org.apache.httpcomponents:httpclient" to "4.5.14",
     )
 
 fun versionParts(version: String) = version.split(Regex("\\D+")).filter { it.isNotEmpty() }.map { it.toBigInteger() }

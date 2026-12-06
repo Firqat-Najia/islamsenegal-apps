@@ -12,6 +12,7 @@ PORT = int(os.environ.get("FIXTURE_PORT", "18764"))
 BASE = f"http://127.0.0.1:{PORT}"
 EMPTY = os.environ.get("FIXTURE_EMPTY") == "1"
 ROOT = Path(__file__).parent
+COVERS = {cover.name: cover for cover in (ROOT / "covers").glob("*.jpg")}
 
 
 def localize(value):
@@ -120,9 +121,9 @@ class Handler(BaseHTTPRequestHandler):
                 "player": SNAPSHOT["player"],
                 "playlists": PLAYLISTS,
             })
-        match = re.fullmatch(r"/media/([a-f0-9]{16}\.jpg)", path)
-        if match and (ROOT / "covers" / match[1]).is_file():
-            return self.send_body((ROOT / "covers" / match[1]).read_bytes(), "image/jpeg")
+        cover = COVERS.get(path.removeprefix("/media/"))
+        if cover:
+            return self.send_body(cover.read_bytes(), "image/jpeg")
         if path.startswith("/media/"):
             return self.send_error(404)
         match = re.fullmatch(r"/api/track/(\d+)", path)
