@@ -101,7 +101,7 @@ Compose Multiplatform resources in `shared/src/commonMain/composeResources/`:
 - `values-ar/strings.xml` (Arabic, right to left)
 - `values-es/strings.xml` (Spanish)
 
-The interface follows the phone's first language using Compose's resource environment. Wolof is tracked in Firqat-Najia/islamsenegal#236. Backend content keeps its published language.
+The interface follows the phone's first language using Compose's resource environment. Wolof is tracked in #15. Backend content keeps its published language.
 
 Access via `stringResource(Res.string.key_name)`. The resource class is generated in `com.islamsenegal.shared` package (`publicResClass = true`).
 

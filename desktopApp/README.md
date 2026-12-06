@@ -28,7 +28,7 @@ the run summary. These builds are for private testing and expire after seven day
 On each supported desktop OS, install the matching package on a clean machine, open Browse,
 start an audio track and navigate away with the player active. Check play, pause and seeking
 near the end of long HTTPS MP3 and M4A recordings, then quit and relaunch to verify Continue
-listening. Record the OS version, architecture, installer and results in Firqat-Najia/islamsenegal#557.
+listening. Record the OS version, architecture, installer and results in #11.
 
 Set `ISLAMSENEGAL_DESKTOP_PLAYLIST_ID` to open a specific playlist directly for testing. Set
 `ISLAMSENEGAL_DESKTOP_API_URL` to point at a test API. The mobile fixture API can exercise

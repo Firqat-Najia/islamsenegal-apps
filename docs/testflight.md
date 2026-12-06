@@ -6,8 +6,6 @@ Actions variable `MOBILE_IOS_RELEASE_ENABLED=true`; when enabled, a mobile relea
 builds and verifies the IPA on macOS, then runs delivery on Linux, independently of the Android
 build result. Ordinary merges do not deliver. The manual workflow delivers or checks status for
 iOS alone, without a rebuild.
-This implements the automation in [#104](https://github.com/Firqat-Najia/islamsenegal/issues/104);
-the ticket remains open until a team member installs the release on an iPhone.
 
 ## Tool choice and Linux
 
@@ -138,7 +136,7 @@ listings, changes encryption declarations, invites testers or creates external b
 
 The existing baseline is `mobile-v2.1.3`, version **2.1.3**, build **20103**. Both signed
 artifacts and the successful verification job were confirmed in
-[release run 40088205278](https://github.com/Firqat-Najia/islamsenegal/actions/runs/40088205278).
+release run 40088205278 of the earlier, private repository.
 The IPA SHA-256 is `665e10b42199a3e03d8eb9f14c535cffaec80e56fb51fcc247b95422eae09454`.
 No live upload was performed during implementation.
 
