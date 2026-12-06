@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Islam Sénégal pour ordinateur</title>
+<meta name="description" content="Télécharger l’application Islam Sénégal pour macOS et Ubuntu.">
+<link rel="icon" href="/icon.png">
+<style>
+  :root { color-scheme: light dark; --accent: #0b7a4b; --muted: #667; --line: #8884; }
+  body { font: 16px/1.55 system-ui, sans-serif; max-width: 46rem; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+  header { display: flex; gap: 1rem; align-items: center; }
+  header img { width: 64px; height: 64px; }
+  h1 { font-size: 1.6rem; margin: 0; }
+  .muted { color: var(--muted); }
+  section { border: 1px solid var(--line); border-radius: 12px; padding: 1.25rem; margin-top: 1.5rem; }
+  h2 { font-size: 1.2rem; margin-top: 0; }
+  .button { display: inline-block; background: var(--accent); color: #fff; padding: .6rem 1.1rem; border-radius: 8px; text-decoration: none; font-weight: 600; }
+  pre { background: #8881; border-radius: 8px; padding: .75rem; overflow-x: auto; font-size: .85rem; }
+  code { overflow-wrap: anywhere; }
+  footer { margin-top: 2rem; font-size: .9rem; }
+</style>
+</head>
+<body>
+<header>
+  <img src="/icon.png" alt="">
+  <div>
+    <h1>Islam Sénégal pour ordinateur</h1>
+    <div class="muted">Version @VERSION@ · <a href="@NOTES_URL@">notes de version</a></div>
+  </div>
+</header>
+<p>Écoutez les cours et les récitations du Coran, et consultez les fatawa d’Islam Sénégal sur votre ordinateur.</p>
+
+<section id="macos">
+  <h2>macOS (Apple Silicon)</h2>
+  <p><a class="button" href="/download/macos">Télécharger pour macOS</a></p>
+  <p>Ouvrez le fichier <code>.dmg</code> et glissez Islam Senegal dans Applications. Pour un Mac avec puce Apple (M1 et suivants).</p>
+  <p>Ou avec Homebrew :</p>
+  <pre><code>brew install --cask firqat-najia/islam-senegal/islam-senegal</code></pre>
+</section>
+
+<section id="ubuntu">
+  <h2>Ubuntu 24.04 (x86-64)</h2>
+  <p>Installez le dépôt APT pour recevoir les mises à jour avec celles du système :</p>
+  <pre><code>sudo curl -fsSLo /etc/apt/keyrings/islam-senegal.gpg https://downloads.islamsenegal.com/apt/islam-senegal-archive-keyring.gpg
+sudo curl -fsSLo /etc/apt/sources.list.d/islam-senegal.sources https://downloads.islamsenegal.com/apt/islam-senegal.sources
+sudo apt update && sudo apt install islam-senegal</code></pre>
+  <p>Ou <a href="/download/ubuntu">téléchargez le paquet <code>.deb</code></a> et installez-le avec <code>sudo apt install ./islam-senegal_@VERSION@_amd64.deb</code> (sans mises à jour automatiques).</p>
+</section>
+
+<section id="verify">
+  <h2>Vérifier</h2>
+  <p>Sommes SHA-256 (<a href="/SHA256SUMS">SHA256SUMS</a>) :</p>
+  <pre><code>@CHECKSUMS@</code></pre>
+  <p>Empreinte de la clé du dépôt APT : <code>@FINGERPRINT@</code></p>
+</section>
+
+<footer class="muted"><a href="https://islamsenegal.com/">islamsenegal.com</a> · Windows : bientôt disponible.</footer>
+</body>
+</html>

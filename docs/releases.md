@@ -25,12 +25,20 @@ without rebuilding: `gh workflow run mobile-play.yml -f tag=mobile-vX.Y.Z`, or
 release-please keeps a separate `desktop-v<semver>` tag, changelog and release PR for `desktopApp/`
 (version in `desktop.properties`; commits that only touch `desktopApp/` count towards it, so a
 fix in `shared/` needs a `desktop` commit touching `desktopApp/` to ship). Merging the desktop
-release PR runs [`desktop-release.yml`](../.github/workflows/desktop-release.yml): it builds the
-Ubuntu `.deb`, builds the macOS DMG signed with the Developer ID certificate, notarizes and staples
-it, checks it with Gatekeeper, and attaches both with `SHA256SUMS` to the release. Retry with
-`gh workflow run desktop-release.yml -f tag=desktop-vX.Y.Z`. Windows, the Homebrew cask, the APT
-archive and the downloads page are not automated yet. Unsigned installers for every platform are
-built on desktop pull requests by [`desktop-packages.yml`](../.github/workflows/desktop-packages.yml).
+release PR runs [`desktop-release.yml`](../.github/workflows/desktop-release.yml):
+
+1. Build the Ubuntu `.deb`, and the macOS DMG signed with the Developer ID certificate, notarized,
+   stapled and checked with Gatekeeper.
+2. Attach both with `SHA256SUMS` to the release. The release is the only copy of the installers.
+3. Deploy https://downloads.islamsenegal.com/ (page and signed APT archive, redirecting to the
+   release assets) and check that a clean Ubuntu 24.04 container installs from it.
+4. Push the Homebrew cask to `Firqat-Najia/homebrew-islam-senegal`.
+
+How the pieces fit: [`desktopApp/packaging/README.md`](../desktopApp/packaging/README.md). Retry
+with `gh workflow run desktop-release.yml -f tag=desktop-vX.Y.Z`, for the latest release only: the
+site and the cask follow the tag you run. Windows is not automated yet. Unsigned installers for
+every platform are built on desktop pull requests by
+[`desktop-packages.yml`](../.github/workflows/desktop-packages.yml).
 
 The first release uses `release-as: 1.0.0` in `release-please-config.json`; remove it once
 `desktop-v1.0.0` exists.
@@ -55,6 +63,12 @@ the environment approval still gates the secrets.
 | `APP_STORE_CONNECT_KEY_ID`, `APP_STORE_CONNECT_ISSUER_ID`, `APP_STORE_CONNECT_API_KEY_BASE64` | App Store Connect team API key (`.p8`, base64) for iOS signing and TestFlight |
 | `PLAY_SERVICE_ACCOUNT_JSON_BASE64` | Play Console service account, base64 |
 | `MACOS_DEVELOPER_ID_P12_BASE64`, `MACOS_DEVELOPER_ID_P12_PASSWORD` | Developer ID Application certificate (`.p12`, base64) and its password; notarization reuses the App Store Connect key above |
+| `APT_SIGNING_KEY_BASE64`, `APT_SIGNING_KEY_PASSPHRASE` | APT archive signing key (armored private key, base64) and its passphrase; 1Password "Islam Senegal - Desktop APT signing key" |
+| `DOWNLOADS_CLOUDFLARE_API_TOKEN` | Cloudflare token that deploys the `islamsenegal-downloads` Worker (Workers Scripts and Workers Routes edit) |
+| `RELEASE_APP_PRIVATE_KEY` | private key of the `Islam Senegal release` GitHub App, which may write only to `homebrew-islam-senegal` |
+
+Environment variables: `APPLE_TEAM_ID`, `APT_SIGNING_KEY_FINGERPRINT`, `CLOUDFLARE_ACCOUNT_ID`, and
+`RELEASE_APP_CLIENT_ID` (the GitHub App's client ID).
 
 Repository level:
 

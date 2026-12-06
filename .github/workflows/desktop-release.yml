@@ -1,9 +1,11 @@
 name: desktop release builds
 
-# Builds the signed, notarized macOS DMG and the Ubuntu .deb for a desktop release and attaches
-# both, with SHA256SUMS, to the release. Called by release-please.yml when a desktop release PR
-# merges (GITHUB_TOKEN releases trigger no `release` event). Re-run it for an existing tag with
-# workflow_dispatch; assets already on the release are replaced. Secrets: docs/releases.md.
+# Builds the signed, notarized macOS DMG and the Ubuntu .deb for a desktop release, attaches both,
+# with SHA256SUMS, to the release, then points downloads.islamsenegal.com (page and APT archive) and
+# the Homebrew cask at them. Called by release-please.yml when a desktop release PR merges
+# (GITHUB_TOKEN releases trigger no `release` event). Re-run it for an existing tag with
+# workflow_dispatch; assets already on the release are replaced, and the downloads site and cask
+# move to that tag, so re-run only the latest release. Secrets: docs/releases.md.
 on:
   workflow_call:
     inputs:
@@ -211,3 +213,103 @@ jobs:
           sha256sum -- * > SHA256SUMS
           cat SHA256SUMS
           gh release upload "$TAG" --clobber -- *
+
+  # The installers stay on the GitHub release; downloads.islamsenegal.com (an assets-only Worker)
+  # serves the page and the signed APT index, with redirects to the release assets. Then the
+  # Homebrew cask is pushed to the tap. Runs after the upload so every link already resolves.
+  distribute:
+    name: Downloads site and Homebrew cask
+    needs: [release, version, publish]
+    runs-on: ubuntu-24.04
+    environment: release
+    timeout-minutes: 15
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+      APT_SIGNING_KEY_FINGERPRINT: ${{ vars.APT_SIGNING_KEY_FINGERPRINT }}
+      WRANGLER_VERSION: 4.171.0
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.release.outputs.sha }}
+          persist-credentials: false
+          sparse-checkout: desktopApp
+      - uses: actions/download-artifact@v4
+        with:
+          path: ${{ runner.temp }}/assets
+          pattern: desktop-*
+          merge-multiple: true
+
+      - name: Import the APT signing key
+        env:
+          KEY_BASE64: ${{ secrets.APT_SIGNING_KEY_BASE64 }}
+          PASSPHRASE: ${{ secrets.APT_SIGNING_KEY_PASSPHRASE }}
+        run: |
+          [[ -n $KEY_BASE64 && -n $PASSPHRASE && -n $APT_SIGNING_KEY_FINGERPRINT ]] ||
+            { echo "::error::APT signing secrets or variable missing (see docs/releases.md)"; exit 1; }
+          export GNUPGHOME="$RUNNER_TEMP/gnupg"
+          install -d -m 700 "$GNUPGHOME"
+          printf %s "$PASSPHRASE" > "$GNUPGHOME/passphrase"
+          printf 'pinentry-mode loopback\npassphrase-file %s\n' "$GNUPGHOME/passphrase" > "$GNUPGHOME/gpg.conf"
+          base64 -d <<<"$KEY_BASE64" | gpg --batch --quiet --import
+          echo "GNUPGHOME=$GNUPGHOME" >> "$GITHUB_ENV"
+
+      - name: Stage
+        run: |
+          desktopApp/packaging/stage-downloads.sh "$RUNNER_TEMP"/assets/*.dmg "$RUNNER_TEMP"/assets/*.deb "$RUNNER_TEMP/stage"
+          gpgconf --kill all
+          rm -rf "$GNUPGHOME"
+
+      - name: Deploy downloads.islamsenegal.com
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.DOWNLOADS_CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          [[ -n $CLOUDFLARE_API_TOKEN && -n $CLOUDFLARE_ACCOUNT_ID ]] ||
+            { echo "::error::DOWNLOADS_CLOUDFLARE_API_TOKEN or CLOUDFLARE_ACCOUNT_ID missing (see docs/releases.md)"; exit 1; }
+          npx --yes "wrangler@$WRANGLER_VERSION" deploy \
+            --config desktopApp/packaging/downloads/wrangler.jsonc --assets "$RUNNER_TEMP/stage/site"
+
+      - name: Install from the APT archive
+        run: |
+          site="$RUNNER_TEMP/stage/site"
+          for attempt in $(seq 30); do
+            curl -fsS https://downloads.islamsenegal.com/apt/dists/noble/InRelease | cmp -s - "$site/apt/dists/noble/InRelease" && break
+            (( attempt < 30 )) || { echo "::error::downloads.islamsenegal.com still serves another InRelease"; exit 1; }
+            sleep 10
+          done
+          docker run --rm ubuntu:24.04 bash -euo pipefail -c "
+            apt-get update -qq && apt-get install -y -qq curl ca-certificates > /dev/null
+            curl -fsSLo /etc/apt/keyrings/islam-senegal.gpg https://downloads.islamsenegal.com/apt/islam-senegal-archive-keyring.gpg
+            curl -fsSLo /etc/apt/sources.list.d/islam-senegal.sources https://downloads.islamsenegal.com/apt/islam-senegal.sources
+            apt-get update -qq
+            apt-get install -y -qq --download-only islam-senegal=$VERSION
+            ls /var/cache/apt/archives/islam-senegal_${VERSION}_amd64.deb"
+
+      - uses: actions/create-github-app-token@v3
+        id: tap-token
+        with:
+          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: homebrew-islam-senegal
+      - uses: actions/checkout@v7
+        with:
+          repository: ${{ github.repository_owner }}/homebrew-islam-senegal
+          token: ${{ steps.tap-token.outputs.token }}
+          path: tap
+      - name: Push the Homebrew cask
+        working-directory: tap
+        env:
+          BOT_ID: '365717542' # GET /users/islam-senegal-release[bot]
+        run: |
+          mkdir -p Casks
+          cp "$RUNNER_TEMP/stage/Casks/islam-senegal.rb" Casks/
+          git add Casks
+          if git diff --cached --quiet; then
+            echo "Cask already at $VERSION"
+            exit 0
+          fi
+          git -c user.name='islam-senegal-release[bot]' \
+            -c user.email="$BOT_ID+islam-senegal-release[bot]@users.noreply.github.com" \
+            commit -m "islam-senegal $VERSION"
+          git push
