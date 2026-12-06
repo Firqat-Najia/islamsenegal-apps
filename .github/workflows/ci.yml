@@ -59,7 +59,7 @@ jobs:
 
   test-ios:
     name: Tests (iOS simulator)
-    runs-on: macos-latest
+    runs-on: xcode-27   # App Store needs the iOS 27 SDK from April 2027 (ITMS-90725); macos-latest only ships Xcode 26
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
