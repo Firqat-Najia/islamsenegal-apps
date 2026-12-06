@@ -1,0 +1,16 @@
+// downloads.islamsenegal.com: an assets-only Worker serving the downloads page, the APT key and
+// the signed APT index staged by ../stage-downloads.sh. The installers stay on the GitHub release;
+// the staged `_redirects` sends every download link there. Deployed by
+// .github/workflows/desktop-release.yml with `wrangler deploy --assets <staged site>`.
+{
+  "name": "islamsenegal-downloads",
+  "compatibility_date": "2026-10-23",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [
+    {
+      "pattern": "downloads.islamsenegal.com",
+      "custom_domain": true
+    }
+  ]
+}

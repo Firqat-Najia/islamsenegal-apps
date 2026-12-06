@@ -76,8 +76,8 @@ Google accounts or Google Group, save the list and share the opt-in link. Each t
 that link with the same Google account used in Play Store, joins the test, and installs or
 updates from Play. Check that Play shows the GitHub release's version name and version code.
 
-For the first delivery, record the run, the matching Play version and one successful Android
-installation in Firqat-Najia/islamsenegal#103. Rerun the same tag and confirm it succeeds without another upload.
+For a new release setup, check the run, the matching Play version and one successful Android
+installation. Rerun the same tag and confirm it succeeds without another upload.
 
 ## Recovery
 

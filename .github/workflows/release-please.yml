@@ -1,7 +1,7 @@
 name: release-please
 
-# One release PR, changelog and tag (mobile-v<semver>). Merging the release PR creates the tag
-# and calls the release build below. GITHUB_TOKEN-created releases trigger no `release` event.
+# One release PR, changelog and tag per app (mobile-v<semver>, desktop-v<semver>). Merging a
+# release PR creates the tag and calls that app's release build below. GITHUB_TOKEN-created releases trigger no `release` event.
 on:
   push:
     branches: [main]
@@ -22,6 +22,8 @@ jobs:
     outputs:
       release: ${{ steps.release.outputs.release_created }}
       tag: ${{ steps.release.outputs.tag_name }}
+      desktop-release: ${{ steps.release.outputs['desktopApp--release_created'] }}
+      desktop-tag: ${{ steps.release.outputs['desktopApp--tag_name'] }}
     steps:
       - uses: googleapis/release-please-action@v5
         id: release
@@ -35,4 +37,12 @@ jobs:
     uses: ./.github/workflows/mobile-release.yml
     with:
       tag: ${{ needs.release-please.outputs.tag }}
+    secrets: inherit
+
+  desktop:
+    needs: release-please
+    if: needs.release-please.outputs.desktop-release == 'true'
+    uses: ./.github/workflows/desktop-release.yml
+    with:
+      tag: ${{ needs.release-please.outputs.desktop-tag }}
     secrets: inherit

@@ -158,7 +158,7 @@ Play credentials it requires exactly the five expected files in every managed lo
 extras, each a 1080×1920 JPEG. Invalid files fail before any store edit. Files upload in the
 screen order above.
 
-Publication reuses Firqat-Najia/islamsenegal#105's Play SDK, temporary service-account file, main-only guard and shared
+Publication reuses the Play release's SDK, temporary service-account file, main-only guard and shared
 `mobile-play-internal` concurrency group. In one edit it deletes and uploads only
 `phoneScreenshots` for the four managed locales, then commits. Text, other graphics and locales
 stay untouched. An API failure discards the edit when possible. After an interrupted commit,
