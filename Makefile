@@ -26,7 +26,7 @@ lint: ## Check versions, Kotlin style and Android lint
 fix: ## Apply Kotlin style fixes
 	./gradlew ktlintFormat
 
-ci: setup lint test $(if $(filter file,$(origin PY)),python-image) ## Run Linux CI checks
+ci: setup lint test desktop-test $(if $(filter file,$(origin PY)),python-image) ## Run Linux CI checks
 	./gradlew :androidApp:compileDebugKotlin :composeApp:compileKotlinIosArm64
 	$(PY) scripts/check_strings.py
 	./scripts/check-desktop-patterns.sh
