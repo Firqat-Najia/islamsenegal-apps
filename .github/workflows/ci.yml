@@ -95,11 +95,27 @@ jobs:
           name: ios-test-reports
           path: shared/build/reports/tests/
 
+  ios-release:
+    name: iOS release build
+    runs-on: xcode-27   # same image as the release IPA job in mobile-release.yml
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4   # the Xcode build phase runs Gradle with this JAVA_HOME
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Unsigned Release build for devices
+        run: make ios-release
+
   # The one required check: it passes only when every job above passed.
   ci-gate:
     name: ci-gate
     if: always()
-    needs: [checks, android-release, test-ios]
+    needs: [checks, android-release, test-ios, ios-release]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
