@@ -78,6 +78,7 @@ cat > "$site/_redirects" <<REDIRECTS
 REDIRECTS
 
 cp -- "$script_dir/icons/islam-senegal.png" "$site/icon.png"
+cp -R -- "$script_dir/downloads/fonts" "$site/"
 checksums=$(sed 's/[&|\\]/\\&/g; $!s/$/\\/' "$site/SHA256SUMS")
 sed -e "s|@VERSION@|$version|g" \
     -e "s|@NOTES_URL@|https://github.com/$release_repo/releases/tag/$tag|g" \

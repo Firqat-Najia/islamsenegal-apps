@@ -5,56 +5,161 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Islam Sénégal pour ordinateur</title>
 <meta name="description" content="Télécharger l’application Islam Sénégal pour macOS et Ubuntu.">
+<meta name="theme-color" content="#F4F8F0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F1F12" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="/icon.png">
+<link rel="preload" href="/fonts/opensans-regular.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-  :root { color-scheme: light dark; --accent: #0b7a4b; --muted: #667; --line: #8884; }
-  body { font: 16px/1.55 system-ui, sans-serif; max-width: 46rem; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
-  header { display: flex; gap: 1rem; align-items: center; }
-  header img { width: 64px; height: 64px; }
-  h1 { font-size: 1.6rem; margin: 0; }
-  .muted { color: var(--muted); }
-  section { border: 1px solid var(--line); border-radius: 12px; padding: 1.25rem; margin-top: 1.5rem; }
-  h2 { font-size: 1.2rem; margin-top: 0; }
-  .button { display: inline-block; background: var(--accent); color: #fff; padding: .6rem 1.1rem; border-radius: 8px; text-decoration: none; font-weight: 600; }
-  pre { background: #8881; border-radius: 8px; padding: .75rem; overflow-x: auto; font-size: .85rem; }
-  code { overflow-wrap: anywhere; }
-  footer { margin-top: 2rem; font-size: .9rem; }
+  @font-face { font-family: "Open Sans"; font-weight: 400; font-display: swap; src: url(/fonts/opensans-regular.woff2) format("woff2"); }
+  @font-face { font-family: "Open Sans"; font-weight: 600; font-display: swap; src: url(/fonts/opensans-semibold.woff2) format("woff2"); }
+
+  /* Colors from the app theme (composeApp Theme.kt, desktopApp DesktopTheme.kt). */
+  :root {
+    color-scheme: light dark;
+    --bg: #F4F8F0; --card: #FFFFFE; --line: #C5D8BF; --code: #E8F0E4;
+    --text: #1E2D1F; --text-2: #4D5E4F; --primary: #3A6347; --on-primary: #FFFFFF;
+    --primary-hover: #2E5139; --link: #3A6347; --gold: #8F6A40; --focus: #8F6A40;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0F1F12; --card: #1A2C1E; --line: #3A5A3E; --code: #132416;
+      --text: #E0E8E0; --text-2: #B0C5B5; --primary: #7BA889; --on-primary: #0F1F12;
+      --primary-hover: #93BC9F; --link: #93BC9F; --gold: #C49A6C; --focus: #C49A6C;
+    }
+  }
+
+  * { box-sizing: border-box; }
+  html { background: var(--bg); color: var(--text); -webkit-text-size-adjust: 100%; }
+  body { font: 400 1rem/1.6 "Open Sans", system-ui, sans-serif; max-width: 44rem; margin: 0 auto; padding: 3rem 1.25rem 4rem; }
+  ::selection { background: var(--primary); color: var(--on-primary); }
+  a { color: var(--link); text-decoration-thickness: 1px; text-underline-offset: .2em; }
+  a:hover { text-decoration-thickness: 2px; }
+  :focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: 4px; }
+  code, pre { font-family: ui-monospace, "SF Mono", "DejaVu Sans Mono", Menlo, monospace; font-size: .85em; }
+
+  header { display: grid; grid-template-columns: auto 1fr; gap: 1.25rem; align-items: center; }
+  header img { width: 72px; height: 72px; border-radius: 18px; }
+  h1 { font-size: clamp(1.6rem, 1.2rem + 1.5vw, 2.1rem); line-height: 1.2; font-weight: 600; margin: 0 0 .25rem; text-wrap: balance; }
+  .meta { color: var(--text-2); font-size: .9rem; margin: 0; }
+  .lede { font-size: 1.1rem; margin: 1.75rem 0 2.5rem; max-width: 36rem; }
+
+  main { display: flex; flex-direction: column; gap: 1.25rem; }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 1.5rem; }
+  section > :last-child { margin-bottom: 0; }
+  h2 { font-size: 1.25rem; font-weight: 600; line-height: 1.3; margin: 0 0 1rem; display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .6rem; }
+  h2 small { font-size: .85rem; font-weight: 400; color: var(--text-2); }
+  h3 { font-size: 1rem; font-weight: 600; margin: 1.75rem 0 .5rem; }
+  p { margin: 0 0 1rem; }
+  .yours { border-color: var(--primary); box-shadow: 0 1px 2px rgb(0 0 0 / .04), 0 8px 24px -12px rgb(58 99 71 / .35); }
+  html[data-os="ubuntu"] #ubuntu { order: -1; }
+
+  .button { display: inline-flex; align-items: center; gap: .55rem; min-height: 44px; padding: .65rem 1.25rem;
+    background: var(--primary); color: var(--on-primary); border-radius: 10px; text-decoration: none; font-weight: 600;
+    transition: background-color .15s ease-out; }
+  .button:hover { background: var(--primary-hover); }
+  .button svg { width: 1.1em; height: 1.1em; flex: none; }
+  .hint { color: var(--text-2); font-size: .92rem; margin-top: .75rem; }
+  .hint code { white-space: nowrap; }
+
+  .code { position: relative; margin: 0 0 1rem; }
+  .code pre { margin: 0; background: var(--code); border: 1px solid var(--line); border-radius: 10px;
+    padding: 2.6rem 1rem .85rem; overflow-x: auto; line-height: 1.7; }
+  .copy { position: absolute; top: .45rem; right: .45rem; min-height: 32px; padding: .25rem .7rem; font: 600 .8rem/1 "Open Sans", system-ui, sans-serif;
+    color: var(--text); background: var(--card); border: 1px solid var(--line); border-radius: 8px; cursor: pointer; }
+  .copy:hover { border-color: var(--primary); }
+  .copy[data-done] { color: var(--primary); border-color: var(--primary); }
+
+  details { border-top: 1px solid var(--line); margin-top: 2.5rem; padding-top: 1.25rem; }
+  summary { cursor: pointer; font-weight: 600; width: fit-content; }
+  details[open] summary { margin-bottom: 1rem; }
+  .sums pre { padding-top: .85rem; font-variant-numeric: tabular-nums; }
+  .fpr { overflow-wrap: anywhere; }
+
+  footer { margin-top: 2.5rem; color: var(--text-2); font-size: .9rem; }
+
+  @media (max-width: 30rem) {
+    body { padding-top: 2rem; }
+    header { grid-template-columns: 1fr; gap: 1rem; }
+    header img { width: 64px; height: 64px; border-radius: 16px; }
+    section { padding: 1.25rem 1rem; border-radius: 14px; }
+    .button { width: 100%; justify-content: center; }
+  }
+  @media (prefers-reduced-motion: reduce) { .button { transition: none; } }
 </style>
+<script>
+  // Put the visitor's platform first. Everything stays visible without JavaScript.
+  (function () {
+    var p = ((navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || "").toLowerCase();
+    var mobile = /android|iphone|ipad/i.test(navigator.userAgent);
+    if (!mobile && p.indexOf("mac") === 0) document.documentElement.dataset.os = "macos";
+    else if (!mobile && p.indexOf("linux") !== -1) document.documentElement.dataset.os = "ubuntu";
+  })();
+</script>
 </head>
 <body>
 <header>
-  <img src="/icon.png" alt="">
+  <img src="/icon.png" alt="" width="72" height="72">
   <div>
     <h1>Islam Sénégal pour ordinateur</h1>
-    <div class="muted">Version @VERSION@ · <a href="@NOTES_URL@">notes de version</a></div>
+    <p class="meta">Version @VERSION@ · <a href="@NOTES_URL@">notes de version</a></p>
   </div>
 </header>
-<p>Écoutez les cours et les récitations du Coran, et consultez les fatawa d’Islam Sénégal sur votre ordinateur.</p>
+<p class="lede">Écoutez les cours et les récitations du Coran, et consultez les fatawa d’Islam Sénégal sur votre ordinateur.</p>
 
+<main>
 <section id="macos">
-  <h2>macOS (Apple Silicon)</h2>
-  <p><a class="button" href="/download/macos">Télécharger pour macOS</a></p>
-  <p>Ouvrez le fichier <code>.dmg</code> et glissez Islam Senegal dans Applications. Pour un Mac avec puce Apple (M1 et suivants).</p>
-  <p>Ou avec Homebrew :</p>
-  <pre><code>brew install --cask firqat-najia/islam-senegal/islam-senegal</code></pre>
+  <h2>macOS <small>Mac avec puce Apple (M1 et suivants)</small></h2>
+  <a class="button" href="/download/macos">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg>
+    Télécharger pour macOS
+  </a>
+  <p class="hint">Ouvrez le fichier <code>.dmg</code> et glissez Islam Senegal dans Applications.</p>
+  <h3>Ou avec Homebrew</h3>
+  <div class="code"><pre><code>brew install --cask firqat-najia/islam-senegal/islam-senegal</code></pre></div>
 </section>
 
 <section id="ubuntu">
-  <h2>Ubuntu 24.04 (x86-64)</h2>
-  <p>Installez le dépôt APT pour recevoir les mises à jour avec celles du système :</p>
-  <pre><code>sudo curl -fsSLo /etc/apt/keyrings/islam-senegal.gpg https://downloads.islamsenegal.com/apt/islam-senegal-archive-keyring.gpg
-sudo curl -fsSLo /etc/apt/sources.list.d/islam-senegal.sources https://downloads.islamsenegal.com/apt/islam-senegal.sources
-sudo apt update && sudo apt install islam-senegal</code></pre>
-  <p>Ou <a href="/download/ubuntu">téléchargez le paquet <code>.deb</code></a> et installez-le avec <code>sudo apt install ./islam-senegal_@VERSION@_amd64.deb</code> (sans mises à jour automatiques).</p>
+  <h2>Ubuntu <small>24.04, processeur x86-64</small></h2>
+  <p>Ajoutez le dépôt APT : l’application se met ensuite à jour avec le reste du système.</p>
+  <div class="code"><pre><code>sudo curl -fsSLo /etc/apt/keyrings/islam-senegal.gpg \
+  https://downloads.islamsenegal.com/apt/islam-senegal-archive-keyring.gpg
+sudo curl -fsSLo /etc/apt/sources.list.d/islam-senegal.sources \
+  https://downloads.islamsenegal.com/apt/islam-senegal.sources
+sudo apt update && sudo apt install islam-senegal</code></pre></div>
+  <p class="hint">Sans mises à jour automatiques : <a href="/download/ubuntu">téléchargez le paquet <code>.deb</code></a> et installez-le avec <code>sudo apt install ./islam-senegal_@VERSION@_amd64.deb</code>.</p>
 </section>
+</main>
 
-<section id="verify">
-  <h2>Vérifier</h2>
+<details id="verify">
+  <summary>Vérifier les fichiers</summary>
   <p>Sommes SHA-256 (<a href="/SHA256SUMS">SHA256SUMS</a>) :</p>
-  <pre><code>@CHECKSUMS@</code></pre>
-  <p>Empreinte de la clé du dépôt APT : <code>@FINGERPRINT@</code></p>
-</section>
+  <div class="code sums"><pre><code>@CHECKSUMS@</code></pre></div>
+  <p>Empreinte de la clé du dépôt APT : <code class="fpr">@FINGERPRINT@</code></p>
+</details>
 
-<footer class="muted"><a href="https://islamsenegal.com/">islamsenegal.com</a> · Windows : bientôt disponible.</footer>
+<footer><a href="https://islamsenegal.com/">islamsenegal.com</a> · Windows : bientôt disponible.</footer>
+
+<script>
+  // Copy buttons for the shell commands; without the Clipboard API the commands stay selectable.
+  if (navigator.clipboard) {
+    document.querySelectorAll(".code:not(.sums)").forEach(function (block) {
+      var button = document.createElement("button");
+      button.type = "button";
+      button.className = "copy";
+      button.textContent = "Copier";
+      button.setAttribute("aria-live", "polite");
+      button.addEventListener("click", function () {
+        navigator.clipboard.writeText(block.querySelector("code").textContent).then(function () {
+          button.textContent = "Copié";
+          button.dataset.done = "";
+          setTimeout(function () { button.textContent = "Copier"; delete button.dataset.done; }, 2000);
+        });
+      });
+      block.appendChild(button);
+    });
+  }
+  var os = document.documentElement.dataset.os;
+  if (os) document.getElementById(os).classList.add("yours");
+</script>
 </body>
 </html>
