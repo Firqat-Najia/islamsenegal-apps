@@ -29,5 +29,5 @@ npx wrangler dev --config downloads/wrangler.jsonc --assets ./staged/site
 - macOS: `brew install --cask firqat-najia/islam-senegal/islam-senegal`, launch from Applications
   and check that Gatekeeper accepts it.
 - Ubuntu 24.04: follow the commands on https://downloads.islamsenegal.com/, then
-  `apt policy islam-senegal` shows the new version. The workflow already checks that a clean
-  `ubuntu:24.04` container downloads the package through the archive.
+  `apt policy islam-senegal` shows the new version. CI cannot check this: Cloudflare Bot Fight
+  Mode on the zone answers GitHub runners with 403.

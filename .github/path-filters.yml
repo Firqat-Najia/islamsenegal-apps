@@ -1,0 +1,18 @@
+# Which CI jobs a pull request needs (dorny/paths-filter in ci.yml, predicate-quantifier: every):
+# a changed file counts for a filter only when it matches every pattern of that filter.
+
+# Lint, unit tests (shared, Android, desktop), script tests and workflow validation:
+# everything except prose and the static downloads page.
+code:
+  - '**'
+  - '!**/*.md'
+  - '!docs/**'
+  - '!desktopApp/packaging/downloads/**'
+
+# Android and iOS release builds and iOS tests: also skipped for desktop-only changes, which
+# Desktop packages builds for every platform.
+mobile:
+  - '**'
+  - '!**/*.md'
+  - '!docs/**'
+  - '!desktopApp/**'
