@@ -57,6 +57,22 @@ jobs:
             **/build/reports/lint-results-*.html
             shared/build/reports/tests/
 
+  android-release:
+    name: Android release build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Unsigned release App Bundle (R8 and resource shrinking)
+        run: make android-release
+
   test-ios:
     name: Tests (iOS simulator)
     runs-on: xcode-27   # App Store needs the iOS 27 SDK from April 2027 (ITMS-90725); macos-latest only ships Xcode 26
@@ -83,7 +99,7 @@ jobs:
   ci-gate:
     name: ci-gate
     if: always()
-    needs: [checks, test-ios]
+    needs: [checks, android-release, test-ios]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
