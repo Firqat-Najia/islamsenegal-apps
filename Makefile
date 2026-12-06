@@ -109,6 +109,16 @@ ios-test: ## Run iOS tests and build the simulator app (Apple Silicon macOS)
 	xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp -configuration Debug \
 		-destination 'generic/platform=iOS Simulator' ARCHS=arm64 ONLY_ACTIVE_ARCH=YES CODE_SIGNING_ALLOWED=NO build
 
+ios-release: ## Build the unsigned Release app for devices, as an archive would (Apple Silicon macOS)
+	@test "$$(uname -s)-$$(uname -m)" = Darwin-arm64 || { echo 'Requires Apple Silicon macOS and Xcode.'; exit 1; }
+	@set -e; \
+	if [ ! -f iosApp/iosApp/GoogleService-Info.plist ]; then \
+		trap 'rm -f iosApp/iosApp/GoogleService-Info.plist' EXIT; \
+		cp ci/GoogleService-Info.plist.example iosApp/iosApp/GoogleService-Info.plist; \
+	fi; \
+	xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp -configuration Release \
+		-destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO build
+
 help:
 	@awk 'BEGIN {FS=":.*## "} /^[a-zA-Z0-9_-]+:.*## / {printf "  %-15s %s\n", $$1, $$2}' Makefile
 
