@@ -108,6 +108,14 @@ compose.desktop {
             macOS {
                 bundleID = "com.islamsenegal.desktop"
                 iconFile.set(project.file("packaging/icons/islam-senegal.icns"))
+                // Release builds only: the release workflow sets these after importing the certificate.
+                providers.environmentVariable("MACOS_SIGNING_IDENTITY").orNull?.let { signingIdentity ->
+                    signing {
+                        sign.set(true)
+                        identity.set(signingIdentity)
+                        keychain.set(providers.environmentVariable("MACOS_KEYCHAIN").get())
+                    }
+                }
             }
             linux {
                 packageName = "islam-senegal"

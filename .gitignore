@@ -40,3 +40,4 @@ __pycache__/
 *.provisionprofile
 *service-account*.json
 AuthKey_*.p8
+.wrangler/
