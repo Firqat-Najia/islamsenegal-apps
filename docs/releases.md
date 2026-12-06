@@ -18,8 +18,22 @@ version bump, including the iOS simulator tests. Merging it creates the GitHub r
 
 Each step reuses an artifact that is already attached, so a failed release can be retried
 without rebuilding: `gh workflow run mobile-play.yml -f tag=mobile-vX.Y.Z`, or
-`mobile-testflight.yml` for iOS. The desktop installers are built by
-[`desktop-packages.yml`](../.github/workflows/desktop-packages.yml) and are not signed yet.
+`mobile-testflight.yml` for iOS. 
+
+## Desktop
+
+release-please keeps a separate `desktop-v<semver>` tag, changelog and release PR for `desktopApp/`
+(version in `desktop.properties`; commits that only touch `desktopApp/` count towards it, so a
+fix in `shared/` needs a `desktop` commit touching `desktopApp/` to ship). Merging the desktop
+release PR runs [`desktop-release.yml`](../.github/workflows/desktop-release.yml): it builds the
+Ubuntu `.deb`, builds the macOS DMG signed with the Developer ID certificate, notarizes and staples
+it, checks it with Gatekeeper, and attaches both with `SHA256SUMS` to the release. Retry with
+`gh workflow run desktop-release.yml -f tag=desktop-vX.Y.Z`. Windows, the Homebrew cask, the APT
+archive and the downloads page are not automated yet. Unsigned installers for every platform are
+built on desktop pull requests by [`desktop-packages.yml`](../.github/workflows/desktop-packages.yml).
+
+The first release uses `release-as: 1.0.0` in `release-please-config.json`; remove it once
+`desktop-v1.0.0` exists.
 
 ## The `release` environment
 
@@ -40,6 +54,7 @@ the environment approval still gates the secrets.
 | `IOS_GOOGLE_SERVICE_INFO_PLIST_BASE64` | iOS Firebase configuration, base64 |
 | `APP_STORE_CONNECT_KEY_ID`, `APP_STORE_CONNECT_ISSUER_ID`, `APP_STORE_CONNECT_API_KEY_BASE64` | App Store Connect team API key (`.p8`, base64) for iOS signing and TestFlight |
 | `PLAY_SERVICE_ACCOUNT_JSON_BASE64` | Play Console service account, base64 |
+| `MACOS_DEVELOPER_ID_P12_BASE64`, `MACOS_DEVELOPER_ID_P12_PASSWORD` | Developer ID Application certificate (`.p12`, base64) and its password; notarization reuses the App Store Connect key above |
 
 Repository level:
 

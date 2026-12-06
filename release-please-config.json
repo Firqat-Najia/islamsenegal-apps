@@ -20,7 +20,23 @@
           "path": "iosApp/iosApp.xcodeproj/project.pbxproj"
         }
       ],
-      "pull-request-title-pattern": "chore(mobile): release${component} ${version}"
+      "pull-request-title-pattern": "chore(mobile): release${component} ${version}",
+      "exclude-paths": [
+        "desktopApp"
+      ]
+    },
+    "desktopApp": {
+      "release-type": "simple",
+      "component": "desktop",
+      "extra-files": [
+        {
+          "type": "generic",
+          "path": "desktopApp/src/main/resources/desktop.properties"
+        }
+      ],
+      "pull-request-title-pattern": "chore(desktop): release${component} ${version}",
+      "release-as": "1.0.0"
     }
-  }
+  },
+  "separate-pull-requests": true
 }
