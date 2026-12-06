@@ -16,6 +16,9 @@ setup: ## Check JDK/SDK; supply Firebase placeholder only if absent
 test: ## Run JVM unit tests
 	./gradlew :shared:testAndroidHostTest
 
+android-release: setup ## Build the unsigned release App Bundle (R8 and resource shrinking, as a release)
+	./gradlew :androidApp:bundleRelease
+
 lint: ## Check versions, Kotlin style and Android lint
 	scripts/check-version.sh
 	./gradlew ktlintCheck :androidApp:lintDebug
