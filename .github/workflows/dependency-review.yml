@@ -1,0 +1,39 @@
+name: Dependency review
+
+# Fails a pull request that adds a dependency with a known high-severity vulnerability. Gradle
+# dependencies are resolved and submitted for the PR first; GitHub compares them with main's
+# snapshot from mobile-dependency-graph.yml.
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dependency-review-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    # Submitting a snapshot needs a write token, which fork pull requests do not get.
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    name: Dependency review
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/dependency-submission@v4
+      - uses: actions/dependency-review-action@v5
+        with:
+          fail-on-severity: high
+          retry-on-snapshot-warnings: true
+          comment-summary-in-pr: on-failure

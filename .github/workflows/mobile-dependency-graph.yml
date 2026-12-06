@@ -1,12 +1,11 @@
 name: mobile dependency graph
 
-# Lets Dependabot alerts see the resolved (including transitive) Gradle dependencies of main.
-# Weekly instead of on every push, to save Actions minutes (Firqat-Najia/islamsenegal#122); Renovate opens security
-# fixes as soon as they are published either way.
+# Lets Dependabot alerts and the dependency review on pull requests see the resolved (including
+# transitive) Gradle dependencies of main. On every push to main: the dependency review compares
+# each pull request with main's latest snapshot.
 on:
-  schedule:
-    # Mondays 05:43 UTC, off the hour to stay clear of the busy slots.
-    - cron: '43 5 * * 1'
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
