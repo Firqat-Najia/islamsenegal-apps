@@ -29,13 +29,13 @@ Kotlin Multiplatform + Compose Multiplatform rewrite of the Islam Senegal Androi
 ./gradlew :androidApp:installDebug                       # Install on connected device
 ./gradlew :shared:linkDebugFrameworkIosSimulatorArm64    # iOS simulator framework
 ./gradlew :shared:allTests                               # Run common unit tests
-./gradlew :shared:testAndroidHostTest                    # Common unit tests on JVM only (what CI runs on Linux)
+./gradlew :shared:testAndroidHostTest                    # Run shared unit tests on the JVM
 ./gradlew :androidApp:lintDebug                          # Android lint (also checks composeApp and shared)
 ./gradlew ktlintCheck                                    # Kotlin style check (config in .editorconfig)
 ./gradlew ktlintFormat                                   # Auto-fix Kotlin style
 ```
 
-`make ci` runs the Linux CI checks locally; its Python script checks run in Docker (`scripts/Dockerfile`). To check UI changes or capture PR screenshots, read `docs/screenshots.md`: an emulator, the fixture API and scaled-down captures, or the headless desktop app with sandboxed data.
+`make ci` runs the Linux CI checks locally, including `make test` for the shared and Compose JVM unit tests. Its Python script checks run in Docker (`scripts/Dockerfile`). To check UI changes or capture PR screenshots, read `docs/screenshots.md`: an emulator, the fixture API and scaled-down captures, or the headless desktop app with sandboxed data.
 
 Release signing is only configured when `keystore/keystore.properties` exists. Android builds need `androidApp/google-services.json` (not committed); CI copies the placeholder from `ci/`. Maintainers keep the real one in 1Password.
 

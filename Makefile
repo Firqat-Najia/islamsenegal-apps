@@ -14,7 +14,7 @@ setup: ## Check JDK/SDK; supply Firebase placeholder only if absent
 	@test -f androidApp/google-services.json || cp ci/google-services.json androidApp/google-services.json
 
 test: ## Run JVM unit tests
-	./gradlew :shared:testAndroidHostTest
+	./gradlew :shared:testAndroidHostTest :composeApp:testAndroidHostTest
 
 android-release: setup ## Build the unsigned release App Bundle (R8 and resource shrinking, as a release)
 	./gradlew :androidApp:bundleRelease
