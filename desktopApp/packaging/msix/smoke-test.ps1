@@ -3,6 +3,8 @@
 # The certificate and its private key exist only in this job. Needs an elevated Windows session.
 param([Parameter(Mandatory)][string]$Msix)
 $ErrorActionPreference = 'Stop'
+# The Appx module does not load in PowerShell 7 directly.
+if ($PSVersionTable.PSEdition -eq 'Core') { Import-Module Appx -UseWindowsPowerShell -WarningAction SilentlyContinue }
 
 $publisher = ([xml](Get-Content "$PSScriptRoot/AppxManifest.xml" -Raw -Encoding utf8)).Package.Identity.Publisher
 $cert = New-SelfSignedCertificate -Type Custom -Subject $publisher -KeyUsage DigitalSignature `
@@ -32,7 +34,7 @@ try {
   Write-Host "Running: $($process.Path -join ', ')"
   $process | Stop-Process -Force
 } finally {
-  Get-AppxPackage -Name 'Al-FirqaAn-Najiya.IslamSngal' | Remove-AppxPackage
+  Get-AppxPackage -Name 'Al-FirqaAn-Najiya.IslamSngal' | ForEach-Object { Remove-AppxPackage -Package $_.PackageFullName }
   Remove-Item $cert.PSPath, $cer, $signed -ErrorAction Ignore
   Get-ChildItem Cert:\LocalMachine\TrustedPeople | Where-Object Thumbprint -eq $cert.Thumbprint | Remove-Item
 }
