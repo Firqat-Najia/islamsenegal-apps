@@ -42,11 +42,19 @@ In Partner Center > Islam Sénégal > Start submission (or update the latest sub
    from [`store/microsoft/listing/<lang>/`](../store/microsoft/listing) and upload the five
    screenshots (1600×900 PNG) from [`store/microsoft/screenshots/<lang>/`](../store/microsoft/screenshots).
    `features.txt` is one product feature per line; `search_terms.txt` is one term per line.
-3. **Properties**: category Music, privacy policy URL, website https://islamsenegal.com, support
-   contact https://islamsenegal.com/contact.
-4. **Age ratings**: the IARC questionnaire. The app has no user-generated content, chat, purchases
-   or location sharing; it streams religious audio.
-5. **Submission options > Notes for certification**: the `runFullTrust` justification below.
+   Upload screenshots one at a time and wait for each; the keyword box drops typed terms that
+   match its AI suggestions, so pick the suggestion instead. Developed by: Al-Firqa An-Najiya.
+3. **Properties**: category Books + reference, website https://islamsenegal.com, support contact
+   https://islamsenegal.com/contact. `runFullTrust` makes Partner Center require a privacy policy:
+   paste [`store/microsoft/privacy-policy.txt`](../store/microsoft/privacy-policy.txt) as the
+   policy text (or give a URL once the site has a real policy page). Update it if the desktop app
+   ever adds analytics or crash reporting.
+4. **Age ratings**: the IARC questionnaire (all other app types). Answered: no downloaded
+   ratings content, no user sharing, online content yes (streamed lectures) with no violence,
+   sexuality, offensive language or drugs, no age-restricted promotion, no location sharing,
+   purchases, rewards or browser, primarily educational: yes. Result: IARC 3+, ESRB Everyone, PEGI 3.
+5. **Submission options > Restricted capabilities**: the `runFullTrust` justification below.
+   Additional Testing Information holds the notes for certification.
 6. **Pricing and availability**: free, all markets.
 
 Do not click **Submit to the Store** without a maintainer's go-ahead: it publishes the listing.

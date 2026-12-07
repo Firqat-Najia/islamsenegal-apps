@@ -1,0 +1,21 @@
+Politique de confidentialité – Islam Sénégal pour Windows
+
+L'application ne demande aucun compte et ne collecte aucune donnée personnelle. Elle ne contient ni publicité, ni outil de mesure d'audience, ni rapport de plantage.
+
+Pour afficher le catalogue et lire les audios, l'application se connecte aux serveurs d'Islam Sénégal (islamsenegal.com) et à l'hébergement de ses fichiers audio. Comme tout serveur web, ceux-ci reçoivent l'adresse IP de l'ordinateur ; elle sert seulement à répondre à la demande et à la sécurité du service, et n'est ni vendue ni partagée.
+
+L'historique d'écoute, la position de lecture et les préférences (langue, apparence) restent sur l'ordinateur, dans les données locales de l'application. Désinstaller l'application les supprime.
+
+Contact : https://islamsenegal.com/contact
+
+---
+
+Privacy policy – Islam Sénégal for Windows
+
+The app requires no account and collects no personal data. It contains no advertising, analytics or crash reporting.
+
+To show the catalogue and play audio, the app connects to the Islam Sénégal servers (islamsenegal.com) and the hosting of its audio files. Like any web server, they receive the computer's IP address; it is used only to answer the request and to keep the service secure, and is never sold or shared.
+
+Listening history, playback position and preferences (language, appearance) stay on the computer, in the app's local data. Uninstalling the app removes them.
+
+Contact: https://islamsenegal.com/contact
