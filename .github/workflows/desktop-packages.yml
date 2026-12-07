@@ -79,7 +79,13 @@ jobs:
       - name: Run desktop tests and build MSI
         if: runner.os == 'Windows'
         shell: pwsh
-        run: .\gradlew.bat :desktopApp:test :shared:desktopTest :desktopApp:packageMsi
+        run: .\gradlew.bat :desktopApp:test :shared:desktopTest :desktopApp:packageMsi :desktopApp:createDistributable
+      - name: Build, install and launch the Store MSIX
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          desktopApp/packaging/msix/build-msix.ps1 -Out "$env:RUNNER_TEMP/islam-senegal-windows-x64.msix"
+          desktopApp/packaging/msix/smoke-test.ps1 -Msix "$env:RUNNER_TEMP/islam-senegal-windows-x64.msix"
       - name: Print jpackage diagnostics
         if: failure()
         run: |
@@ -87,6 +93,13 @@ jobs:
           if [[ -d "$logs" ]]; then
             find "$logs" -type f -name 'jpackage-*.txt' -print -exec cat {} \;
           fi
+      - uses: actions/upload-artifact@v4
+        if: runner.os == 'Windows'
+        with:
+          name: islam-senegal-desktop-windows-x64-msix-unsigned
+          path: ${{ runner.temp }}/islam-senegal-windows-x64.msix
+          if-no-files-found: error
+          retention-days: 7
       - uses: actions/upload-artifact@v4
         with:
           name: islam-senegal-desktop-${{ matrix.platform }}-${{ matrix.arch }}
