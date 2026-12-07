@@ -16,6 +16,7 @@ Run the commands from the repository root.
 | `make desktop-package PLATFORM=linux` | `.deb` | Ubuntu x64 with `fakeroot` and Debian packaging tools |
 | `make desktop-package PLATFORM=macos` | `.dmg` | macOS on Apple Silicon |
 | `.\gradlew.bat :desktopApp:packageMsi` | `.msi` | Windows x64 with WiX compatible with the packaging JDK |
+| `createDistributable`, then `packaging/msix/build-msix.ps1` | `.msix` (Microsoft Store) | Windows x64 with the Windows SDK; see [`docs/microsoft-store.md`](../docs/microsoft-store.md) |
 
 Installers include the Java runtime and are written under `desktopApp/build/compose/binaries/`.
 See the [Compose packaging guide](https://kotlinlang.org/docs/multiplatform/compose-native-distribution.html).

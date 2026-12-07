@@ -1,7 +1,7 @@
 name: desktop release builds
 
-# Builds the signed, notarized macOS DMG and the Ubuntu .deb for a desktop release, attaches both,
-# with SHA256SUMS, to the release, then points downloads.islamsenegal.com (page and APT archive) and
+# Builds the signed, notarized macOS DMG, the Ubuntu .deb and the Store MSIX for a desktop release,
+# attaches them, with SHA256SUMS, to the release, then points downloads.islamsenegal.com (page and APT archive) and
 # the Homebrew cask at them. Called by release-please.yml when a desktop release PR merges
 # (GITHUB_TOKEN releases trigger no `release` event). Re-run it for an existing tag with
 # workflow_dispatch; assets already on the release are replaced, and the downloads site and cask
@@ -89,6 +89,39 @@ jobs:
         with:
           name: desktop-linux
           path: ${{ runner.temp }}/islam-senegal_*_amd64.deb
+          if-no-files-found: error
+          retention-days: 7
+
+  # Unsigned: Microsoft signs it when the release is submitted in Partner Center (docs/microsoft-store.md).
+  windows:
+    name: Windows MSIX for the Microsoft Store
+    needs: [release, version]
+    runs-on: windows-2022
+    timeout-minutes: 30
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.release.outputs.sha }}
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build, install and launch the MSIX
+        shell: pwsh
+        run: |
+          .\gradlew.bat :desktopApp:test :shared:desktopTest :desktopApp:createDistributable
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $msix = "$env:RUNNER_TEMP/islam-senegal-$env:VERSION-windows-x64-store.msix"
+          desktopApp/packaging/msix/build-msix.ps1 -Out $msix
+          desktopApp/packaging/msix/smoke-test.ps1 -Msix $msix
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-windows
+          path: ${{ runner.temp }}/islam-senegal-*-windows-x64-store.msix
           if-no-files-found: error
           retention-days: 7
 
@@ -194,7 +227,7 @@ jobs:
 
   publish:
     name: Attach to the release
-    needs: [release, version, linux, macos]
+    needs: [release, version, linux, macos, windows]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
