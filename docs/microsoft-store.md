@@ -8,6 +8,7 @@ when it is submitted, so neither CI nor maintainers hold a Windows code-signing 
 | Partner Center product | Islam Sénégal, Store ID `9PDFHLHFG8V0` (MSIX app) |
 | Publisher | Individual account, display name Al-Firqa An-Najiya |
 | Package identity | `Al-FirqaAn-Najiya.IslamSngal`, `CN=CC63C452-C7B0-44D0-8783-0A469A558B60` |
+| Listing | https://apps.microsoft.com/detail/9PDFHLHFG8V0 (1.0.0 published December 2026) |
 
 The identity is fixed in [`AppxManifest.xml`](../desktopApp/packaging/msix/AppxManifest.xml) and must
 match Partner Center > Product identity exactly. `DisplayName` must match the reserved name.
@@ -35,7 +36,8 @@ still running after 30 seconds. It needs an elevated session and leaves nothing 
 
 ## Submit a release
 
-In Partner Center > Islam Sénégal > Start submission (or update the latest submission):
+In Partner Center > Islam Sénégal > Start update (a copy of the last published submission, so
+usually only the package changes):
 
 1. **Packages**: upload the release MSIX. The version must be higher than the last published one.
 2. **Store listings**: one listing per package language (fr-FR, en-US, ar, es-ES). Paste the text
@@ -55,9 +57,14 @@ In Partner Center > Islam Sénégal > Start submission (or update the latest sub
    purchases, rewards or browser, primarily educational: yes. Result: IARC 3+, ESRB Everyone, PEGI 3.
 5. **Submission options > Restricted capabilities**: the `runFullTrust` justification below.
    Additional Testing Information holds the notes for certification.
-6. **Pricing and availability**: free, all markets.
+6. **Pricing and availability**: free, all markets. Publish hold: manual ("Publish now").
 
-Do not click **Submit to the Store** without a maintainer's go-ahead: it publishes the listing.
+Submit for certification only with a maintainer's go-ahead. Certification took under a day for
+1.0.0. The submission then waits at "Ready to publish": click **Publish now** to release it, and
+allow a few hours before the listing shows the new version. A submission that is not published
+cannot be installed from the Store, so test the release MSIX first if needed (sign and install it
+as `smoke-test.ps1` does). To pull a bad release, set "Stop acquisition" in Pricing and
+availability until a fixed update is published.
 
 ### `runFullTrust` justification
 

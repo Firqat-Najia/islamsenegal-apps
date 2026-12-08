@@ -27,9 +27,11 @@ release-please keeps a separate `desktop-v<semver>` tag, changelog and release P
 fix in `shared/` needs a `desktop` commit touching `desktopApp/` to ship). Merging the desktop
 release PR runs [`desktop-release.yml`](../.github/workflows/desktop-release.yml):
 
-1. Build the Ubuntu `.deb`, and the macOS DMG signed with the Developer ID certificate, notarized,
-   stapled and checked with Gatekeeper.
-2. Attach both with `SHA256SUMS` to the release. The release is the only copy of the installers.
+1. Build the Ubuntu `.deb`, the macOS DMG signed with the Developer ID certificate, notarized,
+   stapled and checked with Gatekeeper, and the unsigned Windows Store MSIX, installed and
+   launched on a Windows runner.
+2. Attach all three with `SHA256SUMS` to the release. The release is the only copy of the
+   installers.
 3. Deploy https://downloads.islamsenegal.com/ (page and signed APT archive, redirecting to the
    release assets). Cloudflare Bot Fight Mode blocks GitHub runners, so check the live site by
    hand (packaging README).
@@ -37,7 +39,9 @@ release PR runs [`desktop-release.yml`](../.github/workflows/desktop-release.yml
 
 How the pieces fit: [`desktopApp/packaging/README.md`](../desktopApp/packaging/README.md). Retry
 with `gh workflow run desktop-release.yml -f tag=desktop-vX.Y.Z`, for the latest release only: the
-site and the cask follow the tag you run. Windows is not automated yet. Unsigned installers for
+site and the cask follow the tag you run. The Store MSIX still has to be submitted in Partner
+Center by hand, then published with **Publish now** ([`microsoft-store.md`](microsoft-store.md)).
+Unsigned installers for
 every platform are built on desktop pull requests by
 [`desktop-packages.yml`](../.github/workflows/desktop-packages.yml).
 

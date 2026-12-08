@@ -10,6 +10,8 @@ MSIX that is submitted to the Microsoft Store by hand ([`docs/microsoft-store.md
   It serves the page, `SHA256SUMS`, the APT key and a signed APT index for `noble`. Its
   `_redirects` sends `/download/macos`, `/download/ubuntu` and the APT pool path to the release
   assets, so apt and browsers download from GitHub. Only the latest version is in the index.
+  The page's Windows card links the [Microsoft Store listing](https://apps.microsoft.com/detail/9PDFHLHFG8V0);
+  nothing for Windows is served from the Worker.
 - **Homebrew**: the tap [`Firqat-Najia/homebrew-islam-senegal`](https://github.com/Firqat-Najia/homebrew-islam-senegal)
   holds `Casks/islam-senegal.rb`. The workflow pushes it through the `Islam Senegal release`
   GitHub App, which is installed on that repository only.
@@ -32,3 +34,5 @@ npx wrangler dev --config downloads/wrangler.jsonc --assets ./staged/site
 - Ubuntu 24.04: follow the commands on https://downloads.islamsenegal.com/, then
   `apt policy islam-senegal` shows the new version. CI cannot check this: Cloudflare Bot Fight
   Mode on the zone answers GitHub runners with 403.
+- Windows: once Partner Center shows the submission published, update the app from the Microsoft
+  Store and check the version under Settings > Apps.
