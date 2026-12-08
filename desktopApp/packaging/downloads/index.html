@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Islam Sénégal pour ordinateur</title>
-<meta name="description" content="Télécharger l’application Islam Sénégal pour macOS et Ubuntu.">
+<meta name="description" content="Télécharger l’application Islam Sénégal pour Windows, macOS et Ubuntu.">
 <meta name="theme-color" content="#F4F8F0" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0F1F12" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="/icon.png">
@@ -51,7 +51,7 @@
   h3 { font-size: 1rem; font-weight: 600; margin: 1.75rem 0 .5rem; }
   p { margin: 0 0 1rem; }
   .yours { border-color: var(--primary); box-shadow: 0 1px 2px rgb(0 0 0 / .04), 0 8px 24px -12px rgb(58 99 71 / .35); }
-  html[data-os="ubuntu"] #ubuntu { order: -1; }
+  html[data-os="ubuntu"] #ubuntu, html[data-os="windows"] #windows { order: -1; }
 
   .button { display: inline-flex; align-items: center; gap: .55rem; min-height: 44px; padding: .65rem 1.25rem;
     background: var(--primary); color: var(--on-primary); border-radius: 10px; text-decoration: none; font-weight: 600;
@@ -93,6 +93,7 @@
     var mobile = /android|iphone|ipad/i.test(navigator.userAgent);
     if (!mobile && p.indexOf("mac") === 0) document.documentElement.dataset.os = "macos";
     else if (!mobile && p.indexOf("linux") !== -1) document.documentElement.dataset.os = "ubuntu";
+    else if (!mobile && p.indexOf("win") === 0) document.documentElement.dataset.os = "windows";
   })();
 </script>
 </head>
@@ -118,6 +119,15 @@
   <div class="code"><pre><code>brew install --cask firqat-najia/islam-senegal/islam-senegal</code></pre></div>
 </section>
 
+<section id="windows">
+  <h2>Windows <small>Windows 10 et 11, processeur x86-64</small></h2>
+  <a class="button" href="https://apps.microsoft.com/detail/9PDFHLHFG8V0">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg>
+    Obtenir sur le Microsoft Store
+  </a>
+  <p class="hint">Le Microsoft Store installe l’application et la tient à jour.</p>
+</section>
+
 <section id="ubuntu">
   <h2>Ubuntu <small>24.04, processeur x86-64</small></h2>
   <p>Ajoutez le dépôt APT : l’application se met ensuite à jour avec le reste du système.</p>
@@ -137,7 +147,7 @@ sudo apt update && sudo apt install islam-senegal</code></pre></div>
   <p>Empreinte de la clé du dépôt APT : <code class="fpr">@FINGERPRINT@</code></p>
 </details>
 
-<footer><a href="https://islamsenegal.com/">islamsenegal.com</a> · Windows : bientôt disponible.</footer>
+<footer><a href="https://islamsenegal.com/">islamsenegal.com</a></footer>
 
 <script>
   // Copy buttons for the shell commands; without the Clipboard API the commands stay selectable.
