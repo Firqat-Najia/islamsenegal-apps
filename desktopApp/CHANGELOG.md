@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.1.0](https://github.com/Firqat-Najia/islamsenegal-apps/compare/desktop-v1.0.0...desktop-v1.1.0) (2026-12-11)
+
+
+### Features
+
+* **desktop:** link the Microsoft Store listing from the downloads page ([#37](https://github.com/Firqat-Najia/islamsenegal-apps/issues/37)) ([b41efc6](https://github.com/Firqat-Najia/islamsenegal-apps/commit/b41efc69a7a1a2d117dfac50ce3dbe3abac859a3))
+* **mobile:** show listening progress and resume playlists ([#40](https://github.com/Firqat-Najia/islamsenegal-apps/issues/40)) ([9faced1](https://github.com/Firqat-Najia/islamsenegal-apps/commit/9faced17b0f92b3471c5b1a38bcc72b757d587fd))
+
 ## 1.0.0 (2026-12-06)
 
 
