@@ -128,12 +128,10 @@ fun main() {
     val scope = CoroutineScope(Dispatchers.IO)
     val nowPlaying = MacNowPlaying.open(player)?.observe(scope)
     val historyRecording =
-        ListeningHistoryRecorder(record = {
-            track,
-            time,
-            ->
-            library.history.record(track, time)
-        }).start(player.playbackEvents, scope)
+        ListeningHistoryRecorder(
+            record = library.history::record,
+            markCompleted = library.history::markCompleted,
+        ).start(player.playbackEvents, scope)
     val recording =
         scope.launch(start = CoroutineStart.UNDISPATCHED) {
             player.playbackEvents.collect { sample ->

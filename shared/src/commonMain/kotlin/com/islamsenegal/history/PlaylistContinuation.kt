@@ -18,10 +18,10 @@ fun playlistContinuationIndex(
         }
     }
     val latest = recent ?: return null
-    if (latest.positionMs > 0) return recentIndex
+    if (latest.positionMs > 0 || latest.completed == 0L) return recentIndex
     return (recentIndex + 1 until tracks.size).firstOrNull { index ->
         val id = tracks[index].id ?: return@firstOrNull false
         val entry = history[id.toLong()]
-        entry == null || entry.positionMs > 0L
+        entry == null || entry.positionMs > 0L || entry.completed == 0L
     }
 }

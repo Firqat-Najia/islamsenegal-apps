@@ -10,6 +10,7 @@ import kotlin.time.TimeSource
 
 class ListeningHistoryRecorder(
     private val record: suspend (PlayerTrack, Long) -> Unit,
+    private val markCompleted: suspend (Int) -> Unit,
     private val monotonicMs: () -> Long = defaultMonotonicClock(),
     private val epochMs: () -> Long = { Clock.System.now().toEpochMilliseconds() },
 ) {
@@ -44,6 +45,9 @@ class ListeningHistoryRecorder(
             if (!recorded && (playedMs >= 10_000 || finishedThroughPlayback)) {
                 recorded = true
                 record(sample.track, epochMs())
+            }
+            if (sample.completed && recorded && playedSinceSeek) {
+                markCompleted(sample.track.id)
             }
             previous = sample
             previousTime = now

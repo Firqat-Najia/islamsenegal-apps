@@ -62,15 +62,26 @@ val commonModule =
         }
         single(createdAtStart = true) {
             val repository = get<ListeningHistoryRepository>()
-            ListeningHistoryRecorder(record = { track, listenedAt ->
-                try {
-                    withContext(Dispatchers.IO) { repository.record(track, listenedAt) }
-                } catch (cancelled: CancellationException) {
-                    throw cancelled
-                } catch (error: Exception) {
-                    Logger.e(error) { "Failed to record listening history" }
-                }
-            }).also {
+            ListeningHistoryRecorder(
+                record = { track, listenedAt ->
+                    try {
+                        withContext(Dispatchers.IO) { repository.record(track, listenedAt) }
+                    } catch (cancelled: CancellationException) {
+                        throw cancelled
+                    } catch (error: Exception) {
+                        Logger.e(error) { "Failed to record listening history" }
+                    }
+                },
+                markCompleted = { trackId ->
+                    try {
+                        withContext(Dispatchers.IO) { repository.markCompleted(trackId) }
+                    } catch (cancelled: CancellationException) {
+                        throw cancelled
+                    } catch (error: Exception) {
+                        Logger.e(error) { "Failed to record listening completion" }
+                    }
+                },
+            ).also {
                 it.start(get<AudioPlayerController>().playbackEvents, CoroutineScope(Dispatchers.Main.immediate + SupervisorJob()))
             }
         }
