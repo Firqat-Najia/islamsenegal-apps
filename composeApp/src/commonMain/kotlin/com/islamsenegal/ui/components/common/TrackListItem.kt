@@ -38,14 +38,16 @@ import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import com.islamsenegal.data.download.DownloadState
 import com.islamsenegal.data.models.AudioTrack
-import com.islamsenegal.history.ListeningHistoryProgress
+import com.islamsenegal.db.ListeningHistory
+import com.islamsenegal.history.isCompleted
 import com.islamsenegal.history.listeningHistoryEntry
 import com.islamsenegal.history.resumeProgress
 import com.islamsenegal.shared.Res
 import com.islamsenegal.shared.favorites
 import com.islamsenegal.shared.history_minutes_left
 import com.islamsenegal.shared.now_playing
-import com.islamsenegal.shared.track_listened
+import com.islamsenegal.shared.track_finished
+import com.islamsenegal.shared.track_started
 import com.islamsenegal.ui.app.AppTheme
 import com.islamsenegal.ui.util.formatDuration
 import com.islamsenegal.ui.util.localizedDigits
@@ -154,7 +156,7 @@ fun TrackListItem(
                     )
                 }
             } else {
-                history?.let { TrackListeningStatus(it.resumeProgress()) }
+                history?.let { TrackListeningStatus(it) }
             }
         }
 
@@ -182,19 +184,18 @@ fun TrackListItem(
 
 @Composable
 internal fun TrackListeningStatus(
-    progress: ListeningHistoryProgress?,
+    entry: ListeningHistory,
     textColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
     progressColor: Color = MaterialTheme.colorScheme.primary,
     trackColor: Color = MaterialTheme.colorScheme.surfaceVariant,
 ) {
+    val progress = entry.resumeProgress()
     Row(
         modifier = Modifier.padding(top = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(5.dp),
     ) {
-        if (progress == null) {
-            Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(13.dp), tint = textColor)
-        } else {
+        if (progress != null) {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                 LinearProgressIndicator(
                     progress = { progress.fraction },
@@ -205,11 +206,13 @@ internal fun TrackListeningStatus(
                     drawStopIndicator = {},
                 )
             }
+        } else if (entry.isCompleted) {
+            Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(13.dp), tint = textColor)
         }
         Text(
             text =
                 if (progress == null) {
-                    stringResource(Res.string.track_listened)
+                    stringResource(if (entry.isCompleted) Res.string.track_finished else Res.string.track_started)
                 } else {
                     pluralStringResource(Res.plurals.history_minutes_left, progress.minutesLeft, localizedNumber(progress.minutesLeft))
                 },

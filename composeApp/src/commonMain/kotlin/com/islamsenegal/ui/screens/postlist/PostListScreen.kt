@@ -47,7 +47,6 @@ import com.islamsenegal.data.models.AudioTrack
 import com.islamsenegal.data.repository.DownloadRepository
 import com.islamsenegal.data.repository.FavoriteRepository
 import com.islamsenegal.history.listeningHistoryEntry
-import com.islamsenegal.history.resumeProgress
 import com.islamsenegal.player.AudioPlayerController
 import com.islamsenegal.shared.Res
 import com.islamsenegal.shared.recently_added
@@ -297,7 +296,7 @@ private fun FeaturedHeaderItem(
                     }
                     listeningHistoryEntry(track.id)?.let {
                         TrackListeningStatus(
-                            progress = it.resumeProgress(),
+                            entry = it,
                             textColor = Color.White,
                             progressColor = Color.White,
                             trackColor = Color.White.copy(alpha = 0.35f),

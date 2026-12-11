@@ -20,10 +20,12 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.islamsenegal.db.ListeningHistory
+import com.islamsenegal.history.isCompleted
 import com.islamsenegal.history.resumeProgress
 import com.islamsenegal.shared.Res
 import com.islamsenegal.shared.history_minutes_left
-import com.islamsenegal.shared.track_listened
+import com.islamsenegal.shared.track_finished
+import com.islamsenegal.shared.track_started
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -35,9 +37,7 @@ internal fun DesktopListeningStatus(entry: ListeningHistory) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(5.dp),
     ) {
-        if (progress == null) {
-            Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(13.dp), tint = colors.onSurfaceVariant)
-        } else {
+        if (progress != null) {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                 LinearProgressIndicator(
                     progress = { progress.fraction },
@@ -48,11 +48,13 @@ internal fun DesktopListeningStatus(entry: ListeningHistory) {
                     drawStopIndicator = {},
                 )
             }
+        } else if (entry.isCompleted) {
+            Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(13.dp), tint = colors.onSurfaceVariant)
         }
         Text(
             text =
                 if (progress == null) {
-                    stringResource(Res.string.track_listened)
+                    stringResource(if (entry.isCompleted) Res.string.track_finished else Res.string.track_started)
                 } else {
                     val minutes = progress.minutesLeft
                     pluralStringResource(Res.plurals.history_minutes_left, minutes, localizedDigits(minutes.toString()))

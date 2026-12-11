@@ -7,6 +7,8 @@ data class ListeningHistoryProgress(
     val minutesLeft: Int,
 )
 
+val ListeningHistory.isCompleted: Boolean get() = completed != 0L
+
 fun ListeningHistory.resumeProgress(): ListeningHistoryProgress? {
     // The repository saves zero for non-resumable positions; keep its rule as the single source of truth.
     if (positionMs == 0L) return null

@@ -111,7 +111,8 @@
     <string name="history_needs_connection">Une connexion est nécessaire pour écouter cet audio. Connectez-vous et réessayez.</string>
     <string name="history_unavailable">Cet audio n’est plus disponible dans le catalogue.</string>
     <string name="history_temporary_error">Impossible de lire cet audio pour le moment. Réessayez.</string>
-    <string name="track_listened">Déjà écouté</string>
+    <string name="track_started">Commencé</string>
+    <string name="track_finished">Terminé</string>
     <string name="playlist_continue">Reprendre</string>
     <plurals name="history_minutes_left">
         <item quantity="one">%1$s min restante</item>

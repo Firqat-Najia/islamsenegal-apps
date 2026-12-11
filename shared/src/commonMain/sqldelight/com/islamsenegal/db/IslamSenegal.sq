@@ -124,7 +124,7 @@ updateHistoryPosition:
 UPDATE ListeningHistory SET positionMs = :positionMs, durationMs = :durationMs WHERE trackId = :trackId;
 
 markHistoryCompleted:
-UPDATE ListeningHistory SET completed = 1 WHERE trackId = :trackId;
+UPDATE ListeningHistory SET completed = 1 WHERE trackId = :trackId AND completed = 0;
 
 pruneHistory:
 DELETE FROM ListeningHistory WHERE trackId NOT IN (

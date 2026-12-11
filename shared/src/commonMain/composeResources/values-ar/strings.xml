@@ -101,7 +101,8 @@
     <string name="history_needs_connection">يحتاج هذا المقطع إلى اتصال بالإنترنت. اتصل وأعد المحاولة.</string>
     <string name="history_unavailable">لم يعد هذا المقطع متاحًا في الفهرس.</string>
     <string name="history_temporary_error">تعذّر تشغيل هذا المقطع الآن. أعد المحاولة.</string>
-    <string name="track_listened">تم الاستماع</string>
+    <string name="track_started">بدأ الاستماع</string>
+    <string name="track_finished">اكتمل الاستماع</string>
     <string name="playlist_continue">متابعة الاستماع</string>
     <plurals name="history_minutes_left">
         <item quantity="zero">متبقٍ %1$s دقيقة</item>

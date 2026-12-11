@@ -22,6 +22,7 @@ class ListeningHistoryRecorder(
         var previousTime = 0L
         var playedMs = 0L
         var recorded = false
+        var markedCompleted = false
         var playedSinceSeek = false
         var seekOccurred = false
         events.collect { sample ->
@@ -30,6 +31,7 @@ class ListeningHistoryRecorder(
             if (last?.occurrence != sample.occurrence) {
                 playedMs = 0
                 recorded = false
+                markedCompleted = false
                 playedSinceSeek = false
                 seekOccurred = false
             } else if (sample.discontinuity) {
@@ -46,7 +48,8 @@ class ListeningHistoryRecorder(
                 recorded = true
                 record(sample.track, epochMs())
             }
-            if (sample.completed && recorded && playedSinceSeek) {
+            if (sample.completed && recorded && playedSinceSeek && !markedCompleted) {
+                markedCompleted = true
                 markCompleted(sample.track.id)
             }
             previous = sample
