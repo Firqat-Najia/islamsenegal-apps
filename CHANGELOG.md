@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.14.0](https://github.com/Firqat-Najia/islamsenegal-apps/compare/mobile-v2.13.0...mobile-v2.14.0) (2026-12-11)
+
+
+### Features
+
+* **mobile:** show listening progress and resume playlists ([#40](https://github.com/Firqat-Najia/islamsenegal-apps/issues/40)) ([9faced1](https://github.com/Firqat-Najia/islamsenegal-apps/commit/9faced17b0f92b3471c5b1a38bcc72b757d587fd))
+
 ## [2.13.0](https://github.com/Firqat-Najia/islamsenegal-apps/compare/mobile-v2.12.0...mobile-v2.13.0) (2026-12-05)
 
 
