@@ -39,6 +39,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
@@ -47,6 +48,7 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.structuralEqualityPolicy
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -74,8 +76,11 @@ import com.islamsenegal.desktop.player.MacNowPlaying
 import com.islamsenegal.desktop.resources.desktop_hide_description
 import com.islamsenegal.desktop.resources.desktop_show_description
 import com.islamsenegal.history.ListeningHistoryRecorder
+import com.islamsenegal.history.LocalListeningHistory
+import com.islamsenegal.history.ProvideListeningHistory
+import com.islamsenegal.history.listeningHistoryEntry
+import com.islamsenegal.history.playlistContinuationIndex
 import com.islamsenegal.i18n.localizeDigits
-import com.islamsenegal.player.AudioPlayerController
 import com.islamsenegal.player.PlayerTrack
 import com.islamsenegal.player.plainDescription
 import com.islamsenegal.player.toPlayerTrack
@@ -84,6 +89,7 @@ import com.islamsenegal.shared.app_name
 import com.islamsenegal.shared.now_playing
 import com.islamsenegal.shared.pause
 import com.islamsenegal.shared.play
+import com.islamsenegal.shared.playlist_continue
 import com.islamsenegal.shared.search_no_audio
 import com.islamsenegal.shared.tracks_count
 import kotlinx.coroutines.CancellationException
@@ -151,9 +157,11 @@ fun main() {
                     key(settings.language) {
                         DesktopTheme(settings) {
                             Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-                                DesktopListening(api, player, resume, firstPlaylist, library, settings, section) { next ->
-                                    firstPlaylist = null
-                                    section = next
+                                ProvideListeningHistory(library.history) {
+                                    DesktopListening(api, player, resume, firstPlaylist, library, settings, section) { next ->
+                                        firstPlaylist = null
+                                        section = next
+                                    }
                                 }
                             }
                         }
@@ -182,7 +190,7 @@ fun main() {
 internal fun PlaylistWindow(
     api: IslamSenegalApi,
     playlistId: Int,
-    player: AudioPlayerController,
+    player: DesktopAudioPlayerController,
     library: DesktopLibrary,
 ) {
     var attempt by remember(playlistId) { mutableIntStateOf(0) }
@@ -210,7 +218,7 @@ internal fun PlaylistWindow(
 private fun PlaylistContent(
     playlistId: Int,
     playlist: PlayablePlaylist,
-    player: AudioPlayerController,
+    player: DesktopAudioPlayerController,
     library: DesktopLibrary,
 ) {
     val tracks =
@@ -227,6 +235,7 @@ private fun PlaylistContent(
         }
     val activeTrack by player.currentTrack.collectAsState()
     val playing by player.isPlaying.collectAsState()
+    val history = LocalListeningHistory.current
     val favoriteIds by library.favoriteIds.collectAsState(emptySet())
     val favoritePlaylist by remember(playlistId) { library.savedPlaylist(playlistId) }.collectAsState(false)
     val listState = rememberLazyListState()
@@ -242,9 +251,23 @@ private fun PlaylistContent(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 item {
-                    PlaylistHeader(playlist, tracks.size, favoritePlaylist) {
-                        scope.launch { library.togglePlaylist(playlistId, playlist.title, playlist.coverUrl) }
+                    val continuation by remember(tracks, history) {
+                        derivedStateOf(structuralEqualityPolicy()) { playlistContinuationIndex(tracks, history.value) }
                     }
+                    val index = continuation
+                    PlaylistHeader(
+                        playlist = playlist,
+                        playableCount = tracks.size,
+                        favorite = favoritePlaylist,
+                        onFavorite = { scope.launch { library.togglePlaylist(playlistId, playlist.title, playlist.coverUrl) } },
+                        continueTrack = index?.let { queueTracks[it] },
+                        onContinue = {
+                            index?.let {
+                                val position = history.value[queueTracks[it].id.toLong()]?.positionMs ?: 0L
+                                player.loadQueueFromPosition(queueTracks, it, position)
+                            }
+                        },
+                    )
                 }
                 if (tracks.isEmpty()) {
                     item {
@@ -268,7 +291,8 @@ private fun PlaylistContent(
                             if (track.id == activeTrack?.id) {
                                 player.togglePlayPause()
                             } else {
-                                player.loadQueue(queueTracks, startIndex = index)
+                                val position = history.value[track.id.toLong()]?.positionMs ?: 0L
+                                player.loadQueueFromPosition(queueTracks, index, position)
                             }
                         },
                     )
@@ -288,6 +312,8 @@ private fun PlaylistHeader(
     playableCount: Int,
     favorite: Boolean,
     onFavorite: () -> Unit,
+    continueTrack: PlayerTrack?,
+    onContinue: () -> Unit,
 ) {
     val count = pluralStringResource(Res.plurals.tracks_count, playableCount, localizedDigits(playableCount.toString()))
     val duration = playlist.durationMs?.takeIf { it > 0 }?.let { localizedDuration(it) }
@@ -325,6 +351,21 @@ private fun PlaylistHeader(
                     )
                 }
                 FavoriteButton(favorite, onFavorite)
+            }
+            if (continueTrack != null) {
+                TextButton(onClick = onContinue, modifier = Modifier.pointerHoverIcon(PointerIcon.Hand)) {
+                    Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Column(Modifier.padding(start = 8.dp)) {
+                        Text(stringResource(Res.string.playlist_continue))
+                        Text(
+                            text = continueTrack.title,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
             }
             if (description != null) {
                 SelectionContainer {
@@ -420,6 +461,7 @@ internal fun TrackRow(
                         overflow = TextOverflow.Ellipsis,
                     )
                     TrackMetadata(track.artist, track.durationMs)
+                    listeningHistoryEntry(track.id)?.let { DesktopListeningStatus(it) }
                 }
                 if (active) {
                     Box(

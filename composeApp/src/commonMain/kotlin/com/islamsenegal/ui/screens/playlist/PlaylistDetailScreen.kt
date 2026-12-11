@@ -17,12 +17,15 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.structuralEqualityPolicy
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import com.islamsenegal.data.download.DownloadState
 import com.islamsenegal.data.repository.DownloadRepository
 import com.islamsenegal.data.repository.FavoriteRepository
+import com.islamsenegal.history.LocalListeningHistory
+import com.islamsenegal.history.playlistContinuationIndex
 import com.islamsenegal.links.AppLinks
 import com.islamsenegal.links.LinkTarget
 import com.islamsenegal.platform.ShareHandler
@@ -88,6 +91,7 @@ internal fun PlaylistDetailContent(
     val isFavoritePlaylist by remember(playlistId) { favorites.isFavoritePlaylist(playlistId) }.collectAsState(initial = false)
     val activeDownloads by downloads.activeDownloads.collectAsState()
     val downloadedIds by downloads.downloadedIds.collectAsState()
+    val history = LocalListeningHistory.current
     val rating = LocalRatingController.current
     val scope = rememberCoroutineScope()
 
@@ -105,10 +109,15 @@ internal fun PlaylistDetailContent(
                 ) {
                     LazyColumn(Modifier.fillMaxSize(), state = listState) {
                         item(key = "header") {
+                            val tracks = current.detail.tracks
+                            val continuation by remember(tracks, history) {
+                                derivedStateOf(structuralEqualityPolicy()) { playlistContinuationIndex(tracks, history.value) }
+                            }
                             PlaylistHeader(
                                 playlist = current.detail,
                                 isFavorite = isFavoritePlaylist,
-                                onListen = { viewModel.playFrom(0) },
+                                onListen = { viewModel.playFrom(continuation ?: 0) },
+                                continuation = continuation?.let { tracks[it] },
                                 onFavorite = {
                                     val detail = current.detail
                                     scope.launch(

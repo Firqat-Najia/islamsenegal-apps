@@ -26,10 +26,11 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.islamsenegal.data.models.AudioTrack
+import com.islamsenegal.desktop.player.DesktopAudioPlayerController
 import com.islamsenegal.desktop.resources.desktop_audio
 import com.islamsenegal.desktop.resources.desktop_audio_latest
 import com.islamsenegal.desktop.resources.desktop_audio_search
-import com.islamsenegal.player.AudioPlayerController
+import com.islamsenegal.history.LocalListeningHistory
 import com.islamsenegal.player.toPlayerTrack
 import com.islamsenegal.shared.Res
 import com.islamsenegal.shared.search_no_audio
@@ -41,9 +42,10 @@ import com.islamsenegal.desktop.resources.Res as DesktopRes
 internal fun DesktopAudioScreen(
     catalogue: DesktopCataloguePages<AudioTrack>,
     listState: LazyListState,
-    player: AudioPlayerController,
+    player: DesktopAudioPlayerController,
     library: DesktopLibrary,
 ) {
+    val history = LocalListeningHistory.current
     val tracks = catalogue.items
     val queue = remember(tracks) { tracks.map(AudioTrack::toPlayerTrack) }
     val active by player.currentTrack.collectAsState()
@@ -103,7 +105,12 @@ internal fun DesktopAudioScreen(
                             favorite = track.id in favorites,
                             onFavorite = { scope.launch { library.toggleTrack(audio) } },
                             onPlay = {
-                                if (isActive) player.togglePlayPause() else player.loadQueue(queue, startIndex = index)
+                                if (isActive) {
+                                    player.togglePlayPause()
+                                } else {
+                                    val position = history.value[track.id.toLong()]?.positionMs ?: 0L
+                                    player.loadQueueFromPosition(queue, index, position)
+                                }
                             },
                         )
                     }

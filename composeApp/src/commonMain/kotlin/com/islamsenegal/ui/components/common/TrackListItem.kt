@@ -13,30 +13,44 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import com.islamsenegal.data.download.DownloadState
 import com.islamsenegal.data.models.AudioTrack
+import com.islamsenegal.history.ListeningHistoryProgress
+import com.islamsenegal.history.listeningHistoryEntry
+import com.islamsenegal.history.resumeProgress
 import com.islamsenegal.shared.Res
 import com.islamsenegal.shared.favorites
+import com.islamsenegal.shared.history_minutes_left
 import com.islamsenegal.shared.now_playing
+import com.islamsenegal.shared.track_listened
 import com.islamsenegal.ui.app.AppTheme
 import com.islamsenegal.ui.util.formatDuration
 import com.islamsenegal.ui.util.localizedDigits
+import com.islamsenegal.ui.util.localizedNumber
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -122,7 +136,8 @@ fun TrackListItem(
                 }
             }
 
-            if (isCurrentlyPlaying) {
+            val history = if (isPlaying) null else listeningHistoryEntry(track.id)
+            if (isCurrentlyPlaying && history == null) {
                 Spacer(Modifier.height(2.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     EqualizerAnimation(
@@ -138,6 +153,8 @@ fun TrackListItem(
                         fontWeight = FontWeight.Medium,
                     )
                 }
+            } else {
+                history?.let { TrackListeningStatus(it.resumeProgress()) }
             }
         }
 
@@ -159,6 +176,45 @@ fun TrackListItem(
             downloadState = downloadState,
             onDownloadClick = onDownloadClick,
             onDeleteClick = onDeleteDownloadClick,
+        )
+    }
+}
+
+@Composable
+internal fun TrackListeningStatus(
+    progress: ListeningHistoryProgress?,
+    textColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
+    progressColor: Color = MaterialTheme.colorScheme.primary,
+    trackColor: Color = MaterialTheme.colorScheme.surfaceVariant,
+) {
+    Row(
+        modifier = Modifier.padding(top = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(5.dp),
+    ) {
+        if (progress == null) {
+            Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(13.dp), tint = textColor)
+        } else {
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                LinearProgressIndicator(
+                    progress = { progress.fraction },
+                    modifier = Modifier.width(28.dp).height(3.dp).clearAndSetSemantics {},
+                    color = progressColor,
+                    trackColor = trackColor,
+                    gapSize = 0.dp,
+                    drawStopIndicator = {},
+                )
+            }
+        }
+        Text(
+            text =
+                if (progress == null) {
+                    stringResource(Res.string.track_listened)
+                } else {
+                    pluralStringResource(Res.plurals.history_minutes_left, progress.minutesLeft, localizedNumber(progress.minutesLeft))
+                },
+            style = MaterialTheme.typography.labelSmall,
+            color = textColor,
         )
     }
 }

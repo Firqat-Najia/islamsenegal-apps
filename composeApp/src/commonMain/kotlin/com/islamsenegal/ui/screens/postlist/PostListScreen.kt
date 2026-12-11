@@ -46,6 +46,8 @@ import com.islamsenegal.data.download.DownloadState
 import com.islamsenegal.data.models.AudioTrack
 import com.islamsenegal.data.repository.DownloadRepository
 import com.islamsenegal.data.repository.FavoriteRepository
+import com.islamsenegal.history.listeningHistoryEntry
+import com.islamsenegal.history.resumeProgress
 import com.islamsenegal.player.AudioPlayerController
 import com.islamsenegal.shared.Res
 import com.islamsenegal.shared.recently_added
@@ -53,6 +55,7 @@ import com.islamsenegal.ui.app.TealDark
 import com.islamsenegal.ui.components.common.ErrorView
 import com.islamsenegal.ui.components.common.LocalRatingController
 import com.islamsenegal.ui.components.common.TrackListItem
+import com.islamsenegal.ui.components.common.TrackListeningStatus
 import com.islamsenegal.ui.components.common.contentWidth
 import com.islamsenegal.ui.components.common.photoTextScrim
 import com.islamsenegal.ui.components.shimmer.ShimmerHeaderItem
@@ -80,6 +83,7 @@ fun PostListScreen(
     val listState = rememberLazyListState()
     val currentTrack by playerController.currentTrack.collectAsState()
     val currentTrackId = currentTrack?.id
+    val isPlaying by playerController.isPlaying.collectAsState()
     val activeDownloads by downloadRepository.activeDownloads.collectAsState()
     val downloadedIds by downloadRepository.downloadedIds.collectAsState()
     val favoriteIds by favoriteRepository.getAllFavoriteIds().collectAsState(initial = emptySet())
@@ -176,6 +180,7 @@ fun PostListScreen(
                             TrackListItem(
                                 track = it,
                                 isCurrentlyPlaying = currentTrackId == it.id,
+                                isPlaying = isPlaying && currentTrackId == it.id,
                                 onClick = {
                                     val allTracks =
                                         (0 until pagingItems.itemCount)
@@ -288,6 +293,14 @@ private fun FeaturedHeaderItem(
                             style = MaterialTheme.typography.bodySmall,
                             color = Color.White.copy(alpha = 0.85f),
                             maxLines = 1,
+                        )
+                    }
+                    listeningHistoryEntry(track.id)?.let {
+                        TrackListeningStatus(
+                            progress = it.resumeProgress(),
+                            textColor = Color.White,
+                            progressColor = Color.White,
+                            trackColor = Color.White.copy(alpha = 0.35f),
                         )
                     }
                 }

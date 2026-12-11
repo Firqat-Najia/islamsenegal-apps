@@ -72,6 +72,7 @@ import com.islamsenegal.data.models.WrittenFatwa
 import com.islamsenegal.data.models.WrittenFatwaSummary
 import com.islamsenegal.data.models.WrittenFatwaThemeCard
 import com.islamsenegal.data.remote.IslamSenegalApi
+import com.islamsenegal.desktop.player.DesktopAudioPlayerController
 import com.islamsenegal.desktop.resources.desktop_audio_fatawa
 import com.islamsenegal.desktop.resources.desktop_copy_link
 import com.islamsenegal.desktop.resources.desktop_link_copied
@@ -80,9 +81,9 @@ import com.islamsenegal.fatawa.AnswerBlock
 import com.islamsenegal.fatawa.AnswerHtml
 import com.islamsenegal.fatawa.InlineStyle
 import com.islamsenegal.fatawa.InlineText
+import com.islamsenegal.history.LocalListeningHistory
 import com.islamsenegal.links.AppLinks
 import com.islamsenegal.links.LinkTarget
-import com.islamsenegal.player.AudioPlayerController
 import com.islamsenegal.player.toPlayerTrack
 import com.islamsenegal.shared.Res
 import com.islamsenegal.shared.search
@@ -143,10 +144,11 @@ internal class FatawaNavigation {
 @Composable
 internal fun DesktopFatawa(
     api: IslamSenegalApi,
-    player: AudioPlayerController,
+    player: DesktopAudioPlayerController,
     navigation: FatawaNavigation,
     library: DesktopLibrary,
 ) {
+    val history = LocalListeningHistory.current
     val destination = navigation.current
     key(destination, navigation.written) {
         when (destination) {
@@ -254,7 +256,8 @@ internal fun DesktopFatawa(
                                             .map { it.toPlayerTrack() }
                                             .filter { it.id > 0 && it.audioUrl.isNotBlank() }
                                     val index = queue.indexOfFirst { it.id == track.id }.coerceAtLeast(0)
-                                    player.loadQueue(queue, startIndex = index)
+                                    val position = history.value[track.id.toLong()]?.positionMs ?: 0L
+                                    player.loadQueueFromPosition(queue, index, position)
                                 }
                             },
                         )
