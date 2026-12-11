@@ -76,6 +76,7 @@ import com.islamsenegal.data.remote.IslamSenegalApi
 import com.islamsenegal.desktop.player.DesktopAudioPlayerController
 import com.islamsenegal.desktop.resources.desktop_audio
 import com.islamsenegal.desktop.resources.desktop_browse
+import com.islamsenegal.history.LocalListeningHistory
 import com.islamsenegal.player.PlayerState
 import com.islamsenegal.player.toPlayerTrack
 import com.islamsenegal.shared.Res
@@ -123,6 +124,7 @@ internal fun DesktopListening(
     section: DesktopSection,
     onSectionChange: (DesktopSection) -> Unit,
 ) {
+    val history = LocalListeningHistory.current
     var playlistId by remember { mutableStateOf(initialPlaylistId) }
     var showPlaylistLibrary by remember { mutableStateOf(false) }
     var playlistLibraryVisited by remember { mutableStateOf(false) }
@@ -446,7 +448,8 @@ internal fun DesktopListening(
                                                         if (player.currentTrack.value?.id == queue[index].id) {
                                                             player.togglePlayPause()
                                                         } else {
-                                                            player.loadQueue(queue, startIndex = index)
+                                                            val position = history.value[queue[index].id.toLong()]?.positionMs ?: 0L
+                                                            player.loadQueueFromPosition(queue, index, position)
                                                         }
                                                     },
                                                     onPlayHistory = ::playHistory,

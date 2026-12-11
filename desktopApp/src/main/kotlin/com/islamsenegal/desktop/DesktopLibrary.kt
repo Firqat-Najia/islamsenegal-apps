@@ -74,6 +74,7 @@ import com.islamsenegal.desktop.resources.desktop_no_saved_items
 import com.islamsenegal.desktop.resources.desktop_storage_unavailable
 import com.islamsenegal.desktop.resources.desktop_undo
 import com.islamsenegal.history.ListeningHistoryRepository
+import com.islamsenegal.history.listeningHistoryEntry
 import com.islamsenegal.player.PlaybackObservation
 import com.islamsenegal.shared.Res
 import com.islamsenegal.shared.add_to_favorites
@@ -263,7 +264,6 @@ internal fun DesktopLibraryScreen(
     val writtenFatawa by library.writtenFatawa.collectAsState(emptyList())
     var section by remember { mutableStateOf(LibrarySection.History) }
     var favoriteSection by remember { mutableStateOf(LibrarySection.Tracks) }
-    val historyByTrack = remember(history) { history.associateBy { it.trackId } }
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val removedMessage = stringResource(Res.string.remove_favorite)
@@ -351,7 +351,7 @@ internal fun DesktopLibraryScreen(
                 items(tracks, key = { "saved-track-${it.id}" }) { entry ->
                     val id = entry.id.toInt()
                     val active = activeTrackId == id
-                    val checkpoint = historyByTrack[entry.id]
+                    val checkpoint = listeningHistoryEntry(id)
                     LibraryRow(
                         title = entry.title.orEmpty(),
                         subtitle = entry.authorName,
@@ -359,7 +359,7 @@ internal fun DesktopLibraryScreen(
                         active = active,
                         playing = playing,
                         isAudio = true,
-                        progress = checkpoint?.resumeProgress(),
+                        listeningEntry = checkpoint,
                         loading = pendingTrackId == id,
                         enabled = pendingTrackId == null,
                         onOpen = { onTrack(id, checkpoint?.positionMs ?: 0L) },
@@ -567,6 +567,7 @@ private fun LibraryRow(
     playing: Boolean,
     isAudio: Boolean,
     progress: Float? = null,
+    listeningEntry: ListeningHistory? = null,
     loading: Boolean = false,
     enabled: Boolean = true,
     onOpen: () -> Unit,
@@ -638,6 +639,7 @@ private fun LibraryRow(
                             overflow = TextOverflow.Ellipsis,
                         )
                     }
+                    listeningEntry?.let { DesktopListeningStatus(it) }
                     if (progress != null) {
                         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                             Box(

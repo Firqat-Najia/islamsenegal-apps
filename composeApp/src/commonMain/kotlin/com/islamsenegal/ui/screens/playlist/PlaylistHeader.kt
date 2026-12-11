@@ -53,9 +53,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import com.islamsenegal.data.models.AudioTrack
 import com.islamsenegal.data.models.PlayablePlaylist
 import com.islamsenegal.shared.Res
 import com.islamsenegal.shared.add_to_favorites
+import com.islamsenegal.shared.playlist_continue
 import com.islamsenegal.shared.playlist_listen
 import com.islamsenegal.shared.playlist_show_less
 import com.islamsenegal.shared.playlist_show_more
@@ -71,6 +73,7 @@ internal fun PlaylistHeader(
     playlist: PlayablePlaylist,
     isFavorite: Boolean,
     onListen: () -> Unit,
+    continuation: AudioTrack?,
     onFavorite: () -> Unit,
     onShare: () -> Unit,
 ) {
@@ -140,7 +143,10 @@ internal fun PlaylistHeader(
                 ) {
                     Icon(Icons.Filled.PlayArrow, contentDescription = null, modifier = Modifier.size(24.dp))
                     Spacer(Modifier.width(ButtonDefaults.IconSpacing))
-                    Text(stringResource(Res.string.playlist_listen), style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        stringResource(if (continuation == null) Res.string.playlist_listen else Res.string.playlist_continue),
+                        style = MaterialTheme.typography.titleMedium,
+                    )
                 }
                 FilledTonalIconButton(onClick = onFavorite, modifier = Modifier.size(52.dp)) {
                     Icon(
@@ -153,6 +159,17 @@ internal fun PlaylistHeader(
                 FilledTonalIconButton(onClick = onShare, modifier = Modifier.size(52.dp)) {
                     Icon(Icons.Filled.Share, contentDescription = stringResource(Res.string.share))
                 }
+            }
+            continuation?.title?.takeIf { it.isNotBlank() }?.let { title ->
+                Text(
+                    text = title,
+                    modifier = Modifier.padding(top = 6.dp),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onBackground,
+                    textAlign = TextAlign.Center,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
             playlist.description?.let { PlaylistDescription(it) }
             Spacer(Modifier.height(12.dp))

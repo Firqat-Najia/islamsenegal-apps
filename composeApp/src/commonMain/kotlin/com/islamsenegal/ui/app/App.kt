@@ -28,6 +28,8 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import androidx.savedstate.read
 import com.islamsenegal.data.repository.TrackRepository
+import com.islamsenegal.history.ListeningHistoryRepository
+import com.islamsenegal.history.ProvideListeningHistory
 import com.islamsenegal.links.IncomingTrackLinks
 import com.islamsenegal.links.LinkRequestHandler
 import com.islamsenegal.links.TrackLinkInbox
@@ -72,9 +74,15 @@ import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun IslamSenegalApp() {
+    val history: ListeningHistoryRepository = koinInject()
+    ProvideListeningHistory(history) { AppContent() }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun AppContent() {
     val navController = rememberNavController()
     val playerController: AudioPlayerController = koinInject()
     val appPreferences: AppPreferences = koinInject()

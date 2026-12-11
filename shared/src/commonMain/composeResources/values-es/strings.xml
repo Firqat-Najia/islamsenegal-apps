@@ -97,6 +97,9 @@
     <string name="history_needs_connection">Este audio necesita conexión. Conéctate e inténtalo de nuevo.</string>
     <string name="history_unavailable">Este audio ya no está disponible en el catálogo.</string>
     <string name="history_temporary_error">No se puede reproducir este audio ahora. Inténtalo de nuevo.</string>
+    <string name="track_started">Empezado</string>
+    <string name="track_finished">Terminado</string>
+    <string name="playlist_continue">Continuar</string>
     <plurals name="history_minutes_left">
         <item quantity="one">Queda %1$s min</item>
         <item quantity="many">Quedan %1$s min</item>

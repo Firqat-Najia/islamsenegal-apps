@@ -42,6 +42,8 @@ class ListeningHistoryRepository(
         queries.updateHistoryPosition(resumablePosition(positionMs, durationMs), durationMs, trackId.toLong())
     }
 
+    fun markCompleted(trackId: Int) = queries.markHistoryCompleted(trackId.toLong())
+
     fun remove(trackId: Int) = queries.removeHistory(trackId.toLong())
 
     fun clear() = queries.clearHistory()

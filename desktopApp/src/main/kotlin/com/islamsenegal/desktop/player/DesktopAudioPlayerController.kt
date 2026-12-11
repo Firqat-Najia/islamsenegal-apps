@@ -103,6 +103,13 @@ class DesktopAudioPlayerController : AudioPlayerController {
         tracks: List<PlayerTrack>,
         startIndex: Int,
         playWhenReady: Boolean,
+    ) = loadQueueFromPosition(tracks, startIndex, 0L, playWhenReady)
+
+    internal fun loadQueueFromPosition(
+        tracks: List<PlayerTrack>,
+        startIndex: Int,
+        positionMs: Long,
+        playWhenReady: Boolean = true,
     ) {
         val snapshot = tracks.toList()
         onJavaFx {
@@ -111,7 +118,7 @@ class DesktopAudioPlayerController : AudioPlayerController {
                 disposePlayer()
                 resetTrack(null, 0)
             } else {
-                loadItem(startIndex.coerceIn(snapshot.indices), playWhenReady)
+                loadItem(startIndex.coerceIn(snapshot.indices), playWhenReady, resumeAtMs = positionMs)
             }
         }
     }

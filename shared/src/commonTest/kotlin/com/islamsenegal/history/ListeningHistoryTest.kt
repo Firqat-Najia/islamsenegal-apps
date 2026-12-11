@@ -83,6 +83,21 @@ class ListeningHistoryTest {
         }
 
     @Test
+    fun pausingAShortTrackKeepsItUnfinishedUntilItEnds() =
+        runTest {
+            scenario {
+                start(duration = 71_594)
+                advance(15_000, 15_000)
+                advance(0, 15_000, playing = false)
+                assertEquals(0, rows().single().positionMs)
+                assertEquals(0, rows().single().completed)
+                advance(0, 15_000)
+                advance(56_594, 71_594, playing = false, completed = true)
+                assertEquals(1, rows().single().completed)
+            }
+        }
+
+    @Test
     fun seekingNearEndThenFinishingDoesNotQualifyWithLessThanTenSecondsOfPlayback() =
         runTest {
             scenario {
@@ -118,6 +133,7 @@ class ListeningHistoryTest {
                 advance(250, 8000, completed = true)
                 start(track(3))
                 assertEquals(listOf(2L, 1L), rows().map { it.trackId })
+                assertTrue(rows().all { it.completed == 1L })
                 advance(10_000, 10_000)
                 assertEquals(listOf(3L, 2L, 1L), rows().map { it.trackId })
             }
@@ -782,7 +798,7 @@ class ListeningHistoryTest {
         suspend fun rows() = repository.observe().first()
 
         init {
-            ListeningHistoryRecorder(repository::record, { now }, { now }).start(events, scope.backgroundScope)
+            ListeningHistoryRecorder(repository::record, repository::markCompleted, { now }, { now }).start(events, scope.backgroundScope)
             ListeningPositionRecorder(
                 {
                     beforeResumeLookup(it)
