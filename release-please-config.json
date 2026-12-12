@@ -31,7 +31,7 @@
       "extra-files": [
         {
           "type": "generic",
-          "path": "desktopApp/src/main/resources/desktop.properties"
+          "path": "src/main/resources/desktop.properties"
         }
       ],
       "pull-request-title-pattern": "chore(desktop): release${component} ${version}"
