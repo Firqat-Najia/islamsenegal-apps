@@ -36,13 +36,15 @@ release PR runs [`desktop-release.yml`](../.github/workflows/desktop-release.yml
    release assets). Cloudflare Bot Fight Mode blocks GitHub runners, so check the live site by
    hand (packaging README).
 4. Push the Homebrew cask to `Firqat-Najia/homebrew-islam-senegal`.
+5. Submit the MSIX to the Microsoft Store for certification
+   ([`desktop-store.yml`](../.github/workflows/desktop-store.yml)). It goes live only when a
+   maintainer clicks **Publish now** in Partner Center ([`microsoft-store.md`](microsoft-store.md)).
 
 How the pieces fit: [`desktopApp/packaging/README.md`](../desktopApp/packaging/README.md). Retry
 with `gh workflow run desktop-release.yml -f tag=desktop-vX.Y.Z`, for the latest release only: the
-site and the cask follow the tag you run. The Store MSIX still has to be submitted in Partner
-Center by hand, then published with **Publish now** ([`microsoft-store.md`](microsoft-store.md)).
-Unsigned installers for
-every platform are built on desktop pull requests by
+site and the cask follow the tag you run. Retry only the Store submission with
+`gh workflow run desktop-store.yml -f tag=desktop-vX.Y.Z`. Unsigned installers for every platform
+are built on desktop pull requests by
 [`desktop-packages.yml`](../.github/workflows/desktop-packages.yml).
 
 The first release uses `release-as: 1.0.0` in `release-please-config.json`; remove it once
@@ -70,6 +72,7 @@ the environment approval still gates the secrets.
 | `MACOS_DEVELOPER_ID_P12_BASE64`, `MACOS_DEVELOPER_ID_P12_PASSWORD` | Developer ID Application certificate (`.p12`, base64) and its password; notarization reuses the App Store Connect key above |
 | `APT_SIGNING_KEY_BASE64`, `APT_SIGNING_KEY_PASSPHRASE` | APT archive signing key (armored private key, base64) and its passphrase; 1Password "Islam Senegal - Desktop APT signing key" |
 | `DOWNLOADS_CLOUDFLARE_API_TOKEN` | Cloudflare token that deploys the `islamsenegal-downloads` Worker (Workers Scripts and Workers Routes edit) |
+| `MSSTORE_TENANT_ID`, `MSSTORE_SELLER_ID`, `MSSTORE_CLIENT_ID`, `MSSTORE_CLIENT_SECRET` | Microsoft Store submission: Entra app `islam-senegal-release` in `islamsenegal.onmicrosoft.com` (Partner Center role Developer) and the Partner Center seller ID; the client secret expires 2028-12-12. 1Password "Islam Senegal - Microsoft Store CI (islam-senegal-release)" |
 | `RELEASE_APP_PRIVATE_KEY` | private key of the `Islam Senegal release` GitHub App, which may write only to `homebrew-islam-senegal` |
 
 Environment variables: `APPLE_TEAM_ID`, `APT_SIGNING_KEY_FINGERPRINT`, `CLOUDFLARE_ACCOUNT_ID`, and

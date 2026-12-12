@@ -31,13 +31,25 @@ still running after 30 seconds. It needs an elevated session and leaves nothing 
 - **PRs**: `desktop-packages.yml` builds, installs and launches the MSIX on `windows-2022` and keeps
   the unsigned package as the `islam-senegal-desktop-windows-x64-msix-unsigned` artifact.
 - **Releases**: `desktop-release.yml` attaches `islam-senegal-X.Y.Z-windows-x64-store.msix` to the
-  `desktop-vX.Y.Z` release, with its checksum in `SHA256SUMS`. Submit that file; it is unsigned and
-  will not install outside the Store.
+  `desktop-vX.Y.Z` release, with its checksum in `SHA256SUMS`, then `desktop-store.yml` submits it.
+  The file is unsigned and will not install outside the Store.
 
 ## Submit a release
 
-In Partner Center > Islam Sénégal > Start update (a copy of the last published submission, so
-usually only the package changes):
+[`desktop-store.yml`](../.github/workflows/desktop-store.yml) runs after every desktop release
+(approve its `release` environment deployment with the downloads job). It checks the release MSIX
+against `SHA256SUMS` and runs the [Microsoft Store Developer CLI](https://learn.microsoft.com/windows/apps/publish/msstore-dev-cli/overview)
+`msstore publish`, which copies the last published submission, replaces the package and submits
+it for certification. Any pending draft in Partner Center is discarded, so finish listing edits by
+hand before a release. Retry with `gh workflow run desktop-store.yml -f tag=desktop-vX.Y.Z`; the
+version must be higher than the last published one. It signs in as the Entra app
+`islam-senegal-release` (tenant `islamsenegal.onmicrosoft.com`, Partner Center role Developer;
+secrets in [`releases.md`](releases.md)). Its client secret expires on 2028-12-12: create a new one
+in Entra > App registrations > Certificates & secrets before then and update
+`MSSTORE_CLIENT_SECRET` and 1Password.
+
+To change the listing, or to submit by hand: in Partner Center > Islam Sénégal > Start update (a
+copy of the last published submission, so usually only the package changes):
 
 1. **Packages**: upload the release MSIX. The version must be higher than the last published one.
 2. **Store listings**: one listing per package language (fr-FR, en-US, ar, es-ES). Paste the text
@@ -59,8 +71,8 @@ usually only the package changes):
    Additional Testing Information holds the notes for certification.
 6. **Pricing and availability**: free, all markets. Publish hold: manual ("Publish now").
 
-Submit for certification only with a maintainer's go-ahead. Certification took under a day for
-1.0.0. The submission then waits at "Ready to publish": click **Publish now** to release it, and
+Certification took under a day for 1.0.0. The submission then waits at "Ready to publish": a
+maintainer clicks **Publish now** to release it, and
 allow a few hours before the listing shows the new version. A submission that is not published
 cannot be installed from the Store, so test the release MSIX first if needed (sign and install it
 as `smoke-test.ps1` does). To pull a bad release, set "Stop acquisition" in Pricing and

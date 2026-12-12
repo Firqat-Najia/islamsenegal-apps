@@ -2,7 +2,7 @@
 
 The release workflow ([`desktop-release.yml`](../../.github/workflows/desktop-release.yml)) ships the
 desktop app on Apple Silicon macOS and Ubuntu 24.04 x64, and attaches the unsigned Windows x64
-MSIX that is submitted to the Microsoft Store by hand ([`docs/microsoft-store.md`](../../docs/microsoft-store.md)).
+MSIX, which it submits to the Microsoft Store for certification ([`docs/microsoft-store.md`](../../docs/microsoft-store.md)).
 
 - **Installers**: the notarized DMG and the `.deb` are assets of the `desktop-vX.Y.Z` GitHub
   release in this repository, the only copy of the binaries.

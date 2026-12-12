@@ -2,7 +2,7 @@ name: desktop release builds
 
 # Builds the signed, notarized macOS DMG, the Ubuntu .deb and the Store MSIX for a desktop release,
 # attaches them, with SHA256SUMS, to the release, then points downloads.islamsenegal.com (page and APT archive) and
-# the Homebrew cask at them. Called by release-please.yml when a desktop release PR merges
+# the Homebrew cask at them, and submits the MSIX to the Microsoft Store (desktop-store.yml). Called by release-please.yml when a desktop release PR merges
 # (GITHUB_TOKEN releases trigger no `release` event). Re-run it for an existing tag with
 # workflow_dispatch; assets already on the release are replaced, and the downloads site and cask
 # move to that tag, so re-run only the latest release. Secrets: docs/releases.md.
@@ -245,6 +245,14 @@ jobs:
           sha256sum -- * > SHA256SUMS
           cat SHA256SUMS
           gh release upload "$TAG" --clobber -- *
+
+  # Waits at Partner Center's manual publish hold after certification (docs/microsoft-store.md).
+  store:
+    needs: [publish]
+    uses: ./.github/workflows/desktop-store.yml
+    with:
+      tag: ${{ inputs.tag }}
+    secrets: inherit
 
   # The installers stay on the GitHub release; downloads.islamsenegal.com (an assets-only Worker)
   # serves the page and the signed APT index, with redirects to the release assets. Then the
