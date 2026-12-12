@@ -1,0 +1,68 @@
+name: desktop Microsoft Store submission
+
+# Uploads the release MSIX to Partner Center and submits it for certification. The product's
+# publish hold is manual, so nothing reaches users until a maintainer clicks Publish now
+# (docs/microsoft-store.md). Called by desktop-release.yml once the assets are on the release;
+# re-run it for an existing desktop-vX.Y.Z release with workflow_dispatch. Submitting replaces any
+# pending draft in Partner Center with a copy of the last published submission plus this package.
+on:
+  workflow_call:
+    inputs:
+      tag:
+        type: string
+        required: true
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing desktop release tag (desktop-vX.Y.Z) whose MSIX to submit
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-msstore
+  cancel-in-progress: false
+
+jobs:
+  submit:
+    name: Submit the MSIX to the Microsoft Store
+    runs-on: windows-2022
+    environment: release
+    timeout-minutes: 30
+    env:
+      TAG: ${{ inputs.tag }}
+      PRODUCT_ID: 9PDFHLHFG8V0
+    steps:
+      - name: Download the release MSIX
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          [[ $TAG =~ ^desktop-v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::Not a desktop release tag: $TAG"; exit 1; }
+          msix="islam-senegal-${TAG#desktop-v}-windows-x64-store.msix"
+          cd "$RUNNER_TEMP"
+          gh release download "$TAG" --pattern "$msix" --pattern SHA256SUMS
+          grep -F "  $msix" SHA256SUMS | sha256sum --check
+          echo "MSIX=$RUNNER_TEMP/$msix" >> "$GITHUB_ENV"
+
+      - uses: microsoft/microsoft-store-apppublisher@cc9910a8d59f2eb55cbb83df0a3800cf3b5300e0 # v1.4
+        with:
+          version: v0.4.5
+
+      - name: Submit for certification
+        shell: bash
+        env:
+          TENANT_ID: ${{ secrets.MSSTORE_TENANT_ID }}
+          SELLER_ID: ${{ secrets.MSSTORE_SELLER_ID }}
+          CLIENT_ID: ${{ secrets.MSSTORE_CLIENT_ID }}
+          CLIENT_SECRET: ${{ secrets.MSSTORE_CLIENT_SECRET }}
+        run: |
+          for name in TENANT_ID SELLER_ID CLIENT_ID CLIENT_SECRET; do
+            [[ -n ${!name} ]] || { echo "::error::Secret MSSTORE_$name is not set (see docs/releases.md)"; missing=1; }
+          done
+          [[ -z ${missing:-} ]]
+          msstore reconfigure --tenantId "$TENANT_ID" --sellerId "$SELLER_ID" --clientId "$CLIENT_ID" --clientSecret "$CLIENT_SECRET"
+          msstore publish "$MSIX" --appId "$PRODUCT_ID"
