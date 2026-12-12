@@ -13,6 +13,11 @@ repository; these apps only use the public API. Commands below run from the repo
   `fix(mobile): target Android API 36`. Use the same convention for branch commits.
 - Open a draft PR (`gh pr create --draft`) the first time you push a branch.
 - Merge only when `ci-gate` is green and the Claude review has no blocking finding.
+- For long-running PR checks, start one bounded background watcher such as
+  `timeout 45m gh pr checks <PR> --required --watch --fail-fast` (`--watch` has no timeout of its
+  own). macOS queues and builds can take tens of minutes. Resume when the required checks pass, a
+  check fails, approval is needed, or the watcher times out; a re-run needs a new watcher. Recheck
+  the PR head and `ci-gate` before merging.
 - This repository is public: never commit signing keys, store credentials, `google-services.json`
   or `GoogleService-Info.plist`, and never print secrets in workflow logs.
 
