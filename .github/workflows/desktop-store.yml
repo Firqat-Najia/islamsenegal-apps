@@ -48,7 +48,7 @@ jobs:
           grep -F "  $msix" SHA256SUMS | sha256sum --check
           echo "MSIX=$RUNNER_TEMP/$msix" >> "$GITHUB_ENV"
 
-      - uses: microsoft/microsoft-store-apppublisher@v1.4
+      - uses: microsoft/microsoft-store-apppublisher@cc9910a8d59f2eb55cbb83df0a3800cf3b5300e0 # v1.4
         with:
           version: v0.4.5
 
