@@ -5,6 +5,8 @@ Senegalese scholars, with a persistent player, downloads, favorites and listenin
 
 - [Google Play](https://play.google.com/store/apps/details?id=com.islam.senegal)
 - [App Store](https://apps.apple.com/app/islam-s%C3%A9n%C3%A9gal/id6478451492)
+- [Microsoft Store](https://apps.microsoft.com/detail/9PDFHLHFG8V0)
+- [Desktop downloads](https://downloads.islamsenegal.com) (macOS, Ubuntu, Windows)
 - [Website](https://islamsenegal.com)
 
 Kotlin Multiplatform with Compose Multiplatform: `shared/` (data and player), `composeApp/` (UI),
@@ -28,7 +30,7 @@ iOS: open `iosApp/iosApp.xcodeproj` in Xcode on Apple Silicon macOS, or run `mak
 
 - [Development](docs/development.md)
 - [Checking UI changes and screenshots](docs/screenshots.md)
-- [Releases and secrets](docs/releases.md), [Play delivery](docs/play.md), [TestFlight](docs/testflight.md)
+- [Releases and secrets](docs/releases.md), [Play delivery](docs/play.md), [TestFlight](docs/testflight.md), [Microsoft Store](docs/microsoft-store.md)
 - [Desktop app](desktopApp/README.md)
 
 ## Contributing
