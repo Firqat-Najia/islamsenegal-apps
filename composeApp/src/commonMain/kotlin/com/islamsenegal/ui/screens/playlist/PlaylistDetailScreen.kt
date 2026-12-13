@@ -30,6 +30,7 @@ import com.islamsenegal.links.AppLinks
 import com.islamsenegal.links.LinkTarget
 import com.islamsenegal.platform.ShareHandler
 import com.islamsenegal.player.AudioPlayerController
+import com.islamsenegal.player.PlayerState
 import com.islamsenegal.shared.Res
 import com.islamsenegal.shared.playlist_label
 import com.islamsenegal.ui.app.appBackgroundGradient
@@ -87,6 +88,9 @@ internal fun PlaylistDetailContent(
     val state by viewModel.state.collectAsState()
     val currentTrack by player.currentTrack.collectAsState()
     val isPlaying by player.isPlaying.collectAsState()
+    val queue by player.queue.collectAsState()
+    val currentIndex by player.currentIndex.collectAsState()
+    val playerState by player.playerState.collectAsState()
     val favoriteIds by favorites.getAllFavoriteIds().collectAsState(initial = emptySet())
     val isFavoritePlaylist by remember(playlistId) { favorites.isFavoritePlaylist(playlistId) }.collectAsState(initial = false)
     val activeDownloads by downloads.activeDownloads.collectAsState()
@@ -113,11 +117,29 @@ internal fun PlaylistDetailContent(
                             val continuation by remember(tracks, history) {
                                 derivedStateOf(structuralEqualityPolicy()) { playlistContinuationIndex(tracks, history.value) }
                             }
+                            val playlistQueue =
+                                remember(tracks, queue) {
+                                    // Tracks added to the end of the queue don't change the active playlist.
+                                    queue.size >= tracks.size && tracks.indices.all { tracks[it].id == queue[it].id }
+                                }
+                            val canResume = playerState == PlayerState.READY || playerState == PlayerState.LOADING
+                            val activeTrack =
+                                tracks.getOrNull(currentIndex)?.takeIf {
+                                    playlistQueue && it.id == currentTrack?.id && (isPlaying || canResume)
+                                }
+                            val isPlaylistPlaying = activeTrack != null && isPlaying
                             PlaylistHeader(
                                 playlist = current.detail,
                                 isFavorite = isFavoritePlaylist,
-                                onListen = { viewModel.playFrom(continuation ?: 0) },
-                                continuation = continuation?.let { tracks[it] },
+                                onListen = {
+                                    when {
+                                        isPlaylistPlaying -> player.pause()
+                                        activeTrack != null -> player.play()
+                                        else -> viewModel.playFrom(continuation ?: 0)
+                                    }
+                                },
+                                isPlaying = isPlaylistPlaying,
+                                continuation = activeTrack ?: continuation?.let { tracks[it] },
                                 onFavorite = {
                                     val detail = current.detail
                                     scope.launch(

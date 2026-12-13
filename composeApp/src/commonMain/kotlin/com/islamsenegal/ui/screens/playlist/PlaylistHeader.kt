@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.outlined.FavoriteBorder
@@ -57,6 +58,7 @@ import com.islamsenegal.data.models.AudioTrack
 import com.islamsenegal.data.models.PlayablePlaylist
 import com.islamsenegal.shared.Res
 import com.islamsenegal.shared.add_to_favorites
+import com.islamsenegal.shared.pause
 import com.islamsenegal.shared.playlist_continue
 import com.islamsenegal.shared.playlist_listen
 import com.islamsenegal.shared.playlist_show_less
@@ -73,6 +75,7 @@ internal fun PlaylistHeader(
     playlist: PlayablePlaylist,
     isFavorite: Boolean,
     onListen: () -> Unit,
+    isPlaying: Boolean,
     continuation: AudioTrack?,
     onFavorite: () -> Unit,
     onShare: () -> Unit,
@@ -141,10 +144,20 @@ internal fun PlaylistHeader(
                     modifier = Modifier.weight(1f, fill = false).widthIn(min = 160.dp).heightIn(min = 52.dp),
                     contentPadding = ButtonDefaults.ButtonWithIconContentPadding,
                 ) {
-                    Icon(Icons.Filled.PlayArrow, contentDescription = null, modifier = Modifier.size(24.dp))
+                    Icon(
+                        if (isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow,
+                        contentDescription = null,
+                        modifier = Modifier.size(24.dp),
+                    )
                     Spacer(Modifier.width(ButtonDefaults.IconSpacing))
                     Text(
-                        stringResource(if (continuation == null) Res.string.playlist_listen else Res.string.playlist_continue),
+                        stringResource(
+                            when {
+                                isPlaying -> Res.string.pause
+                                continuation != null -> Res.string.playlist_continue
+                                else -> Res.string.playlist_listen
+                            },
+                        ),
                         style = MaterialTheme.typography.titleMedium,
                     )
                 }
