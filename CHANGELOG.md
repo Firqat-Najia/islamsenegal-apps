@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.14.1](https://github.com/Firqat-Najia/islamsenegal-apps/compare/mobile-v2.14.0...mobile-v2.14.1) (2026-12-13)
+
+
+### Bug Fixes
+
+* **mobile:** let the playlist button pause playback ([#47](https://github.com/Firqat-Najia/islamsenegal-apps/issues/47)) ([2ab52e0](https://github.com/Firqat-Najia/islamsenegal-apps/commit/2ab52e0416a091a60045049200c3df5abced8c50))
+
 ## [2.14.0](https://github.com/Firqat-Najia/islamsenegal-apps/compare/mobile-v2.13.0...mobile-v2.14.0) (2026-12-11)
 
 
