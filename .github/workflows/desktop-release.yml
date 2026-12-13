@@ -246,7 +246,7 @@ jobs:
           cat SHA256SUMS
           gh release upload "$TAG" --clobber -- *
 
-  # Waits at Partner Center's manual publish hold after certification (docs/microsoft-store.md).
+  # Goes live in the Store once certification passes (docs/microsoft-store.md).
   store:
     needs: [publish]
     uses: ./.github/workflows/desktop-store.yml

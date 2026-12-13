@@ -37,8 +37,8 @@ release PR runs [`desktop-release.yml`](../.github/workflows/desktop-release.yml
    hand (packaging README).
 4. Push the Homebrew cask to `Firqat-Najia/homebrew-islam-senegal`.
 5. Submit the MSIX to the Microsoft Store for certification
-   ([`desktop-store.yml`](../.github/workflows/desktop-store.yml)). It goes live only when a
-   maintainer clicks **Publish now** in Partner Center ([`microsoft-store.md`](microsoft-store.md)).
+   ([`desktop-store.yml`](../.github/workflows/desktop-store.yml)). It goes live as soon as it
+   passes certification ([`microsoft-store.md`](microsoft-store.md)).
 
 How the pieces fit: [`desktopApp/packaging/README.md`](../desktopApp/packaging/README.md). Retry
 with `gh workflow run desktop-release.yml -f tag=desktop-vX.Y.Z`, for the latest release only: the

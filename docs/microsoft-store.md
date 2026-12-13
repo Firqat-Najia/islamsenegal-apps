@@ -39,9 +39,10 @@ still running after 30 seconds. It needs an elevated session and leaves nothing 
 [`desktop-store.yml`](../.github/workflows/desktop-store.yml) runs after every desktop release
 (approve its `release` environment deployment with the downloads job). It checks the release MSIX
 against `SHA256SUMS` and runs the [Microsoft Store Developer CLI](https://learn.microsoft.com/windows/apps/publish/msstore-dev-cli/overview)
-`msstore publish`, which copies the last published submission, replaces the package and submits
-it for certification. Any pending draft in Partner Center is discarded, so finish listing edits by
-hand before a release. Retry with `gh workflow run desktop-store.yml -f tag=desktop-vX.Y.Z`; the
+`msstore publish --noCommit`, which copies the last published submission into a draft and replaces
+the package. It sets the draft to publish as soon as it passes certification (`TargetPublishMode`
+`Immediate`, through `msstore submission update`) and submits it. Any pending draft in Partner
+Center is discarded, so finish listing edits by hand before a release. Retry with `gh workflow run desktop-store.yml -f tag=desktop-vX.Y.Z`; the
 version must be higher than the last published one. It signs in as the Entra app
 `islam-senegal-release` (tenant `islamsenegal.onmicrosoft.com`, Partner Center role Developer;
 secrets in [`releases.md`](releases.md)). Its client secret expires on 2028-12-12: create a new one
@@ -69,12 +70,13 @@ copy of the last published submission, so usually only the package changes):
    purchases, rewards or browser, primarily educational: yes. Result: IARC 3+, ESRB Everyone, PEGI 3.
 5. **Submission options > Restricted capabilities**: the `runFullTrust` justification below.
    Additional Testing Information holds the notes for certification.
-6. **Pricing and availability**: free, all markets. Publish hold: manual ("Publish now").
+6. **Pricing and availability**: free, all markets. Publish as soon as it passes certification
+   (the workflow sets this on every submission).
 
-Certification took under a day for 1.0.0. The submission then waits at "Ready to publish": a
-maintainer clicks **Publish now** to release it, and
-allow a few hours before the listing shows the new version. A submission that is not published
-cannot be installed from the Store, so test the release MSIX first if needed (sign and install it
+Certification took under a day for 1.0.0. An automated submission then goes live by itself; a
+manual one may wait at "Ready to publish" for **Publish now**. Allow a few hours before the
+listing shows the new version. Nobody reviews a release between certification and the Store, so
+test the release MSIX before approving the `release` environment if needed (sign and install it
 as `smoke-test.ps1` does). To pull a bad release, set "Stop acquisition" in Pricing and
 availability until a fixed update is published.
 
