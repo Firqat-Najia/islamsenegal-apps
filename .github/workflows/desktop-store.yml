@@ -70,7 +70,8 @@ jobs:
           msstore publish "$MSIX" --appId "$PRODUCT_ID" --noCommit
           msstore submission get "$PRODUCT_ID" > "$RUNNER_TEMP/draft.json"
           jq '.TargetPublishMode = "Immediate"' "$RUNNER_TEMP/draft.json" > "$RUNNER_TEMP/update.json"
-          msstore submission update "$PRODUCT_ID" "$RUNNER_TEMP/update.json" > /dev/null
+          msstore submission update "$PRODUCT_ID" --payload "$RUNNER_TEMP/update.json" > /dev/null
           rm "$RUNNER_TEMP/draft.json" "$RUNNER_TEMP/update.json"
           msstore submission publish "$PRODUCT_ID"
+          # Returns once the commit is processed (status leaves CommitStarted), not after certification.
           msstore submission poll "$PRODUCT_ID"
