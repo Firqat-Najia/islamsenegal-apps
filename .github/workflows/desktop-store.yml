@@ -1,10 +1,10 @@
 name: desktop Microsoft Store submission
 
-# Uploads the release MSIX to Partner Center and submits it for certification. The product's
-# publish hold is manual, so nothing reaches users until a maintainer clicks Publish now
-# (docs/microsoft-store.md). Called by desktop-release.yml once the assets are on the release;
-# re-run it for an existing desktop-vX.Y.Z release with workflow_dispatch. Submitting replaces any
-# pending draft in Partner Center with a copy of the last published submission plus this package.
+# Uploads the release MSIX to Partner Center and submits it for certification, set to publish as
+# soon as it passes (docs/microsoft-store.md). Called by desktop-release.yml once the assets are
+# on the release; re-run it for an existing desktop-vX.Y.Z release with workflow_dispatch.
+# Submitting replaces any pending draft in Partner Center with a copy of the last published
+# submission plus this package.
 on:
   workflow_call:
     inputs:
@@ -65,4 +65,12 @@ jobs:
           done
           [[ -z ${missing:-} ]]
           msstore reconfigure --tenantId "$TENANT_ID" --sellerId "$SELLER_ID" --clientId "$CLIENT_ID" --clientSecret "$CLIENT_SECRET"
-          msstore publish "$MSIX" --appId "$PRODUCT_ID"
+          # Upload into a draft, switch it to publish once certified, then commit it. The draft
+          # JSON holds an upload URL with a SAS token: keep it out of the log.
+          msstore publish "$MSIX" --appId "$PRODUCT_ID" --noCommit
+          msstore submission get "$PRODUCT_ID" > "$RUNNER_TEMP/draft.json"
+          jq '.TargetPublishMode = "Immediate"' "$RUNNER_TEMP/draft.json" > "$RUNNER_TEMP/update.json"
+          msstore submission update "$PRODUCT_ID" "$RUNNER_TEMP/update.json" > /dev/null
+          rm "$RUNNER_TEMP/draft.json" "$RUNNER_TEMP/update.json"
+          msstore submission publish "$PRODUCT_ID"
+          msstore submission poll "$PRODUCT_ID"
