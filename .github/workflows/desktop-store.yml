@@ -73,5 +73,13 @@ jobs:
           msstore submission update "$PRODUCT_ID" --payload "$RUNNER_TEMP/update.json" > /dev/null
           rm "$RUNNER_TEMP/draft.json" "$RUNNER_TEMP/update.json"
           msstore submission publish "$PRODUCT_ID"
-          # Returns once the commit is processed (status leaves CommitStarted), not after certification.
-          msstore submission poll "$PRODUCT_ID"
+          # Waits only for the commit to be processed (a few minutes), never for certification.
+          # A commit failure fails the job; a slow commit only warns, as it is already submitted.
+          # /usr/bin/timeout is Git Bash's: a bare timeout can resolve to Windows' timeout.exe.
+          status=0
+          /usr/bin/timeout 10m msstore submission poll "$PRODUCT_ID" || status=$?
+          if (( status == 124 )); then
+            echo "::warning::Commit still processing after 10 minutes; check Partner Center."
+          elif (( status != 0 )); then
+            exit "$status"
+          fi
