@@ -68,6 +68,7 @@ the environment approval still gates the secrets.
 | `GOOGLE_SERVICES_JSON_BASE64` | Android Firebase configuration, base64 |
 | `IOS_GOOGLE_SERVICE_INFO_PLIST_BASE64` | iOS Firebase configuration, base64 |
 | `APP_STORE_CONNECT_KEY_ID`, `APP_STORE_CONNECT_ISSUER_ID`, `APP_STORE_CONNECT_API_KEY_BASE64` | App Store Connect team API key (`.p8`, base64) for iOS signing and TestFlight |
+| `IOS_SIGNING_P12_BASE64`, `IOS_SIGNING_P12_PASSWORD` | one `.p12` (base64) with the Apple Development and Apple Distribution certificates and their private keys, and its password; the IPA job reuses them instead of letting Xcode create certificates on every run. Both expire after a year: export the renewed pair and replace both secrets |
 | `PLAY_SERVICE_ACCOUNT_JSON_BASE64` | Play Console service account, base64 |
 | `MACOS_DEVELOPER_ID_P12_BASE64`, `MACOS_DEVELOPER_ID_P12_PASSWORD` | Developer ID Application certificate (`.p12`, base64) and its password; notarization reuses the App Store Connect key above |
 | `APT_SIGNING_KEY_BASE64`, `APT_SIGNING_KEY_PASSPHRASE` | APT archive signing key (armored private key, base64) and its passphrase; 1Password "Islam Senegal - Desktop APT signing key" |
