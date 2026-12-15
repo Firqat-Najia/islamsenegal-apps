@@ -68,6 +68,11 @@
     <string name="onboarding_subtitle">Discover Islamic lectures, Quran recitations, fatawa and much more.</string>
     <string name="onboarding_get_started">Get started</string>
     <string name="now_playing_full">Now playing</string>
+    <string name="player_up_next">Up next</string>
+    <string name="player_current_track">Current track</string>
+    <string name="player_up_next_empty">No more tracks coming up.</string>
+    <string name="player_current_track_repeats">This track is set to repeat.</string>
+    <string name="player_queue_repeats">The queue is set to repeat.</string>
     <string name="player_about">About this recording</string>
     <string name="repeat_off">Repeat off</string>
     <string name="repeat_one">Repeat track</string>

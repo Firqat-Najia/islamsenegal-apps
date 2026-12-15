@@ -51,6 +51,8 @@ interface AudioPlayerController {
 
     fun seekToQueueItem(index: Int)
 
+    fun playQueueItem(index: Int) = seekToQueueItem(index)
+
     fun setPlaybackSpeed(speed: Float)
 
     fun setRepeatMode(mode: RepeatMode)

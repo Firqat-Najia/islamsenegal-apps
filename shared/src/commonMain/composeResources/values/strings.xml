@@ -76,6 +76,11 @@
 
     <!-- Full-screen player -->
     <string name="now_playing_full">En cours de lecture</string>
+    <string name="player_up_next">À suivre</string>
+    <string name="player_current_track">Titre en cours</string>
+    <string name="player_up_next_empty">Aucun autre titre à suivre.</string>
+    <string name="player_current_track_repeats">Ce titre se répète.</string>
+    <string name="player_queue_repeats">La file de lecture se répète.</string>
     <string name="player_about">À propos de cet enregistrement</string>
     <string name="repeat_off">Répétition désactivée</string>
     <string name="repeat_one">Répéter un titre</string>
