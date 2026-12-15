@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Islam Sénégal pour ordinateur</title>
-<meta name="description" content="Télécharger l’application Islam Sénégal pour Windows, macOS et Ubuntu.">
+<title>Télécharger Islam Sénégal</title>
+<meta name="description" content="Télécharger Islam Sénégal pour Android, iPhone, iPad, Windows, macOS et Ubuntu.">
 <meta name="theme-color" content="#F4F8F0" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0F1F12" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="/icon.png">
@@ -41,17 +41,25 @@
   header img { width: 72px; height: 72px; border-radius: 18px; }
   h1 { font-size: clamp(1.6rem, 1.2rem + 1.5vw, 2.1rem); line-height: 1.2; font-weight: 600; margin: 0 0 .25rem; text-wrap: balance; }
   .meta { color: var(--text-2); font-size: .9rem; margin: 0; }
-  .lede { font-size: 1.1rem; margin: 1.75rem 0 2.5rem; max-width: 36rem; }
+  .lede { font-size: 1.1rem; margin: 1.25rem 0 2rem; max-width: 36rem; }
 
-  main { display: flex; flex-direction: column; gap: 1.25rem; }
-  section { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 1.5rem; }
-  section > :last-child { margin-bottom: 0; }
-  h2 { font-size: 1.25rem; font-weight: 600; line-height: 1.3; margin: 0 0 1rem; display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .6rem; }
-  h2 small { font-size: .85rem; font-weight: 400; color: var(--text-2); }
-  h3 { font-size: 1rem; font-weight: 600; margin: 1.75rem 0 .5rem; }
+  main { display: grid; gap: 2rem; }
+  #ordinateur { scroll-margin-top: 1rem; }
+  #ordinateur .meta { margin: -.5rem 0 1rem; }
+  .platforms { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+  .platform { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 1.25rem 1.5rem; }
+  .platform > :last-child { margin-bottom: 0; }
+  h2 { font-size: 1.25rem; font-weight: 600; line-height: 1.3; margin: 0 0 .875rem; }
+  h3 { font-size: 1rem; font-weight: 600; margin: 0 0 .75rem; display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .6rem; }
+  h3 small { font-size: .85rem; font-weight: 400; color: var(--text-2); }
   p { margin: 0 0 1rem; }
-  .yours { border-color: var(--primary); box-shadow: 0 1px 2px rgb(0 0 0 / .04), 0 8px 24px -12px rgb(58 99 71 / .35); }
-  html[data-os="ubuntu"] #ubuntu, html[data-os="windows"] #windows { order: -1; }
+  .yours { border-color: var(--primary); }
+  .stores { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+  .store { display: grid; gap: .125rem; min-height: 44px; padding: .75rem 1rem; border: 1px solid var(--line);
+    border-radius: 12px; background: var(--card); line-height: 1.4; text-decoration: none; }
+  .store:hover { border-color: var(--primary); }
+  .store:hover strong { text-decoration: underline; }
+  .store small { font-size: .85rem; color: var(--text-2); }
 
   .button { display: inline-flex; align-items: center; gap: .55rem; min-height: 44px; padding: .65rem 1.25rem;
     background: var(--primary); color: var(--on-primary); border-radius: 10px; text-decoration: none; font-weight: 600;
@@ -59,7 +67,7 @@
   .button:hover { background: var(--primary-hover); }
   .button svg { width: 1.1em; height: 1.1em; flex: none; }
   .hint { color: var(--text-2); font-size: .92rem; margin-top: .75rem; }
-  .hint code { white-space: nowrap; }
+  .hint code { overflow-wrap: anywhere; }
 
   .code { position: relative; margin: 0 0 1rem; }
   .code pre { margin: 0; background: var(--code); border: 1px solid var(--line); border-radius: 10px;
@@ -69,7 +77,9 @@
   .copy:hover { border-color: var(--primary); }
   .copy[data-done] { color: var(--primary); border-color: var(--primary); }
 
-  details { border-top: 1px solid var(--line); margin-top: 2.5rem; padding-top: 1.25rem; }
+  .install-options { margin-top: .75rem; font-size: .92rem; }
+  .install-options .code:last-child { margin-bottom: 0; }
+  #verify { border-top: 1px solid var(--line); margin-top: 2.5rem; padding-top: 1.25rem; }
   summary { cursor: pointer; font-weight: 600; width: fit-content; }
   details[open] summary { margin-bottom: 1rem; }
   .sums pre { padding-top: .85rem; font-variant-numeric: tabular-nums; }
@@ -81,46 +91,57 @@
     body { padding-top: 2rem; }
     header { grid-template-columns: 1fr; gap: 1rem; }
     header img { width: 64px; height: 64px; border-radius: 16px; }
-    section { padding: 1.25rem 1rem; border-radius: 14px; }
+    .platform { padding: 1rem; border-radius: 14px; }
+    .stores { gap: .5rem; }
+    .store { padding-inline: .75rem; }
     .button { width: 100%; justify-content: center; }
   }
   @media (prefers-reduced-motion: reduce) { .button { transition: none; } }
 </style>
-<script>
-  // Put the visitor's platform first. Everything stays visible without JavaScript.
-  (function () {
-    var p = ((navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || "").toLowerCase();
-    var mobile = /android|iphone|ipad/i.test(navigator.userAgent);
-    if (!mobile && p.indexOf("mac") === 0) document.documentElement.dataset.os = "macos";
-    else if (!mobile && p.indexOf("linux") !== -1) document.documentElement.dataset.os = "ubuntu";
-    else if (!mobile && p.indexOf("win") === 0) document.documentElement.dataset.os = "windows";
-  })();
-</script>
 </head>
 <body>
 <header>
   <img src="/icon.png" alt="" width="72" height="72">
   <div>
-    <h1>Islam Sénégal pour ordinateur</h1>
-    <p class="meta">Version @VERSION@ · <a href="@NOTES_URL@">notes de version</a></p>
+    <h1>Télécharger Islam Sénégal</h1>
   </div>
 </header>
-<p class="lede">Écoutez les cours et les récitations du Coran, et consultez les fatawa d’Islam Sénégal sur votre ordinateur.</p>
+<p class="lede">Écoutez les cours et les récitations du Coran, et consultez les fatawa d’Islam Sénégal.</p>
 
 <main>
-<section id="macos">
-  <h2>macOS <small>Mac avec puce Apple (M1 et suivants)</small></h2>
+<section aria-labelledby="titre-mobile">
+  <h2 id="titre-mobile">Pour téléphone et tablette</h2>
+  <div class="stores">
+    <a class="store" href="https://play.google.com/store/apps/details?id=com.islam.senegal">
+      <strong>Android</strong>
+      <small>Google Play</small>
+    </a>
+    <a class="store" href="https://apps.apple.com/app/islam-senegal/id6478451492">
+      <strong>iPhone et iPad</strong>
+      <small>App Store</small>
+    </a>
+  </div>
+</section>
+
+<section id="ordinateur" aria-labelledby="titre-ordinateur">
+  <h2 id="titre-ordinateur">Pour ordinateur</h2>
+  <p class="meta">Version @VERSION@ · <a href="@NOTES_URL@">notes de version</a></p>
+  <div class="platforms">
+<section class="platform" id="macos">
+  <h3>macOS <small>Mac avec puce Apple (M1 et suivants)</small></h3>
   <a class="button" href="/download/macos">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg>
     Télécharger pour macOS
   </a>
   <p class="hint">Ouvrez le fichier <code>.dmg</code> et glissez Islam Senegal dans Applications.</p>
-  <h3>Ou avec Homebrew</h3>
-  <div class="code"><pre><code>brew install --cask firqat-najia/islam-senegal/islam-senegal</code></pre></div>
+  <details class="install-options">
+    <summary>Installer avec Homebrew</summary>
+    <div class="code"><pre><code>brew install --cask firqat-najia/islam-senegal/islam-senegal</code></pre></div>
+  </details>
 </section>
 
-<section id="windows">
-  <h2>Windows <small>Windows 10 et 11, processeur x86-64</small></h2>
+<section class="platform" id="windows">
+  <h3>Windows <small>Windows 10 et 11, processeur x86-64</small></h3>
   <a class="button" href="https://apps.microsoft.com/detail/9PDFHLHFG8V0">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg>
     Obtenir sur le Microsoft Store
@@ -128,15 +149,24 @@
   <p class="hint">Le Microsoft Store installe l’application et la tient à jour.</p>
 </section>
 
-<section id="ubuntu">
-  <h2>Ubuntu <small>24.04, processeur x86-64</small></h2>
-  <p>Ajoutez le dépôt APT : l’application se met ensuite à jour avec le reste du système.</p>
-  <div class="code"><pre><code>sudo curl -fsSLo /etc/apt/keyrings/islam-senegal.gpg \
+<section class="platform" id="ubuntu">
+  <h3>Ubuntu <small>24.04, processeur x86-64</small></h3>
+  <a class="button" href="/download/ubuntu">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg>
+    Télécharger pour Ubuntu (.deb)
+  </a>
+  <p class="hint">Installez le paquet avec <code>sudo apt install ./islam-senegal_@VERSION@_amd64.deb</code>.</p>
+  <details class="install-options">
+    <summary>Configurer les mises à jour avec APT</summary>
+    <p>Ajoutez le dépôt APT. L’application se met ensuite à jour avec le reste du système.</p>
+    <div class="code"><pre><code>sudo curl -fsSLo /etc/apt/keyrings/islam-senegal.gpg \
   https://downloads.islamsenegal.com/apt/islam-senegal-archive-keyring.gpg
 sudo curl -fsSLo /etc/apt/sources.list.d/islam-senegal.sources \
   https://downloads.islamsenegal.com/apt/islam-senegal.sources
 sudo apt update && sudo apt install islam-senegal</code></pre></div>
-  <p class="hint">Sans mises à jour automatiques : <a href="/download/ubuntu">téléchargez le paquet <code>.deb</code></a> et installez-le avec <code>sudo apt install ./islam-senegal_@VERSION@_amd64.deb</code>.</p>
+  </details>
+</section>
+  </div>
 </section>
 </main>
 
@@ -174,8 +204,21 @@ sudo apt update && sudo apt install islam-senegal</code></pre></div>
       block.appendChild(button);
     });
   }
-  var os = document.documentElement.dataset.os;
-  if (os) document.getElementById(os).classList.add("yours");
+  // Keep the visual and keyboard orders in sync when prioritizing a desktop platform.
+  var platform = ((navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || "").toLowerCase();
+  var mobile = /android|iphone|ipad|ipod/i.test(navigator.userAgent) ||
+    (platform.startsWith("mac") && navigator.maxTouchPoints > 1);
+  if (!mobile) {
+    var os;
+    if (platform.startsWith("mac")) os = "macos";
+    else if (platform.includes("linux")) os = "ubuntu";
+    else if (platform.startsWith("win")) os = "windows";
+    if (os) {
+      var option = document.getElementById(os);
+      option.parentElement.prepend(option);
+      option.classList.add("yours");
+    }
+  }
 </script>
 </body>
 </html>
