@@ -31,6 +31,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Forward30
@@ -111,6 +112,7 @@ import com.islamsenegal.shared.pause
 import com.islamsenegal.shared.play
 import com.islamsenegal.shared.playback_speed
 import com.islamsenegal.shared.player_error
+import com.islamsenegal.shared.player_up_next
 import com.islamsenegal.shared.remove_download
 import com.islamsenegal.shared.remove_from_favorites
 import com.islamsenegal.shared.repeat_all
@@ -163,6 +165,8 @@ fun FullPlayerScreen(
     val artistStyle = MaterialTheme.typography.bodyMedium
     val metadataHeight = with(LocalDensity.current) { titleStyle.lineHeight.toDp() * 2 + artistStyle.lineHeight.toDp() } + 6.dp
     var scrubberPressed by remember { mutableStateOf(false) }
+    val hasQueue = navigation.queue.size > 1
+    var showQueue by remember(hasQueue) { mutableStateOf(false) }
 
     Box(
         modifier =
@@ -223,7 +227,17 @@ fun FullPlayerScreen(
                     color = extended.textSecondary,
                 )
                 Spacer(Modifier.weight(1f))
-                Spacer(Modifier.size(48.dp))
+                if (hasQueue) {
+                    IconButton(onClick = { showQueue = true }) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.List,
+                            contentDescription = stringResource(Res.string.player_up_next),
+                            tint = extended.textSecondary,
+                        )
+                    }
+                } else {
+                    Spacer(Modifier.size(48.dp))
+                }
             }
 
             Spacer(Modifier.height(16.dp))
@@ -774,6 +788,9 @@ fun FullPlayerScreen(
                 }
             }
         }
+    }
+    if (showQueue) {
+        PlayerQueueSheet(playerController, onClose = { showQueue = false })
     }
 }
 

@@ -374,6 +374,13 @@ class AndroidAudioPlayerController(
         }
     }
 
+    override fun playQueueItem(index: Int) {
+        if (index in _queue.value.indices) {
+            seekToQueueItem(index)
+            play()
+        }
+    }
+
     override fun setRepeatMode(mode: RepeatMode) {
         _repeatMode.value = mode
         exoPlayer.repeatMode =

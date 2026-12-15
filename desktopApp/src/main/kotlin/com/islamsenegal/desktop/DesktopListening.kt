@@ -148,8 +148,20 @@ internal fun DesktopListening(
     val sidebarFocus = remember { FocusRequester() }
     val backFocus = remember { FocusRequester() }
     val playerFocus = remember { FocusRequester() }
+    val queueButtonFocus = remember { FocusRequester() }
     val textInputFocus = LocalTextInputFocus.current
     val activeTrack by player.currentTrack.collectAsState()
+    val queue by player.queue.collectAsState()
+    val canOpenQueue = queue.size > 1 && activeTrack != null
+    var queueOpen by remember(canOpenQueue) { mutableStateOf(false) }
+    var queueButtonFocused by remember(canOpenQueue) { mutableStateOf(false) }
+    var queuePanelFocused by remember(queueOpen) { mutableStateOf(false) }
+
+    fun closeQueue() {
+        queueOpen = false
+        queueButtonFocus.requestFocus()
+    }
+
     val playing by player.isPlaying.collectAsState()
     val status by player.playerState.collectAsState()
     val savedCheckpoint by resume.checkpoint.collectAsState()
@@ -278,6 +290,8 @@ internal fun DesktopListening(
             val noModifiers = !event.isCtrlPressed && !event.isAltPressed && !event.isMetaPressed && !event.isShiftPressed
             if (
                 !textInputFocus.isFocused &&
+                !queueButtonFocused &&
+                !(queueOpen && queuePanelFocused) &&
                 noModifiers &&
                 event.key == Key.Spacebar &&
                 activeTrack != null &&
@@ -289,6 +303,10 @@ internal fun DesktopListening(
             if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
             val altOnly = event.isAltPressed && !event.isCtrlPressed && !event.isMetaPressed
             when {
+                event.key == Key.Escape && queueOpen -> {
+                    closeQueue()
+                    true
+                }
                 event.key == Key.Escape && hasDetail -> {
                     goBack()
                     true
@@ -343,7 +361,13 @@ internal fun DesktopListening(
             }
         }
         Column(Modifier.fillMaxSize()) {
-            Row(Modifier.weight(1f).fillMaxWidth()) {
+            DesktopQueueLayout(
+                player = player,
+                queueOpen = queueOpen,
+                onClose = ::closeQueue,
+                onFocusChange = { queuePanelFocused = it },
+                modifier = Modifier.weight(1f).fillMaxWidth(),
+            ) {
                 if (wide) {
                     DesktopSidebar(section, ::selectSection, sidebarFocus)
                 }
@@ -490,7 +514,18 @@ internal fun DesktopListening(
                     }
                 }
             }
-            activeTrack?.let { track -> PlaybackControls(track, track.artworkUrl, player, playerFocus) }
+            activeTrack?.let { track ->
+                PlaybackControls(
+                    track = track,
+                    artwork = track.artworkUrl,
+                    player = player,
+                    playerFocus = playerFocus,
+                    queueButtonFocus = queueButtonFocus,
+                    queueOpen = queueOpen,
+                    onQueueToggle = { if (queueOpen) closeQueue() else queueOpen = true },
+                    onQueueButtonFocusChange = { queueButtonFocused = it },
+                )
+            }
         }
     }
 }

@@ -69,6 +69,11 @@
     <string name="onboarding_subtitle">اكتشف المحاضرات الإسلامية وتلاوات القرآن الكريم والفتاوى والمزيد.</string>
     <string name="onboarding_get_started">ابدأ الآن</string>
     <string name="now_playing_full">قيد التشغيل</string>
+    <string name="player_up_next">التالي في التشغيل</string>
+    <string name="player_current_track">المقطع الحالي</string>
+    <string name="player_up_next_empty">لا توجد مقاطع أخرى في قائمة التشغيل.</string>
+    <string name="player_current_track_repeats">سيُعاد تشغيل هذا المقطع.</string>
+    <string name="player_queue_repeats">سيُعاد تشغيل المقاطع في القائمة.</string>
     <string name="player_about">عن هذا التسجيل</string>
     <string name="repeat_off">التكرار متوقف</string>
     <string name="repeat_one">تكرار المقطع</string>

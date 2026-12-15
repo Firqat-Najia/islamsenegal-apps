@@ -23,6 +23,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.PlayArrow
@@ -56,6 +57,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -99,6 +101,7 @@ import com.islamsenegal.shared.pause
 import com.islamsenegal.shared.play
 import com.islamsenegal.shared.playback_speed
 import com.islamsenegal.shared.player_error
+import com.islamsenegal.shared.player_up_next
 import com.islamsenegal.shared.retry_text
 import com.islamsenegal.shared.skip_next
 import com.islamsenegal.shared.skip_previous
@@ -111,6 +114,10 @@ internal fun PlaybackControls(
     artwork: String?,
     player: AudioPlayerController,
     playerFocus: FocusRequester,
+    queueButtonFocus: FocusRequester,
+    queueOpen: Boolean,
+    onQueueToggle: () -> Unit,
+    onQueueButtonFocusChange: (Boolean) -> Unit,
 ) {
     val playing by player.isPlaying.collectAsState()
     val status by player.playerState.collectAsState()
@@ -214,6 +221,9 @@ internal fun PlaybackControls(
                                 } else {
                                     PlaybackSpeedSelector(speed, player::setPlaybackSpeed)
                                 }
+                                if (queue.size > 1) {
+                                    QueueButton(queueOpen, queueButtonFocus, onQueueToggle, onQueueButtonFocusChange)
+                                }
                             }
                         }
                     } else {
@@ -240,25 +250,38 @@ internal fun PlaybackControls(
                                 modifier = transportModifier,
                             )
                         }
-                        if (duration > 0) {
-                            PlaybackTimeline(
-                                position = if (seeking) seekPosition.toLong() else position,
-                                buffered = buffered,
-                                duration = duration,
-                                enabled = canSeek,
-                                speed = speed,
-                                onSpeedChange = player::setPlaybackSpeed,
-                                onSeek = {
-                                    seeking = true
-                                    seekPosition = it
-                                },
-                                onSeekFinished = {
-                                    if (seeking) {
-                                        player.seekTo(seekPosition.toLong())
-                                        seeking = false
+                        if (duration > 0 || queue.size > 1) {
+                            Row(
+                                Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.End),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                if (duration > 0) {
+                                    Box(Modifier.weight(1f)) {
+                                        PlaybackTimeline(
+                                            position = if (seeking) seekPosition.toLong() else position,
+                                            buffered = buffered,
+                                            duration = duration,
+                                            enabled = canSeek,
+                                            speed = speed,
+                                            onSpeedChange = player::setPlaybackSpeed,
+                                            onSeek = {
+                                                seeking = true
+                                                seekPosition = it
+                                            },
+                                            onSeekFinished = {
+                                                if (seeking) {
+                                                    player.seekTo(seekPosition.toLong())
+                                                    seeking = false
+                                                }
+                                            },
+                                        )
                                     }
-                                },
-                            )
+                                }
+                                if (queue.size > 1) {
+                                    QueueButton(queueOpen, queueButtonFocus, onQueueToggle, onQueueButtonFocusChange)
+                                }
+                            }
                         }
                     }
                     if (status == PlayerState.ERROR) {
@@ -277,6 +300,35 @@ internal fun PlaybackControls(
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun QueueButton(
+    open: Boolean,
+    focusRequester: FocusRequester,
+    onToggle: () -> Unit,
+    onFocusChange: (Boolean) -> Unit,
+) {
+    val label = stringResource(Res.string.player_up_next)
+    var focusVisible by remember { mutableStateOf(false) }
+    val colors = MaterialTheme.colorScheme
+    DesktopTooltip(label) {
+        IconButton(
+            onClick = onToggle,
+            modifier =
+                Modifier
+                    .size(40.dp)
+                    .focusRequester(focusRequester)
+                    .onFocusChanged { onFocusChange(it.isFocused) }
+                    .onFocusVisibleChanged { focusVisible = it }
+                    .border(2.dp, if (focusVisible) colors.onSurface else Color.Transparent, CircleShape)
+                    .background(if (open) colors.secondaryContainer else Color.Transparent, CircleShape)
+                    .pointerHoverIcon(PointerIcon.Hand)
+                    .semantics { selected = open },
+        ) {
+            Icon(Icons.AutoMirrored.Filled.List, contentDescription = label, tint = colors.onSurface)
         }
     }
 }
