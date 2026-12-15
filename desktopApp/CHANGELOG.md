@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.0](https://github.com/Firqat-Najia/islamsenegal-apps/compare/desktop-v1.2.0...desktop-v1.3.0) (2026-12-15)
+
+
+### Features
+
+* **desktop:** add Up next to the player ([#51](https://github.com/Firqat-Najia/islamsenegal-apps/issues/51)) ([188665c](https://github.com/Firqat-Najia/islamsenegal-apps/commit/188665c25eee1477bd107001d56a16e42761f2a4))
+
 ## [1.2.0](https://github.com/Firqat-Najia/islamsenegal-apps/compare/desktop-v1.1.0...desktop-v1.2.0) (2026-12-15)
 
 
