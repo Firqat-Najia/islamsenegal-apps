@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.15.0](https://github.com/Firqat-Najia/islamsenegal-apps/compare/mobile-v2.14.1...mobile-v2.15.0) (2026-12-15)
+
+
+### Features
+
+* add Up next to the player ([#51](https://github.com/Firqat-Najia/islamsenegal-apps/issues/51)) ([188665c](https://github.com/Firqat-Najia/islamsenegal-apps/commit/188665c25eee1477bd107001d56a16e42761f2a4))
+
 ## [2.14.1](https://github.com/Firqat-Najia/islamsenegal-apps/compare/mobile-v2.14.0...mobile-v2.14.1) (2026-12-13)
 
 
