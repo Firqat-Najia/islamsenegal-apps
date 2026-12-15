@@ -199,23 +199,42 @@ jobs:
             echo 'found=true' >> "$GITHUB_OUTPUT"
           fi
 
-      # Automatic signing with an App Store Connect API key: Xcode fetches the distribution
-      # certificate and provisioning profile itself, so neither is kept as a secret.
-      - name: API key and Firebase config
+      # Automatic signing with an App Store Connect API key fetches the provisioning profiles. The
+      # Apple Development (archive) and Apple Distribution (export) certificates come from one
+      # secret .p12: on a runner without them Xcode creates new certificates on every run until
+      # the team reaches Apple's limit.
+      - name: API key, certificate and Firebase config
         if: steps.existing.outputs.found != 'true'
         env:
           APP_STORE_CONNECT_API_KEY_BASE64: ${{ secrets.APP_STORE_CONNECT_API_KEY_BASE64 }}
           APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
           APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
           IOS_GOOGLE_SERVICE_INFO_PLIST_BASE64: ${{ secrets.IOS_GOOGLE_SERVICE_INFO_PLIST_BASE64 }}
+          IOS_SIGNING_P12_BASE64: ${{ secrets.IOS_SIGNING_P12_BASE64 }}
+          IOS_SIGNING_P12_PASSWORD: ${{ secrets.IOS_SIGNING_P12_PASSWORD }}
         run: |
-          for name in APP_STORE_CONNECT_API_KEY_BASE64 APP_STORE_CONNECT_KEY_ID APP_STORE_CONNECT_ISSUER_ID IOS_GOOGLE_SERVICE_INFO_PLIST_BASE64; do
+          for name in APP_STORE_CONNECT_API_KEY_BASE64 APP_STORE_CONNECT_KEY_ID APP_STORE_CONNECT_ISSUER_ID IOS_GOOGLE_SERVICE_INFO_PLIST_BASE64 IOS_SIGNING_P12_BASE64 IOS_SIGNING_P12_PASSWORD; do
             [[ -n ${!name} ]] || { echo "::error::Secret $name is not set (see docs/releases.md)"; missing=1; }
           done
           [[ -z ${missing:-} ]]
           key="$RUNNER_TEMP/AuthKey_$APP_STORE_CONNECT_KEY_ID.p8"
           base64 -d <<<"$APP_STORE_CONNECT_API_KEY_BASE64" > "$key"
           base64 -d <<<"$IOS_GOOGLE_SERVICE_INFO_PLIST_BASE64" > iosApp/iosApp/GoogleService-Info.plist
+          keychain="$RUNNER_TEMP/release.keychain-db"
+          password=$(uuidgen)
+          security create-keychain -p "$password" "$keychain"
+          security set-keychain-settings -lut 3600 "$keychain"
+          security unlock-keychain -p "$password" "$keychain"
+          base64 -d <<<"$IOS_SIGNING_P12_BASE64" > "$RUNNER_TEMP/signing.p12"
+          security import "$RUNNER_TEMP/signing.p12" -k "$keychain" -P "$IOS_SIGNING_P12_PASSWORD" -T /usr/bin/codesign
+          rm "$RUNNER_TEMP/signing.p12"
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$password" "$keychain" > /dev/null
+          security list-keychains -d user -s "$keychain" $(security list-keychains -d user | tr -d '"')
+          identities=$(security find-identity -v -p codesigning "$keychain")
+          for kind in 'Apple Development' 'Apple Distribution'; do
+            grep -q "\"$kind: .*(FD4Q5PUHPM)\"" <<<"$identities" ||
+              { echo "::error::IOS_SIGNING_P12_BASE64 has no $kind identity for team FD4Q5PUHPM"; exit 1; }
+          done
           {
             echo "ASC_KEY_PATH=$key"
             echo "ASC_KEY_ID=$APP_STORE_CONNECT_KEY_ID"
@@ -255,6 +274,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release upload "$TAG" "$RUNNER_TEMP/islamsenegal-$VERSION-$BUILD.ipa"
+
+      - name: Remove the keychain and API key
+        if: always()
+        run: |
+          security delete-keychain "$RUNNER_TEMP/release.keychain-db" || true
+          rm -f "$RUNNER_TEMP"/AuthKey_*.p8
 
   testflight:
     needs: [release, version, ios]
