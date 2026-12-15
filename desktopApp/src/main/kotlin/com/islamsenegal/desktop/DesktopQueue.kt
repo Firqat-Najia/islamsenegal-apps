@@ -209,7 +209,7 @@ private fun QueueTrackRow(
     var focused by remember { mutableStateOf(false) }
     val action =
         if (onPlay == null) {
-            Modifier.background(colors.secondaryContainer, shape)
+            Modifier.background(colors.secondaryContainer, shape).semantics(mergeDescendants = true) {}
         } else {
             Modifier
                 .onFocusVisibleChanged { focused = it }

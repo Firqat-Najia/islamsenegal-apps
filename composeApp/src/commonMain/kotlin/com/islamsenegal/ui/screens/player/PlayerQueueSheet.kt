@@ -152,7 +152,7 @@ private fun QueueTrackRow(
     val colors = MaterialTheme.colorScheme
     val action =
         if (onPlay == null) {
-            Modifier.background(colors.secondaryContainer)
+            Modifier.background(colors.secondaryContainer).semantics(mergeDescendants = true) {}
         } else {
             Modifier.clickable(onClickLabel = stringResource(Res.string.play), role = Role.Button, onClick = onPlay)
         }
