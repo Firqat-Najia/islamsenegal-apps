@@ -6,6 +6,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -27,6 +28,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -57,11 +59,13 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.islamsenegal.player.AudioPlayerController
+import com.islamsenegal.player.PlayerState
 import com.islamsenegal.player.PlayerTrack
 import com.islamsenegal.player.RepeatMode
 import com.islamsenegal.player.upcomingTrackIndices
 import com.islamsenegal.shared.Res
 import com.islamsenegal.shared.close
+import com.islamsenegal.shared.pause
 import com.islamsenegal.shared.play
 import com.islamsenegal.shared.player_current_track
 import com.islamsenegal.shared.player_current_track_repeats
@@ -117,6 +121,8 @@ private fun DesktopQueuePanel(
     val queue by player.queue.collectAsState()
     val currentIndex by player.currentIndex.collectAsState()
     val repeatMode by player.repeatMode.collectAsState()
+    val playing by player.isPlaying.collectAsState()
+    val status by player.playerState.collectAsState()
     val upcoming = remember(queue.size, currentIndex, repeatMode) { upcomingTrackIndices(queue.size, currentIndex, repeatMode) }
     val listState = rememberLazyListState()
     val closeFocus = remember { FocusRequester() }
@@ -164,7 +170,9 @@ private fun DesktopQueuePanel(
                             style = MaterialTheme.typography.labelMedium,
                             color = colors.primary,
                         )
-                        QueueTrackRow(track)
+                        QueueTrackRow(track) {
+                            CurrentTrackToggle(status, playing, player::togglePlayPause)
+                        }
                         HorizontalDivider(Modifier.padding(top = 8.dp, bottom = 4.dp), color = desktopColors.sidebarDivider)
                     }
                 }
@@ -186,12 +194,12 @@ private fun DesktopQueuePanel(
                 }
                 items(upcoming, key = { it }) { index ->
                     val track = queue[index]
-                    QueueTrackRow(track) {
+                    QueueTrackRow(track, onPlay = {
                         if (player.currentIndex.value != index && player.queue.value.getOrNull(index) == track) {
                             player.playQueueItem(index)
                             listState.requestScrollToItem(0)
                         }
-                    }
+                    })
                 }
             }
         }
@@ -203,6 +211,7 @@ private fun DesktopQueuePanel(
 private fun QueueTrackRow(
     track: PlayerTrack,
     onPlay: (() -> Unit)? = null,
+    current: (@Composable () -> Unit)? = null,
 ) {
     val colors = MaterialTheme.colorScheme
     val shape = RoundedCornerShape(10.dp)
@@ -243,6 +252,42 @@ private fun QueueTrackRow(
         }
         if (onPlay != null) {
             Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp), tint = colors.primary)
+        }
+        current?.invoke()
+    }
+}
+
+@Composable
+private fun CurrentTrackToggle(
+    status: PlayerState,
+    playing: Boolean,
+    onToggle: () -> Unit,
+) {
+    if (status == PlayerState.LOADING) {
+        Box(Modifier.size(34.dp), contentAlignment = Alignment.Center) {
+            CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+        }
+        return
+    }
+    val label = stringResource(if (playing) Res.string.pause else Res.string.play)
+    var focused by remember { mutableStateOf(false) }
+    val colors = MaterialTheme.colorScheme
+    DesktopTooltip(label) {
+        IconButton(
+            onClick = onToggle,
+            modifier =
+                Modifier
+                    .size(34.dp)
+                    .onFocusVisibleChanged { focused = it }
+                    .border(2.dp, if (focused) colors.onSurface else Color.Transparent, CircleShape)
+                    .pointerHoverIcon(PointerIcon.Hand),
+        ) {
+            Icon(
+                imageVector = if (playing) DesktopIcons.Pause else Icons.Default.PlayArrow,
+                contentDescription = label,
+                modifier = Modifier.size(20.dp),
+                tint = colors.primary,
+            )
         }
     }
 }

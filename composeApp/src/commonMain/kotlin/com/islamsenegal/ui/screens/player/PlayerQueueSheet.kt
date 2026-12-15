@@ -3,6 +3,7 @@ package com.islamsenegal.ui.screens.player
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -21,7 +22,9 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -45,11 +48,13 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.islamsenegal.player.AudioPlayerController
+import com.islamsenegal.player.PlayerState
 import com.islamsenegal.player.PlayerTrack
 import com.islamsenegal.player.RepeatMode
 import com.islamsenegal.player.upcomingTrackIndices
 import com.islamsenegal.shared.Res
 import com.islamsenegal.shared.close
+import com.islamsenegal.shared.pause
 import com.islamsenegal.shared.play
 import com.islamsenegal.shared.player_current_track
 import com.islamsenegal.shared.player_current_track_repeats
@@ -68,6 +73,8 @@ internal fun PlayerQueueSheet(
     val queue by player.queue.collectAsState()
     val currentIndex by player.currentIndex.collectAsState()
     val repeatMode by player.repeatMode.collectAsState()
+    val playing by player.isPlaying.collectAsState()
+    val status by player.playerState.collectAsState()
     val upcoming = remember(queue.size, currentIndex, repeatMode) { upcomingTrackIndices(queue.size, currentIndex, repeatMode) }
     val listState = rememberLazyListState()
     ModalBottomSheet(
@@ -110,7 +117,9 @@ internal fun PlayerQueueSheet(
                             style = MaterialTheme.typography.labelLarge,
                             color = colors.primary,
                         )
-                        QueueTrackRow(track)
+                        QueueTrackRow(track) {
+                            CurrentTrackToggle(status, playing, player::togglePlayPause)
+                        }
                         HorizontalDivider(Modifier.padding(top = 8.dp, bottom = 4.dp))
                     }
                 }
@@ -132,12 +141,12 @@ internal fun PlayerQueueSheet(
                 }
                 items(upcoming, key = { it }) { index ->
                     val track = queue[index]
-                    QueueTrackRow(track) {
+                    QueueTrackRow(track, onPlay = {
                         if (player.currentIndex.value != index && player.queue.value.getOrNull(index) == track) {
                             player.playQueueItem(index)
                             listState.requestScrollToItem(0)
                         }
-                    }
+                    })
                 }
             }
         }
@@ -148,6 +157,7 @@ internal fun PlayerQueueSheet(
 private fun QueueTrackRow(
     track: PlayerTrack,
     onPlay: (() -> Unit)? = null,
+    current: (@Composable () -> Unit)? = null,
 ) {
     val colors = MaterialTheme.colorScheme
     val action =
@@ -191,6 +201,28 @@ private fun QueueTrackRow(
         }
         if (onPlay != null) {
             Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(20.dp), tint = colors.primary)
+        }
+        current?.invoke()
+    }
+}
+
+@Composable
+private fun CurrentTrackToggle(
+    status: PlayerState,
+    playing: Boolean,
+    onToggle: () -> Unit,
+) {
+    if (status == PlayerState.LOADING) {
+        Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
+            CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
+        }
+    } else {
+        IconButton(onClick = onToggle) {
+            Icon(
+                imageVector = if (playing) Icons.Default.Pause else Icons.Default.PlayArrow,
+                contentDescription = stringResource(if (playing) Res.string.pause else Res.string.play),
+                tint = MaterialTheme.colorScheme.primary,
+            )
         }
     }
 }
