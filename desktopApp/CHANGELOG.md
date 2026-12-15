@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.0](https://github.com/Firqat-Najia/islamsenegal-apps/compare/desktop-v1.1.0...desktop-v1.2.0) (2026-12-15)
+
+
+### Features
+
+* **desktop:** add mobile apps to the downloads page ([258e67d](https://github.com/Firqat-Najia/islamsenegal-apps/commit/258e67d82d0fcafc4bea3cd264dd0634d59d187a))
+
 ## [1.1.0](https://github.com/Firqat-Najia/islamsenegal-apps/compare/desktop-v1.0.0...desktop-v1.1.0) (2026-12-12)
 
 
