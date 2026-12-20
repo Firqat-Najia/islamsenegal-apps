@@ -90,7 +90,7 @@ fun WrittenFatawaHomeContent(
             home == null && uiState.error != null -> ErrorView(error = uiState.error, onRetry = viewModel::load)
             home == null -> FatawaTopicGrid { items(6, key = { "shimmer-$it" }) { ShimmerTopicGridItem() } }
             home.themes.isEmpty() && home.recentQuestions.isEmpty() ->
-                ErrorView(message = Res.string.written_empty, icon = Icons.Outlined.Description)
+                ErrorView(message = Res.string.written_empty, icon = Icons.Outlined.Description, onRetry = viewModel::load)
             else ->
                 FatawaTopicGrid(showThemesHeading = home.themes.isNotEmpty()) {
                     items(home.themes, key = { "theme-${it.slug}" }) { theme ->

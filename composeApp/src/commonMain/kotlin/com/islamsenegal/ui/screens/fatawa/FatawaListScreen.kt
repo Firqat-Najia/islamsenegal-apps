@@ -104,7 +104,8 @@ private fun FatawaCategoryList(
         when {
             categories == null && uiState.error != null -> ErrorView(error = uiState.error, onRetry = viewModel::loadCategories)
             categories == null -> FatawaTopicGrid { items(6, key = { "shimmer-$it" }) { ShimmerTopicGridItem() } }
-            categories.isEmpty() -> ErrorView(message = Res.string.fatawa_empty, icon = Icons.Outlined.Forum)
+            categories.isEmpty() ->
+                ErrorView(message = Res.string.fatawa_empty, icon = Icons.Outlined.Forum, onRetry = viewModel::loadCategories)
             else ->
                 FatawaTopicGrid {
                     items(categories, key = { it.id ?: 0 }) { category ->
