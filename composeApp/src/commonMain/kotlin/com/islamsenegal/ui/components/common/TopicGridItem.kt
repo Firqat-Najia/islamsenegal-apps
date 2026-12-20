@@ -7,9 +7,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -22,43 +22,46 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.islamsenegal.shared.Res
-import com.islamsenegal.shared.tracks_count
 import com.islamsenegal.ui.app.AppTheme
-import com.islamsenegal.ui.util.localizedNumber
-import org.jetbrains.compose.resources.pluralStringResource
+import com.islamsenegal.ui.components.shimmer.ShimmerEffect
+
+private val TopicTileHeight = 148.dp
+private val TopicTileShape = RoundedCornerShape(16.dp)
 
 // Category and tag tile: one outlined icon per topic instead of the backend's mixed cover images.
 @Composable
 fun TopicGridItem(
     title: String,
     icon: ImageVector,
-    trackCount: Int?,
+    countLabel: String?,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    selected: Boolean = false,
+    selected: Boolean? = null,
 ) {
     val extended = AppTheme.extendedColors
+    val titleStyle = MaterialTheme.typography.bodyMedium
+    val titleHeight = with(LocalDensity.current) { (titleStyle.lineHeight * 2).toDp() }
 
     Column(
         modifier =
             modifier
                 .fillMaxWidth()
-                .aspectRatio(1.1f)
-                .clip(RoundedCornerShape(16.dp))
+                .heightIn(min = TopicTileHeight)
+                .clip(TopicTileShape)
                 .background(extended.cardBackground)
-                .then(if (selected) Modifier.border(2.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(16.dp)) else Modifier)
-                .semantics { this.selected = selected }
-                .clickable(onClick = onClick)
+                .then(if (selected == true) Modifier.border(2.dp, MaterialTheme.colorScheme.primary, TopicTileShape) else Modifier)
+                .then(if (selected != null) Modifier.semantics { this.selected = selected } else Modifier)
+                .clickable(role = Role.Button, onClick = onClick)
                 .padding(12.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
+        verticalArrangement = Arrangement.Top,
     ) {
         Box(
             modifier =
@@ -76,24 +79,36 @@ fun TopicGridItem(
             )
         }
         Spacer(Modifier.height(10.dp))
-        Text(
-            text = title,
-            style = MaterialTheme.typography.bodySmall,
-            fontWeight = FontWeight.Bold,
-            textAlign = TextAlign.Center,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-            color = MaterialTheme.colorScheme.onSurface,
-        )
-        trackCount?.let { count ->
-            if (count > 0) {
-                Spacer(Modifier.height(2.dp))
-                Text(
-                    text = pluralStringResource(Res.plurals.tracks_count, count, localizedNumber(count)),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = extended.textSecondary,
-                )
-            }
+        Box(Modifier.fillMaxWidth().heightIn(min = titleHeight), contentAlignment = Alignment.Center) {
+            Text(
+                text = title,
+                style = titleStyle,
+                fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
         }
+        if (countLabel != null) {
+            Spacer(Modifier.height(2.dp))
+            Text(
+                text = countLabel,
+                style = MaterialTheme.typography.labelMedium,
+                color = extended.textSecondary,
+                textAlign = TextAlign.Center,
+            )
+        }
+    }
+}
+
+@Composable
+fun ShimmerTopicGridItem() {
+    ShimmerEffect { brush ->
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .height(TopicTileHeight)
+                .clip(TopicTileShape)
+                .background(brush),
+        )
     }
 }

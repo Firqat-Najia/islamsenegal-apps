@@ -57,6 +57,7 @@
     <string name="discover_reciters">Discover reciters</string>
     <string name="quran_choose">Choose a reciter to see their tracks</string>
     <string name="fatawa_choose">Choose a category to see its fatawa</string>
+    <string name="fatawa_empty">No audio fatawa yet</string>
     <string name="download">Download</string>
     <string name="downloading">Downloading…</string>
     <string name="available_offline">Available offline</string>
@@ -112,8 +113,7 @@
     <string name="content_audio">Audio</string>
     <string name="content_written">Written</string>
     <string name="content_with_count">%1$s · %2$s</string>
-    <string name="written_subtitle">Questions and answers by theme</string>
-    <string name="written_themes">Themes</string>
+    <string name="fatawa_themes">Themes</string>
     <string name="written_recent">Recent questions</string>
     <string name="written_all">All</string>
     <string name="written_question">Question</string>
