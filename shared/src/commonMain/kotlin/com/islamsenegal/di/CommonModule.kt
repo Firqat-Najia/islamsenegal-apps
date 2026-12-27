@@ -2,6 +2,7 @@ package com.islamsenegal.di
 
 import co.touchlab.kermit.Logger
 import com.islamsenegal.data.download.AudioDownloadManager
+import com.islamsenegal.data.local.BrowsingCache
 import com.islamsenegal.data.local.DatabaseDriverFactory
 import com.islamsenegal.data.remote.IslamSenegalApi
 import com.islamsenegal.data.remote.createPlatformHttpClient
@@ -41,8 +42,9 @@ val commonModule =
         single { TrackShareFormatter(get()) }
         single { WebTrackResolver(get()) }
         single { AudioQualitySettings(get()) }
-        single { TrackRepository(get()) }
-        single { PlaylistRepository(get()) }
+        single { BrowsingCache(get()) }
+        single { TrackRepository(get(), get()) }
+        single { PlaylistRepository(get(), get()) }
         single { PostRepository(get()) }
         single { FavoriteRepository(get()) }
         single { WrittenFatwaRepository(get()) }

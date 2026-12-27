@@ -143,6 +143,16 @@ class PlaylistDetailViewModelTest {
             assertEquals(1, player.currentIndex.value)
         }
 
+    @Test
+    fun offlinePlaybackSkipsUndownloadedTracksAndKeepsTheSelectedTrack() =
+        runTest {
+            val viewModel = viewModel { playlist }
+            runCurrent()
+            viewModel.playFrom(1, downloadedIds = setOf(2))
+            assertEquals(listOf(2), player.queue.value.map { it.id })
+            assertEquals(0, player.currentIndex.value)
+        }
+
     private fun viewModel(
         fromQuran: Boolean = false,
         fetch: suspend (Int) -> PlayablePlaylist,

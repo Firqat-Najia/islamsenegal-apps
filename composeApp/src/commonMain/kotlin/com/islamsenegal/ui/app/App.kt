@@ -225,6 +225,7 @@ private fun AppContent() {
                         composable(Screen.PlaylistLibrary.route) {
                             PlaylistLibraryScreen(
                                 onBack = { navController.popBackStack() },
+                                onDownloadsClick = { navController.navigate(Screen.Downloads.route) },
                                 onPlaylistClick = { navController.navigate(Screen.PlaylistDetail.createRoute(it)) },
                             )
                         }
@@ -245,6 +246,7 @@ private fun AppContent() {
                             val viewModel: PlaylistDetailViewModel = koinViewModel { parametersOf(id, fromQuran) }
                             PlaylistDetailScreen(
                                 playlistId = id,
+                                onDownloadsClick = { navController.navigate(Screen.Downloads.route) },
                                 onBack = { navController.popBackStack() },
                                 viewModel = viewModel,
                             )

@@ -3,6 +3,7 @@ package com.islamsenegal.data.repository
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.PagingData
+import com.islamsenegal.data.local.BrowsingCache
 import com.islamsenegal.data.models.AudioTrack
 import com.islamsenegal.data.paging.FatawaDetailsPagingSource
 import com.islamsenegal.data.paging.SearchPagingSource
@@ -12,6 +13,7 @@ import kotlinx.coroutines.flow.Flow
 
 class TrackRepository(
     private val api: IslamSenegalApi,
+    private val cache: BrowsingCache? = null,
 ) {
     companion object {
         private const val PAGE_SIZE = 20
@@ -25,8 +27,10 @@ class TrackRepository(
                     prefetchDistance = PAGE_SIZE / 2,
                     enablePlaceholders = false,
                 ),
-            pagingSourceFactory = { TrackPagingSource(api) },
+            pagingSourceFactory = { TrackPagingSource(api, cache) },
         ).flow
+
+    suspend fun savedLatestTracks(): List<AudioTrack> = cache?.latestTracks().orEmpty()
 
     fun searchTracks(
         query: String,

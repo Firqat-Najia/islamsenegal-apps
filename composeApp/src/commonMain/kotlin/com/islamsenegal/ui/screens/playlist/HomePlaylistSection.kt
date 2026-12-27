@@ -22,7 +22,6 @@ import androidx.lifecycle.viewModelScope
 import androidx.paging.LoadState
 import androidx.paging.cachedIn
 import app.cash.paging.compose.LazyPagingItems
-import app.cash.paging.compose.itemKey
 import com.islamsenegal.data.models.PlaylistSummary
 import com.islamsenegal.data.repository.PlaylistRepository
 import com.islamsenegal.shared.Res
@@ -30,17 +29,27 @@ import com.islamsenegal.shared.playlist_label
 import com.islamsenegal.shared.playlist_view_all
 import com.islamsenegal.shared.retry_text
 import com.islamsenegal.ui.components.shimmer.ShimmerGridItem
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.onStart
 import org.jetbrains.compose.resources.stringResource
 
 class HomePlaylistsViewModel(
     repository: PlaylistRepository,
 ) : ViewModel() {
-    val promotions = repository.getPromotedPlaylists().cachedIn(viewModelScope)
+    private val saved = MutableStateFlow<List<PlaylistSummary>>(emptyList())
+    val savedPromotions = saved.asStateFlow()
+    val promotions =
+        repository
+            .getPromotedPlaylists()
+            .onStart { saved.value = repository.savedPromotions() }
+            .cachedIn(viewModelScope)
 }
 
 @Composable
 internal fun HomePlaylistSection(
     promotions: LazyPagingItems<PlaylistSummary>,
+    saved: List<PlaylistSummary>,
     onLibraryClick: () -> Unit,
     onPlaylistClick: (Int) -> Unit,
 ) {
@@ -61,7 +70,9 @@ internal fun HomePlaylistSection(
                 Text(stringResource(Res.string.playlist_view_all))
             }
         }
-        if (promotions.loadState.refresh is LoadState.Loading && promotions.itemCount == 0) {
+        val fallback = saved.takeIf { promotions.itemCount == 0 && promotions.loadState.refresh !is LoadState.NotLoading }
+        val count = fallback?.size ?: promotions.itemCount
+        if (promotions.loadState.refresh is LoadState.Loading && count == 0) {
             LazyRow(
                 contentPadding = PaddingValues(horizontal = 16.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -69,13 +80,13 @@ internal fun HomePlaylistSection(
             ) {
                 items(2) { ShimmerGridItem(Modifier.width(176.dp).height(196.dp)) }
             }
-        } else if (promotions.itemCount > 0) {
+        } else if (count > 0) {
             LazyRow(
                 contentPadding = PaddingValues(horizontal = 16.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                items(promotions.itemCount, key = promotions.itemKey { it.id }) { index ->
-                    promotions[index]?.let { playlist ->
+                items(count, key = { index -> fallback?.get(index)?.id ?: promotions.peek(index)?.id ?: index }) { index ->
+                    (fallback?.get(index) ?: promotions[index])?.let { playlist ->
                         PlaylistCard(
                             playlist = playlist,
                             onClick = { onPlaylistClick(playlist.id) },

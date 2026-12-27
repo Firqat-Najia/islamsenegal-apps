@@ -19,11 +19,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -39,6 +37,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.paging.LoadState
 import app.cash.paging.compose.LazyPagingItems
 import app.cash.paging.compose.collectAsLazyPagingItems
 import coil3.compose.AsyncImage
@@ -49,16 +48,21 @@ import com.islamsenegal.data.repository.FavoriteRepository
 import com.islamsenegal.history.listeningHistoryEntry
 import com.islamsenegal.player.AudioPlayerController
 import com.islamsenegal.shared.Res
+import com.islamsenegal.shared.available_offline
+import com.islamsenegal.shared.error_network
 import com.islamsenegal.shared.recently_added
 import com.islamsenegal.ui.app.TealDark
 import com.islamsenegal.ui.components.common.ErrorView
 import com.islamsenegal.ui.components.common.LocalRatingController
+import com.islamsenegal.ui.components.common.RefreshContent
 import com.islamsenegal.ui.components.common.TrackListItem
 import com.islamsenegal.ui.components.common.TrackListeningStatus
+import com.islamsenegal.ui.components.common.browsingError
 import com.islamsenegal.ui.components.common.contentWidth
 import com.islamsenegal.ui.components.common.photoTextScrim
 import com.islamsenegal.ui.components.shimmer.ShimmerHeaderItem
 import com.islamsenegal.ui.components.shimmer.ShimmerTrackItem
+import com.islamsenegal.ui.util.errorMessageRes
 import com.islamsenegal.ui.util.localizedDigits
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
@@ -67,11 +71,12 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PostListScreen(
     playlistSection: @Composable () -> Unit,
     onRefreshPlaylists: () -> Unit,
+    promotionsError: Throwable?,
+    onDownloadsClick: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: PostListViewModel = koinViewModel(),
     playerController: AudioPlayerController = koinInject(),
@@ -90,32 +95,45 @@ fun PostListScreen(
     val scope = rememberCoroutineScope()
 
     val loadState = pagingItems.loadState
-    val isRefreshing = loadState.refresh is androidx.paging.LoadState.Loading && pagingItems.itemCount > 0
+    val saved by viewModel.savedTracks.collectAsState()
+    val fallback = saved.takeIf { pagingItems.itemCount == 0 && loadState.refresh !is LoadState.NotLoading }
+    val tracks = fallback ?: pagingItems.itemSnapshotList.items
+    val isRefreshing = loadState.refresh is LoadState.Loading && tracks.isNotEmpty()
+    val trackError = (loadState.refresh as? LoadState.Error)?.error ?: (loadState.append as? LoadState.Error)?.error
+    val retry = {
+        if (trackError != null) pagingItems.retry()
+        if (promotionsError != null) onRefreshPlaylists()
+    }
+    val error = browsingError(trackError ?: promotionsError, isRefreshing, retry)
+    val offline = errorMessageRes(error) == Res.string.error_network
+    val offlineIds = downloadedIds.takeIf { offline }
 
-    PullToRefreshBox(
+    RefreshContent(
         isRefreshing = isRefreshing,
+        error = error.takeIf { tracks.isNotEmpty() || loadState.refresh !is LoadState.Error },
+        onRetry = retry,
         onRefresh = {
             pagingItems.refresh()
             onRefreshPlaylists()
         },
-        modifier = modifier.fillMaxSize(),
+        modifier = modifier.fillMaxSize().contentWidth(),
     ) {
         when {
-            loadState.refresh is androidx.paging.LoadState.Loading && pagingItems.itemCount == 0 -> {
-                LazyColumn(modifier = Modifier.fillMaxSize().contentWidth()) {
+            loadState.refresh is LoadState.Loading && tracks.isEmpty() -> {
+                LazyColumn(modifier = Modifier.fillMaxSize()) {
                     item { ShimmerHeaderItem() }
                     item(key = "playlist") { playlistSection() }
                     items(6) { ShimmerTrackItem() }
                 }
             }
 
-            loadState.refresh is androidx.paging.LoadState.Error && pagingItems.itemCount == 0 -> {
-                val error = (loadState.refresh as androidx.paging.LoadState.Error).error
-                Column(modifier = Modifier.fillMaxSize().contentWidth()) {
+            loadState.refresh is LoadState.Error && tracks.isEmpty() -> {
+                Column(modifier = Modifier.fillMaxSize()) {
                     playlistSection()
                     ErrorView(
                         error = error,
-                        onRetry = { pagingItems.retry() },
+                        onRetry = retry,
+                        onDownloadsClick = onDownloadsClick.takeIf { offline },
                     )
                 }
             }
@@ -123,22 +141,19 @@ fun PostListScreen(
             else -> {
                 LazyColumn(
                     state = listState,
-                    modifier = Modifier.fillMaxSize().contentWidth(),
+                    modifier = Modifier.fillMaxSize(),
                 ) {
                     // Featured header card
-                    if (pagingItems.itemCount > 0) {
+                    if (tracks.isNotEmpty()) {
                         item(key = "header") {
-                            val firstTrack = pagingItems[0]
+                            val firstTrack = fallback?.first() ?: pagingItems[0]
                             firstTrack?.let {
                                 FeaturedHeaderItem(
                                     track = it,
                                     index = 1,
-                                    onClick = {
-                                        val allTracks =
-                                            (0 until pagingItems.itemCount)
-                                                .mapNotNull { i -> pagingItems[i] }
-                                        viewModel.onTrackClicked(it, allTracks, 0)
-                                    },
+                                    offline = offline,
+                                    downloaded = it.id in downloadedIds,
+                                    onClick = { viewModel.onTrackClicked(tracks, it, offlineIds) },
                                 )
                             }
                         }
@@ -147,7 +162,7 @@ fun PostListScreen(
                     item(key = "playlist") { playlistSection() }
 
                     // Section title
-                    if (pagingItems.itemCount > 1) {
+                    if (tracks.size > 1) {
                         item(key = "section_title") {
                             Text(
                                 text = stringResource(Res.string.recently_added),
@@ -160,13 +175,12 @@ fun PostListScreen(
                     }
 
                     // Track items
-                    val startIndex = if (pagingItems.itemCount > 0) 1 else 0
                     items(
-                        count = (pagingItems.itemCount - startIndex).coerceAtLeast(0),
+                        count = (tracks.size - 1).coerceAtLeast(0),
                         key = { index -> index },
                     ) { index ->
-                        val actualIndex = index + startIndex
-                        val track = pagingItems[actualIndex]
+                        val actualIndex = index + 1
+                        val track = fallback?.get(actualIndex) ?: pagingItems[actualIndex]
                         track?.let {
                             val trackId = it.id ?: 0
                             val dlState =
@@ -178,14 +192,10 @@ fun PostListScreen(
                                     }
                             TrackListItem(
                                 track = it,
+                                offline = offline,
                                 isCurrentlyPlaying = currentTrackId == it.id,
                                 isPlaying = isPlaying && currentTrackId == it.id,
-                                onClick = {
-                                    val allTracks =
-                                        (0 until pagingItems.itemCount)
-                                            .mapNotNull { i -> pagingItems[i] }
-                                    viewModel.onTrackClicked(it, allTracks, actualIndex)
-                                },
+                                onClick = { viewModel.onTrackClicked(tracks, it, offlineIds) },
                                 isFavorite = trackId in favoriteIds,
                                 onFavoriteClick = {
                                     val isAdding = trackId !in favoriteIds
@@ -206,7 +216,7 @@ fun PostListScreen(
                     }
 
                     // Loading more indicator
-                    if (loadState.append is androidx.paging.LoadState.Loading) {
+                    if (loadState.append is LoadState.Loading) {
                         items(3) { ShimmerTrackItem() }
                     }
                 }
@@ -219,6 +229,8 @@ fun PostListScreen(
 private fun FeaturedHeaderItem(
     track: AudioTrack,
     index: Int,
+    offline: Boolean,
+    downloaded: Boolean,
     onClick: () -> Unit,
 ) {
     Box(
@@ -228,7 +240,7 @@ private fun FeaturedHeaderItem(
                 .height(240.dp)
                 .padding(horizontal = 16.dp, vertical = 8.dp)
                 .clip(RoundedCornerShape(24.dp))
-                .clickable(onClick = onClick),
+                .clickable(enabled = !offline || downloaded, onClick = onClick),
     ) {
         // Background image
         AsyncImage(
@@ -306,7 +318,7 @@ private fun FeaturedHeaderItem(
 
                 Spacer(Modifier.width(12.dp))
 
-                // Play button - larger and more prominent
+                if (offline && !downloaded) return@Row
                 Box(
                     modifier =
                         Modifier
@@ -317,7 +329,7 @@ private fun FeaturedHeaderItem(
                 ) {
                     Icon(
                         imageVector = Icons.Default.PlayArrow,
-                        contentDescription = null,
+                        contentDescription = if (downloaded) stringResource(Res.string.available_offline) else null,
                         tint = MaterialTheme.colorScheme.onSecondary,
                         modifier = Modifier.size(24.dp),
                     )

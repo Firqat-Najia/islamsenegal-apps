@@ -133,4 +133,5 @@
         <item quantity="many">%1$s de preguntas</item>
         <item quantity="other">%1$s preguntas</item>
     </plurals>
+    <string name="offline">Sin conexión</string>
 </resources>

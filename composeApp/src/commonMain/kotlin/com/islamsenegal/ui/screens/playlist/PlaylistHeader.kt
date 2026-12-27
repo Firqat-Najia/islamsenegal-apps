@@ -79,6 +79,7 @@ internal fun PlaylistHeader(
     continuation: AudioTrack?,
     onFavorite: () -> Unit,
     onShare: () -> Unit,
+    canListen: Boolean = true,
 ) {
     val background = MaterialTheme.colorScheme.background
     Box {
@@ -141,6 +142,7 @@ internal fun PlaylistHeader(
             ) {
                 Button(
                     onClick = onListen,
+                    enabled = canListen,
                     modifier = Modifier.weight(1f, fill = false).widthIn(min = 160.dp).heightIn(min = 52.dp),
                     contentPadding = ButtonDefaults.ButtonWithIconContentPadding,
                 ) {

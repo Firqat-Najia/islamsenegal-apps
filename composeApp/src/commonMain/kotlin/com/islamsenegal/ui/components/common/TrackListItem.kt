@@ -67,6 +67,7 @@ fun TrackListItem(
     downloadState: DownloadState = DownloadState.Idle,
     onDownloadClick: () -> Unit = {},
     onDeleteDownloadClick: () -> Unit = {},
+    offline: Boolean = false,
 ) {
     val extended = AppTheme.extendedColors
 
@@ -77,7 +78,7 @@ fun TrackListItem(
                 .padding(horizontal = 16.dp, vertical = 5.dp)
                 .clip(RoundedCornerShape(16.dp))
                 .background(MaterialTheme.colorScheme.surface)
-                .clickable(onClick = onClick)
+                .clickable(enabled = !offline || downloadState is DownloadState.Completed, onClick = onClick)
                 .padding(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -174,11 +175,15 @@ fun TrackListItem(
         }
 
         // Download button
-        DownloadButton(
-            downloadState = downloadState,
-            onDownloadClick = onDownloadClick,
-            onDeleteClick = onDeleteDownloadClick,
-        )
+        if (offline && downloadState !is DownloadState.Completed) {
+            Spacer(Modifier.size(36.dp))
+        } else {
+            DownloadButton(
+                downloadState = downloadState,
+                onDownloadClick = onDownloadClick,
+                onDeleteClick = onDeleteDownloadClick,
+            )
+        }
     }
 }
 

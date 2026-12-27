@@ -143,4 +143,5 @@
         <item quantity="many">%1$s سؤالًا</item>
         <item quantity="other">%1$s سؤال</item>
     </plurals>
+    <string name="offline">غير متصل بالإنترنت</string>
 </resources>
