@@ -32,6 +32,7 @@ import com.islamsenegal.platform.ShareHandler
 import com.islamsenegal.player.AudioPlayerController
 import com.islamsenegal.player.PlayerState
 import com.islamsenegal.shared.Res
+import com.islamsenegal.shared.error_network
 import com.islamsenegal.shared.playlist_label
 import com.islamsenegal.ui.app.appBackgroundGradient
 import com.islamsenegal.ui.components.common.ContentMaxWidth
@@ -39,6 +40,8 @@ import com.islamsenegal.ui.components.common.ErrorView
 import com.islamsenegal.ui.components.common.LocalRatingController
 import com.islamsenegal.ui.components.common.RefreshContent
 import com.islamsenegal.ui.components.common.TrackListItem
+import com.islamsenegal.ui.components.common.browsingError
+import com.islamsenegal.ui.util.errorMessageRes
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.launch
@@ -48,6 +51,7 @@ import org.koin.compose.koinInject
 @Composable
 internal fun PlaylistDetailScreen(
     playlistId: Int,
+    onDownloadsClick: () -> Unit,
     onBack: () -> Unit,
     viewModel: PlaylistDetailViewModel,
 ) {
@@ -66,6 +70,7 @@ internal fun PlaylistDetailScreen(
     ) { padding ->
         PlaylistDetailContent(
             playlistId = playlistId,
+            onDownloadsClick = onDownloadsClick,
             viewModel = viewModel,
             listState = listState,
             modifier = Modifier.fillMaxSize().background(appBackgroundGradient()).padding(padding),
@@ -78,6 +83,7 @@ internal fun PlaylistDetailScreen(
 internal fun PlaylistDetailContent(
     playlistId: Int,
     viewModel: PlaylistDetailViewModel,
+    onDownloadsClick: () -> Unit,
     modifier: Modifier = Modifier,
     listState: LazyListState = rememberLazyListState(),
     player: AudioPlayerController = koinInject(),
@@ -98,15 +104,29 @@ internal fun PlaylistDetailContent(
     val history = LocalListeningHistory.current
     val rating = LocalRatingController.current
     val scope = rememberCoroutineScope()
+    val failure =
+        when (val current = state) {
+            is PlaylistDetailState.Failed -> current.error
+            is PlaylistDetailState.Loaded -> current.refreshError
+            PlaylistDetailState.Loading -> null
+        }
+    val error = browsingError(failure, (state as? PlaylistDetailState.Loaded)?.isRefreshing == true, viewModel::load)
+    val offline = errorMessageRes(error) == Res.string.error_network
+    val offlineIds = downloadedIds.takeIf { offline }
 
     Box(modifier, contentAlignment = Alignment.Center) {
         when (val current = state) {
             PlaylistDetailState.Loading -> CircularProgressIndicator()
-            is PlaylistDetailState.Failed -> ErrorView(error = current.error, onRetry = viewModel::load)
+            is PlaylistDetailState.Failed ->
+                ErrorView(
+                    error = current.error,
+                    onRetry = viewModel::load,
+                    onDownloadsClick = onDownloadsClick.takeIf { offline },
+                )
             is PlaylistDetailState.Loaded -> {
                 RefreshContent(
                     isRefreshing = current.isRefreshing,
-                    error = current.refreshError,
+                    error = error,
                     onRefresh = viewModel::load,
                     onRetry = viewModel::load,
                     modifier = Modifier.widthIn(max = ContentMaxWidth).fillMaxSize(),
@@ -114,32 +134,44 @@ internal fun PlaylistDetailContent(
                     LazyColumn(Modifier.fillMaxSize(), state = listState) {
                         item(key = "header") {
                             val tracks = current.detail.tracks
+                            val playable =
+                                remember(tracks, offlineIds) {
+                                    offlineIds?.let { ids -> tracks.filter { it.id in ids } } ?: tracks
+                                }
                             val continuation by remember(tracks, history) {
                                 derivedStateOf(structuralEqualityPolicy()) { playlistContinuationIndex(tracks, history.value) }
                             }
                             val playlistQueue =
-                                remember(tracks, queue) {
+                                remember(playable, queue) {
                                     // Tracks added to the end of the queue don't change the active playlist.
-                                    queue.size >= tracks.size && tracks.indices.all { tracks[it].id == queue[it].id }
+                                    queue.size >= playable.size && playable.indices.all { playable[it].id == queue[it].id }
                                 }
                             val canResume = playerState == PlayerState.READY || playerState == PlayerState.LOADING
                             val activeTrack =
-                                tracks.getOrNull(currentIndex)?.takeIf {
+                                playable.getOrNull(currentIndex)?.takeIf {
                                     playlistQueue && it.id == currentTrack?.id && (isPlaying || canResume)
                                 }
                             val isPlaylistPlaying = activeTrack != null && isPlaying
+                            val start =
+                                if (offline) {
+                                    continuation?.takeIf { tracks[it].id in downloadedIds }
+                                        ?: tracks.indexOfFirst { it.id in downloadedIds }.takeIf { it >= 0 }
+                                } else {
+                                    continuation ?: 0
+                                }
                             PlaylistHeader(
                                 playlist = current.detail,
+                                canListen = isPlaylistPlaying || start != null,
                                 isFavorite = isFavoritePlaylist,
                                 onListen = {
                                     when {
                                         isPlaylistPlaying -> player.pause()
-                                        activeTrack != null -> player.play()
-                                        else -> viewModel.playFrom(continuation ?: 0)
+                                        activeTrack != null && (!offline || activeTrack.id in downloadedIds) -> player.play()
+                                        start != null -> viewModel.playFrom(start, offlineIds)
                                     }
                                 },
                                 isPlaying = isPlaylistPlaying,
-                                continuation = activeTrack ?: continuation?.let { tracks[it] },
+                                continuation = activeTrack ?: start?.takeIf { it == continuation }?.let { tracks[it] },
                                 onFavorite = {
                                     val detail = current.detail
                                     scope.launch(
@@ -159,9 +191,10 @@ internal fun PlaylistDetailContent(
                             val isFavorite = track.id in favoriteIds
                             TrackListItem(
                                 track = track,
+                                offline = offline,
                                 isCurrentlyPlaying = isCurrent,
                                 isPlaying = isPlaying && isCurrent,
-                                onClick = { viewModel.playFrom(index) },
+                                onClick = { viewModel.playFrom(index, offlineIds) },
                                 isFavorite = isFavorite,
                                 onFavoriteClick = {
                                     scope.launch(Dispatchers.IO) { favorites.toggleFavorite(track) }

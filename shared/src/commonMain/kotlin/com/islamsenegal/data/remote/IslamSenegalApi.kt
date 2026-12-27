@@ -65,6 +65,7 @@ open class IslamSenegalApi(
     open suspend fun fetchLatestTracks(page: Int): PaginatedResponse<AudioTrack> {
         val response: HttpResponse =
             client.get("${baseUrl}track/latest") {
+                expectSuccess = true
                 parameter("page", page)
             }
         return paginatedResponse(response, page)

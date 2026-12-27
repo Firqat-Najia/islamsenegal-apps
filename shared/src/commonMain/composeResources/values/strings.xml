@@ -147,4 +147,5 @@
         <item quantity="many">%1$s de questions</item>
         <item quantity="other">%1$s questions</item>
     </plurals>
+    <string name="offline">Hors connexion</string>
 </resources>

@@ -130,4 +130,5 @@
         <item quantity="one">%1$s question</item>
         <item quantity="other">%1$s questions</item>
     </plurals>
+    <string name="offline">Offline</string>
 </resources>

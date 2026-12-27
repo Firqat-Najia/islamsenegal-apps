@@ -59,6 +59,7 @@ import org.koin.core.parameter.parametersOf
 
 @Composable
 internal fun PlaylistLibraryScreen(
+    onDownloadsClick: () -> Unit,
     onBack: () -> Unit,
     onPlaylistClick: (Int) -> Unit,
     viewModel: PlaylistLibraryViewModel = koinViewModel(),
@@ -82,7 +83,7 @@ internal fun PlaylistLibraryScreen(
             list = { listModifier, onItemClick -> PlaylistLibraryList(viewModel, onItemClick, listModifier, selectedId) },
             detail = { id ->
                 val detail: PlaylistDetailViewModel = koinViewModel(key = "playlist-$id") { parametersOf(id) }
-                PlaylistDetailContent(id, detail, Modifier.fillMaxSize())
+                PlaylistDetailContent(id, detail, onDownloadsClick, Modifier.fillMaxSize())
             },
         )
     }
