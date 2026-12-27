@@ -1,5 +1,18 @@
 # Changelog
 
+## [2.16.0](https://github.com/Firqat-Najia/islamsenegal-apps/compare/mobile-v2.15.0...mobile-v2.16.0) (2026-12-27)
+
+
+### Features
+
+* **mobile:** show saved Home and playlists offline ([#58](https://github.com/Firqat-Najia/islamsenegal-apps/issues/58)) ([6538ad7](https://github.com/Firqat-Najia/islamsenegal-apps/commit/6538ad710dd82e7b1f572ad2fa540d6f13d8805e))
+
+
+### Bug Fixes
+
+* **mobile:** show remaining time on the featured track and simplify completion ([#59](https://github.com/Firqat-Najia/islamsenegal-apps/issues/59)) ([d39842b](https://github.com/Firqat-Najia/islamsenegal-apps/commit/d39842b8598455b0014c4b13ebdead7d5a726ab8))
+* **mobile:** unify audio and written fatawa grids ([#55](https://github.com/Firqat-Najia/islamsenegal-apps/issues/55)) ([061d3d7](https://github.com/Firqat-Najia/islamsenegal-apps/commit/061d3d74e62d2ba40b52b51c085c40cf59ebe1da))
+
 ## [2.15.0](https://github.com/Firqat-Najia/islamsenegal-apps/compare/mobile-v2.14.1...mobile-v2.15.0) (2026-12-15)
 
 
