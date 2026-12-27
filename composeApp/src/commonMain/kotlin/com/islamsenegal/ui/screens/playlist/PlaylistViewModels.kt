@@ -77,7 +77,7 @@ class PlaylistDetailViewModel(
                     previous ?: playlistRepository.savedPlaylist(playlistId)?.let {
                         PlaylistDetailState.Loaded(it, isRefreshing = true)
                     }
-                if (visible != null) _state.value = visible
+                if (previous == null && visible != null) _state.value = visible
                 _state.value =
                     try {
                         PlaylistDetailState.Loaded(playlistRepository.getPlayablePlaylist(playlistId))

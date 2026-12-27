@@ -32,7 +32,8 @@ import com.islamsenegal.shared.offline
 import com.islamsenegal.shared.retry_text
 import com.islamsenegal.ui.util.errorMessageRes
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.collectLatest
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -118,18 +119,23 @@ internal fun browsingError(
     val retry by rememberUpdatedState(onRetry)
     LaunchedEffect(lifecycle) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
-            var waitMs = 5_000L
-            while (true) {
-                snapshotFlow { offline }.first { it }
-                delay(waitMs)
-                if (offline && failed) {
-                    retry()
-                    waitMs = (waitMs * 2).coerceAtMost(60_000L)
-                } else {
-                    waitMs = 5_000L
-                }
-            }
+            retryWhileOffline(snapshotFlow { offline }) { if (failed) retry() }
         }
     }
     return visible
+}
+
+internal suspend fun retryWhileOffline(
+    offline: Flow<Boolean>,
+    retry: () -> Unit,
+) {
+    offline.collectLatest { disconnected ->
+        if (!disconnected) return@collectLatest
+        var waitMs = 5_000L
+        while (true) {
+            delay(waitMs)
+            retry()
+            waitMs = (waitMs * 2).coerceAtMost(60_000L)
+        }
+    }
 }

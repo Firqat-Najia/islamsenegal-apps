@@ -5,19 +5,12 @@ import com.islamsenegal.data.models.Author
 import com.islamsenegal.data.models.PlayablePlaylist
 import com.islamsenegal.data.remote.IslamSenegalApi
 import com.islamsenegal.data.repository.PlaylistRepository
-import com.islamsenegal.player.AudioPlayerController
-import com.islamsenegal.player.PlaybackObservation
-import com.islamsenegal.player.PlayerError
-import com.islamsenegal.player.PlayerState
-import com.islamsenegal.player.PlayerTrack
-import com.islamsenegal.player.RepeatMode
+import com.islamsenegal.ui.screens.FakePlayer
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
@@ -68,8 +61,9 @@ class PlaylistDetailViewModelTest {
         runTest {
             val error = IllegalStateException("Refresh failed")
             val updated = playlist.copy(title = "Updated playlist")
-            val responses = listOf(Result.success(playlist), Result.failure(error), Result.success(updated)).iterator()
-            val viewModel = viewModel { responses.next().getOrThrow() }
+            val retry = CompletableDeferred<PlayablePlaylist>()
+            val responses = listOf(Result.success(playlist), Result.failure(error)).iterator()
+            val viewModel = viewModel { if (responses.hasNext()) responses.next().getOrThrow() else retry.await() }
             runCurrent()
             assertEquals(playlist, assertIs<PlaylistDetailState.Loaded>(viewModel.state.value).detail)
 
@@ -85,7 +79,12 @@ class PlaylistDetailViewModelTest {
             assertSame(error, failedRefresh.refreshError)
 
             viewModel.load()
-            assertNull(assertIs<PlaylistDetailState.Loaded>(viewModel.state.value).refreshError)
+            runCurrent()
+            val retrying = assertIs<PlaylistDetailState.Loaded>(viewModel.state.value)
+            assertEquals(playlist, retrying.detail)
+            assertTrue(retrying.isRefreshing)
+            assertNull(retrying.refreshError)
+            retry.complete(updated)
             runCurrent()
             val retried = assertIs<PlaylistDetailState.Loaded>(viewModel.state.value)
             assertEquals(updated, retried.detail)
@@ -162,60 +161,5 @@ class PlaylistDetailViewModelTest {
                 override suspend fun fetchPlayablePlaylist(id: Int): PlayablePlaylist = fetch(id)
             }
         return PlaylistDetailViewModel(42, PlaylistRepository(api), player, fromQuran)
-    }
-
-    private class FakePlayer : AudioPlayerController {
-        override val playbackEvents = MutableSharedFlow<PlaybackObservation>()
-        override val currentTrack = MutableStateFlow<PlayerTrack?>(null)
-        override val isPlaying = MutableStateFlow(false)
-        override val progressMs = MutableStateFlow(0L)
-        override val durationMs = MutableStateFlow(0L)
-        override val bufferedPositionMs = MutableStateFlow(0L)
-        override val repeatMode = MutableStateFlow(RepeatMode.OFF)
-        override val queue = MutableStateFlow(emptyList<PlayerTrack>())
-        override val currentIndex = MutableStateFlow(-1)
-        override val playerState = MutableStateFlow(PlayerState.IDLE)
-        override val error = MutableStateFlow<PlayerError?>(null)
-        override val playbackSpeed = MutableStateFlow(1f)
-
-        override fun loadQueue(
-            tracks: List<PlayerTrack>,
-            startIndex: Int,
-            playWhenReady: Boolean,
-        ) {
-            queue.value = tracks
-            currentIndex.value = startIndex
-        }
-
-        override fun loadTrack(
-            track: PlayerTrack,
-            playWhenReady: Boolean,
-        ) = Unit
-
-        override fun addToQueue(track: PlayerTrack) = Unit
-
-        override fun play() = Unit
-
-        override fun pause() = Unit
-
-        override fun togglePlayPause() = Unit
-
-        override fun skipToNext() = Unit
-
-        override fun skipToPrevious() = Unit
-
-        override fun seekTo(positionMs: Long) = Unit
-
-        override fun seekBack() = Unit
-
-        override fun seekForward() = Unit
-
-        override fun seekToQueueItem(index: Int) = Unit
-
-        override fun setPlaybackSpeed(speed: Float) = Unit
-
-        override fun setRepeatMode(mode: RepeatMode) = Unit
-
-        override fun release() = Unit
     }
 }
