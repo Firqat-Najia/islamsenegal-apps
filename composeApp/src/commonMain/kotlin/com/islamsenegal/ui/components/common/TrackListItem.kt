@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material3.Icon
@@ -30,6 +29,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
@@ -195,34 +195,39 @@ internal fun TrackListeningStatus(
     trackColor: Color = MaterialTheme.colorScheme.surfaceVariant,
 ) {
     val progress = entry.resumeProgress()
+    val finished = progress == null && entry.isCompleted
+    val finishedLabel = if (finished) stringResource(Res.string.track_finished) else null
     Row(
         modifier = Modifier.padding(top = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(5.dp),
     ) {
-        if (progress != null) {
+        if (progress != null || finished) {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                 LinearProgressIndicator(
-                    progress = { progress.fraction },
-                    modifier = Modifier.width(28.dp).height(3.dp).clearAndSetSemantics {},
+                    progress = { progress?.fraction ?: 1f },
+                    modifier =
+                        Modifier.width(36.dp).height(4.dp).clearAndSetSemantics {
+                            if (finishedLabel != null) stateDescription = finishedLabel
+                        },
                     color = progressColor,
                     trackColor = trackColor,
                     gapSize = 0.dp,
                     drawStopIndicator = {},
                 )
             }
-        } else if (entry.isCompleted) {
-            Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(13.dp), tint = textColor)
         }
-        Text(
-            text =
-                if (progress == null) {
-                    stringResource(if (entry.isCompleted) Res.string.track_finished else Res.string.track_started)
-                } else {
-                    pluralStringResource(Res.plurals.history_minutes_left, progress.minutesLeft, localizedNumber(progress.minutesLeft))
-                },
-            style = MaterialTheme.typography.labelSmall,
-            color = textColor,
-        )
+        if (!finished) {
+            Text(
+                text =
+                    if (progress == null) {
+                        stringResource(Res.string.track_started)
+                    } else {
+                        pluralStringResource(Res.plurals.history_minutes_left, progress.minutesLeft, localizedNumber(progress.minutesLeft))
+                    },
+                style = MaterialTheme.typography.labelSmall,
+                color = textColor,
+            )
+        }
     }
 }
