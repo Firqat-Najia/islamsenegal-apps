@@ -86,6 +86,7 @@ import com.islamsenegal.links.AppLinks
 import com.islamsenegal.links.LinkTarget
 import com.islamsenegal.player.toPlayerTrack
 import com.islamsenegal.shared.Res
+import com.islamsenegal.shared.fatawa_themes
 import com.islamsenegal.shared.search
 import com.islamsenegal.shared.search_no_audio
 import com.islamsenegal.shared.search_no_results
@@ -98,7 +99,6 @@ import com.islamsenegal.shared.written_questions_count
 import com.islamsenegal.shared.written_read_also
 import com.islamsenegal.shared.written_recent
 import com.islamsenegal.shared.written_reference
-import com.islamsenegal.shared.written_themes
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -300,7 +300,7 @@ private fun WrittenFatawaHome(
             if (home.themes.isNotEmpty()) {
                 item {
                     Box(Modifier.padding(top = 4.dp)) {
-                        DesktopHeading(stringResource(Res.string.written_themes), small = true)
+                        DesktopHeading(stringResource(Res.string.fatawa_themes), small = true)
                     }
                 }
                 item("themes") { ThemeGrid(home.themes, navigation) }

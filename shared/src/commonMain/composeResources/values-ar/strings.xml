@@ -58,6 +58,7 @@
     <string name="discover_reciters">اكتشف القرّاء</string>
     <string name="quran_choose">اختر قارئًا لعرض مقاطعه</string>
     <string name="fatawa_choose">اختر تصنيفًا لعرض فتاواه</string>
+    <string name="fatawa_empty">لا توجد فتاوى صوتية حاليًا</string>
     <string name="download">تنزيل</string>
     <string name="downloading">جارٍ التنزيل…</string>
     <string name="available_offline">متاح دون اتصال</string>
@@ -121,8 +122,7 @@
     <string name="content_audio">صوتي</string>
     <string name="content_written">مكتوبة</string>
     <string name="content_with_count">%1$s · %2$s</string>
-    <string name="written_subtitle">أسئلة وأجوبة مصنفة حسب المواضيع</string>
-    <string name="written_themes">المواضيع</string>
+    <string name="fatawa_themes">المواضيع</string>
     <string name="written_recent">أحدث الأسئلة</string>
     <string name="written_all">الكل</string>
     <string name="written_question">السؤال</string>

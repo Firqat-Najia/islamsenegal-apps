@@ -57,6 +57,7 @@
     <string name="discover_reciters">Descubre a los recitadores</string>
     <string name="quran_choose">Elige un recitador para ver sus pistas</string>
     <string name="fatawa_choose">Elige una categoría para ver sus fatwas</string>
+    <string name="fatawa_empty">Todavía no hay fatwas de audio</string>
     <string name="download">Descargar</string>
     <string name="downloading">Descargando…</string>
     <string name="available_offline">Disponible sin conexión</string>
@@ -114,8 +115,7 @@
     <string name="content_audio">Audio</string>
     <string name="content_written">Escritas</string>
     <string name="content_with_count">%1$s · %2$s</string>
-    <string name="written_subtitle">Preguntas y respuestas por temas</string>
-    <string name="written_themes">Temas</string>
+    <string name="fatawa_themes">Temas</string>
     <string name="written_recent">Preguntas recientes</string>
     <string name="written_all">Todas</string>
     <string name="written_question">Pregunta</string>
