@@ -57,11 +57,10 @@ class PlaybackService : MediaSessionService() {
         override fun onConnect(
             session: MediaSession,
             controller: MediaSession.ControllerInfo,
-        ): MediaSession.ConnectionResult {
-            // Trusted: this app, the system (notification, lock screen, Bluetooth, media keys) and
-            // apps the user gave notification access, such as a watch companion.
-            if (!controller.isTrusted) return MediaSession.ConnectionResult.reject()
-            return MediaSession.ConnectionResult
+        ): MediaSession.ConnectionResult =
+            // The service is not exported, so controllers come from this app or through the platform
+            // session, which Android opens to the system and to apps with notification access.
+            MediaSession.ConnectionResult
                 .AcceptedResultBuilder(session)
                 .setAvailableSessionCommands(
                     MediaSession.ConnectionResult.DEFAULT_SESSION_COMMANDS
@@ -76,7 +75,6 @@ class PlaybackService : MediaSessionService() {
                         .removeAll(Player.COMMAND_SET_MEDIA_ITEM, Player.COMMAND_CHANGE_MEDIA_ITEMS)
                         .build(),
                 ).build()
-        }
 
         override fun onCustomCommand(
             session: MediaSession,
