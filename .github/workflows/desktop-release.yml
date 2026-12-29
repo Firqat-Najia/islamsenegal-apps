@@ -266,7 +266,6 @@ jobs:
     env:
       VERSION: ${{ needs.version.outputs.version }}
       APT_SIGNING_KEY_FINGERPRINT: ${{ vars.APT_SIGNING_KEY_FINGERPRINT }}
-      WRANGLER_VERSION: 4.171.0
     steps:
       - uses: actions/checkout@v7
         with:
@@ -299,6 +298,10 @@ jobs:
           gpgconf --kill all
           rm -rf "$GNUPGHOME"
 
+      # The lockfile fixes every package by hash, and no install script runs.
+      - name: Install Wrangler
+        run: npm ci --prefix desktopApp/packaging/downloads --ignore-scripts --no-audit --no-fund
+
       - name: Deploy downloads.islamsenegal.com
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.DOWNLOADS_CLOUDFLARE_API_TOKEN }}
@@ -306,7 +309,7 @@ jobs:
         run: |
           [[ -n $CLOUDFLARE_API_TOKEN && -n $CLOUDFLARE_ACCOUNT_ID ]] ||
             { echo "::error::DOWNLOADS_CLOUDFLARE_API_TOKEN or CLOUDFLARE_ACCOUNT_ID missing (see docs/releases.md)"; exit 1; }
-          npx --yes "wrangler@$WRANGLER_VERSION" deploy \
+          desktopApp/packaging/downloads/node_modules/.bin/wrangler deploy \
             --config desktopApp/packaging/downloads/wrangler.jsonc --assets "$RUNNER_TEMP/stage/site"
       # No live check of the site from here: Bot Fight Mode on the islamsenegal.com zone challenges
       # GitHub runner IPs (403), and the Free plan cannot exempt one hostname. Check it by hand
