@@ -89,6 +89,12 @@ Repository level:
 
 Maintainers keep every value in 1Password. GitHub cannot show a stored secret again.
 
+## Job tokens
+
+A job that runs Gradle or other repository code has a read-only `GITHUB_TOKEN`. It hands its result
+over as a workflow artifact, and a separate job with `contents: write` and no checkout attaches it
+to the release (`attach-android`, `attach-ios`, `publish`) or submits it (`_dependency-graph.yml`).
+
 ## Xcode version
 
 The iOS IPA job and the iOS simulator tests run on the `xcode-27` runner label, not

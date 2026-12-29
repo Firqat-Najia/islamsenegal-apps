@@ -9,23 +9,17 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: mobile-dependency-graph
   cancel-in-progress: true
 
 jobs:
-  submit:
+  graph:
     name: mobile dependency graph
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v7
-
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 17
-
-      - uses: gradle/actions/dependency-submission@v4
+    permissions:
+      contents: write
+    uses: ./.github/workflows/_dependency-graph.yml
+    with:
+      correlator: mobile_dependency_graph-submit
