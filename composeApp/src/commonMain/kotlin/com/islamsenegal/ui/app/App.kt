@@ -67,7 +67,6 @@ import com.islamsenegal.ui.screens.writtenfatawa.WrittenFatwaScreen
 import com.islamsenegal.ui.screens.writtenfatawa.WrittenFatwaThemeScreen
 import com.islamsenegal.ui.screens.writtenfatawa.WrittenFatwaThemeViewModel
 import com.islamsenegal.ui.screens.writtenfatawa.WrittenFatwaViewModel
-import com.islamsenegal.ui.screens.youtube.YouTubeScreen
 import kotlinx.coroutines.flow.collectLatest
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
@@ -353,20 +352,6 @@ private fun AppContent() {
 
                         composable(Screen.About.route) {
                             AboutScreen(
-                                onBack = { navController.popBackStack() },
-                            )
-                        }
-
-                        composable(
-                            route = Screen.YouTube.route,
-                            arguments =
-                                listOf(
-                                    navArgument("videoId") { type = NavType.StringType },
-                                ),
-                        ) { backStackEntry ->
-                            val videoId = backStackEntry.arguments?.read { getStringOrNull("videoId") } ?: ""
-                            YouTubeScreen(
-                                videoId = videoId,
                                 onBack = { navController.popBackStack() },
                             )
                         }
