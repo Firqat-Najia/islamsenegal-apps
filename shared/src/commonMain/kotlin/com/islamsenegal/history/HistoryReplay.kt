@@ -25,7 +25,7 @@ class HistoryReplay(
     suspend fun play(trackId: Int): HistoryReplayError? {
         val track =
             try {
-                getDownload(trackId)?.takeIf { fileExists(it.audioUrl) } ?: fetchTrack(trackId)
+                getDownload(trackId)?.takeIf { it.localFilePath?.let(fileExists) == true } ?: fetchTrack(trackId)
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: ResponseException) {

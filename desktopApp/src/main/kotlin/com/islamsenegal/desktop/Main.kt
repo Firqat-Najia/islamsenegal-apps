@@ -69,6 +69,7 @@ import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
 import coil3.compose.AsyncImage
 import com.islamsenegal.data.models.PlayablePlaylist
+import com.islamsenegal.data.models.webAddress
 import com.islamsenegal.data.remote.IslamSenegalApi
 import com.islamsenegal.data.remote.createPlatformHttpClient
 import com.islamsenegal.desktop.player.DesktopAudioPlayerController
@@ -515,7 +516,7 @@ internal fun Artwork(
     imageAlignment: Alignment = Alignment.Center,
     placeholderTitle: String? = null,
 ) {
-    val source = url?.takeIf(String::isNotBlank)
+    val source = webAddress(url)
     val colors = MaterialTheme.colorScheme
     val initial = remember(placeholderTitle) { placeholderTitle?.firstOrNull(Char::isLetterOrDigit)?.uppercase() }
     BoxWithConstraints(

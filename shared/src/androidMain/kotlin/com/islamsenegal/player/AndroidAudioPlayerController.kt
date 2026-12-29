@@ -12,6 +12,7 @@ import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
+import com.islamsenegal.data.models.webAddress
 import com.islamsenegal.platform.AnalyticsTracker
 import com.islamsenegal.platform.AppPreferences
 import com.islamsenegal.platform.PrefsKeys
@@ -311,7 +312,7 @@ class AndroidAudioPlayerController(
                     .Builder()
                     .setTitle(track.title)
                     .setArtist(track.artist)
-                    .setArtworkUri(track.artworkUrl?.let { Uri.parse(it) })
+                    .setArtworkUri(webAddress(track.artworkUrl)?.let(Uri::parse))
                     .build(),
             ).build()
 

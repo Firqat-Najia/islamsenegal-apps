@@ -27,6 +27,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.islamsenegal.data.models.Playlist
+import com.islamsenegal.data.models.webAddress
 import com.islamsenegal.shared.Res
 import com.islamsenegal.shared.tracks_count
 import com.islamsenegal.ui.app.AppTheme
@@ -54,7 +55,7 @@ fun PlaylistGridItem(
     ) {
         // Background image
         AsyncImage(
-            model = playlist.coverUrl,
+            model = webAddress(playlist.coverUrl),
             contentDescription = playlist.title ?: playlist.name,
             modifier = Modifier.fillMaxSize(),
             contentScale = ContentScale.Crop,
