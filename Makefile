@@ -28,6 +28,7 @@ fix: ## Apply Kotlin style fixes
 
 ci: setup lint test desktop-test $(if $(filter file,$(origin PY)),python-image) ## Run Linux CI checks
 	./gradlew :androidApp:compileDebugKotlin :composeApp:compileKotlinIosArm64
+	./scripts/tests/test_slack_release.sh
 	$(PY) scripts/check_strings.py
 	./scripts/check-desktop-patterns.sh
 	$(PY) -m unittest discover -s scripts/tests -v
