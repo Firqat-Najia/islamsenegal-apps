@@ -7,9 +7,7 @@ on:
     branches: [main]
   workflow_dispatch:
 
-permissions:
-  contents: write
-  pull-requests: write
+permissions: {}
 
 jobs:
   release-please:
@@ -19,6 +17,9 @@ jobs:
       cancel-in-progress: false
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
     outputs:
       release: ${{ steps.release.outputs.release_created }}
       tag: ${{ steps.release.outputs.tag_name }}
@@ -34,6 +35,9 @@ jobs:
   mobile:
     needs: release-please
     if: needs.release-please.outputs.release == 'true'
+    # The most a job of the called workflow can have; only the jobs that attach files take it.
+    permissions:
+      contents: write
     uses: ./.github/workflows/mobile-release.yml
     with:
       tag: ${{ needs.release-please.outputs.tag }}
@@ -42,6 +46,8 @@ jobs:
   desktop:
     needs: release-please
     if: needs.release-please.outputs.desktop-release == 'true'
+    permissions:
+      contents: write
     uses: ./.github/workflows/desktop-release.yml
     with:
       tag: ${{ needs.release-please.outputs.desktop-tag }}

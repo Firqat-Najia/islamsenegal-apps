@@ -20,7 +20,7 @@ on:
         required: true
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: desktop-release-${{ inputs.tag }}
@@ -230,6 +230,8 @@ jobs:
     needs: [release, version, linux, macos, windows]
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: write
     steps:
       - uses: actions/download-artifact@v4
         with:

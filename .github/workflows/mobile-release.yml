@@ -19,7 +19,7 @@ on:
         required: true
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: mobile-release-${{ inputs.tag }}
@@ -47,6 +47,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           ref: ${{ needs.release.outputs.sha }}
+          persist-credentials: false
 
       - uses: actions/setup-java@v4
         with:
@@ -74,6 +75,8 @@ jobs:
     runs-on: ubuntu-latest
     environment: release
     timeout-minutes: 30
+    outputs:
+      artifact-id: ${{ steps.upload.outputs.artifact-id }}
     env:
       VERSION: ${{ needs.version.outputs.version }}
       BUILD: ${{ needs.version.outputs.build }}
@@ -81,6 +84,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           ref: ${{ needs.release.outputs.sha }}
+          persist-credentials: false
 
       - uses: actions/setup-java@v4
         with:
@@ -145,14 +149,41 @@ jobs:
           fi
           scripts/verify-aab.sh "$RUNNER_TEMP/bundletool.jar" "$aab" "$VERSION" "$BUILD"
 
-      - name: Attach to the release
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        id: upload
         if: steps.existing.outputs.found != 'true'
+        with:
+          name: mobile-android
+          path: ${{ runner.temp }}/islamsenegal-${{ env.VERSION }}-${{ env.BUILD }}.aab
+          if-no-files-found: error
+          retention-days: 7
+
+  # The build jobs run Gradle with a read-only token; only the attach jobs may write to the release.
+  attach-android:
+    name: Attach the AAB to the release
+    needs: android
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    env:
+      ARTIFACT_ID: ${{ needs.android.outputs.artifact-id }} # empty when the release already has the AAB
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        if: env.ARTIFACT_ID != ''
+        with:
+          artifact-ids: ${{ env.ARTIFACT_ID }}
+          merge-multiple: true
+          path: assets
+      - name: Attach to the release
+        if: env.ARTIFACT_ID != ''
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload "$TAG" "$RUNNER_TEMP/islamsenegal-$VERSION-$BUILD.aab"
+          GH_REPO: ${{ github.repository }}
+        run: gh release upload "$TAG" assets/*.aab
 
   play:
-    needs: [android]
+    needs: [attach-android]
     uses: ./.github/workflows/mobile-play.yml
     with:
       tag: ${{ inputs.tag }}
@@ -166,6 +197,8 @@ jobs:
     runs-on: xcode-27   # App Store needs the iOS 27 SDK from April 2027 (ITMS-90725); macos-latest only ships Xcode 26
     environment: release
     timeout-minutes: 60
+    outputs:
+      artifact-id: ${{ steps.upload.outputs.artifact-id }}
     env:
       VERSION: ${{ needs.version.outputs.version }}
       BUILD: ${{ needs.version.outputs.build }}
@@ -173,6 +206,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           ref: ${{ needs.release.outputs.sha }}
+          persist-credentials: false
 
       - uses: actions/setup-java@v4   # the Xcode build phase runs Gradle with this JAVA_HOME
         with:
@@ -250,15 +284,41 @@ jobs:
           unzip -q "$ipa" -d "$RUNNER_TEMP/ipa"
           codesign --verify --deep --strict "$RUNNER_TEMP"/ipa/Payload/*.app
 
-      - name: Attach to the release
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        id: upload
         if: steps.existing.outputs.found != 'true'
+        with:
+          name: mobile-ios
+          path: ${{ runner.temp }}/islamsenegal-${{ env.VERSION }}-${{ env.BUILD }}.ipa
+          if-no-files-found: error
+          retention-days: 7
+
+  attach-ios:
+    name: Attach the IPA to the release
+    needs: ios
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    env:
+      ARTIFACT_ID: ${{ needs.ios.outputs.artifact-id }} # empty when the release already has the IPA
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        if: env.ARTIFACT_ID != ''
+        with:
+          artifact-ids: ${{ env.ARTIFACT_ID }}
+          merge-multiple: true
+          path: assets
+      - name: Attach to the release
+        if: env.ARTIFACT_ID != ''
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload "$TAG" "$RUNNER_TEMP/islamsenegal-$VERSION-$BUILD.ipa"
+          GH_REPO: ${{ github.repository }}
+        run: gh release upload "$TAG" assets/*.ipa
 
   testflight:
-    needs: [release, version, ios]
-    if: ${{ vars.MOBILE_IOS_RELEASE_ENABLED == 'true' && !cancelled() && needs.ios.result == 'success' }}
+    needs: [attach-ios]
+    if: ${{ vars.MOBILE_IOS_RELEASE_ENABLED == 'true' && !cancelled() && needs.attach-ios.result == 'success' }}
     uses: ./.github/workflows/mobile-testflight.yml
     with:
       tag: ${{ inputs.tag }}
@@ -266,7 +326,7 @@ jobs:
 
   # One Slack post with Android and iOS reported separately. always() so a failed build is reported too.
   notify:
-    needs: [android, play, ios, testflight]
+    needs: [android, attach-android, play, ios, attach-ios, testflight]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 2
@@ -284,12 +344,13 @@ jobs:
       - uses: actions/checkout@v7
         with:
           sparse-checkout: .github/scripts
+          persist-credentials: false
 
       - name: Post to Slack
         env:
           RESULTS: |
-            Android build=${{ needs.android.result }}
+            Android build=${{ needs.android.result == 'success' && needs.attach-android.result || needs.android.result }}
             Play internal=${{ needs.play.result }}
-            ${{ vars.MOBILE_IOS_RELEASE_ENABLED == 'true' && format('iOS build={0}', needs.ios.result) || '' }}
+            ${{ vars.MOBILE_IOS_RELEASE_ENABLED == 'true' && format('iOS build={0}', needs.ios.result == 'success' && needs.attach-ios.result || needs.ios.result) || '' }}
             ${{ vars.MOBILE_IOS_RELEASE_ENABLED == 'true' && format('TestFlight={0}', needs.testflight.result) || '' }}
         run: .github/scripts/slack-release.sh
