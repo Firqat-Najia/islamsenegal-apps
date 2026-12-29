@@ -284,6 +284,7 @@ def main():
             raise DeliveryError(
                 "IPA bundle/version/build or signing files do not match the release."
             )
+        print(verified.stdout.strip())
         if args.status:
             os.environ["ASC_READ_ONLY"] = "1"
         result = deliver(version, build, args.ipa, args.group, args.status)
