@@ -215,7 +215,7 @@ Before promoting:
 from the repository root, using Python 3.11 or later in a virtual environment:
 
 ```bash
-python -m pip install -r scripts/requirements-play.txt
+python -m pip install --require-hashes --only-binary :all: -r scripts/requirements-play.txt
 python -m unittest discover -s scripts/tests -v
 python scripts/play_listing.py
 ```
