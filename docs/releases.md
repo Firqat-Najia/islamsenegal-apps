@@ -53,7 +53,7 @@ The first release uses `release-as: 1.0.0` in `release-please-config.json`; remo
 ## Actions and caches
 
 Actions are pinned to full commit ids, with the version in a comment, so a release runs the
-code that was reviewed. Renovate updates the id and the comment together. Jobs that build or
+code that was reviewed. Dependabot updates the id and the comment together. Jobs that build or
 deliver a release do not restore the shared Actions cache (`cache-disabled` for Gradle, no `cache`
 for Python), so a release takes nothing from an earlier run. They download their dependencies again,
 which adds a few minutes.
