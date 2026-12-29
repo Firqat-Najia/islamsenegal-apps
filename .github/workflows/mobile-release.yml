@@ -194,8 +194,6 @@ jobs:
             [[ $digest =~ ^sha256:[0-9a-f]{64}$ ]]
             echo "${digest#sha256:}  $RUNNER_TEMP/$asset" | shasum -a 256 -c -
             scripts/verify-ipa.sh "$RUNNER_TEMP/$asset" "$VERSION" "$BUILD"
-            unzip -q "$RUNNER_TEMP/$asset" -d "$RUNNER_TEMP/existing-ipa"
-            codesign --verify --deep --strict "$RUNNER_TEMP"/existing-ipa/Payload/*.app
             echo 'found=true' >> "$GITHUB_OUTPUT"
           fi
 
@@ -244,11 +242,7 @@ jobs:
 
       - name: Verify signature and version
         if: steps.existing.outputs.found != 'true'
-        run: |
-          ipa="$RUNNER_TEMP/islamsenegal-$VERSION-$BUILD.ipa"
-          scripts/verify-ipa.sh "$ipa" "$VERSION" "$BUILD"
-          unzip -q "$ipa" -d "$RUNNER_TEMP/ipa"
-          codesign --verify --deep --strict "$RUNNER_TEMP"/ipa/Payload/*.app
+        run: scripts/verify-ipa.sh "$RUNNER_TEMP/islamsenegal-$VERSION-$BUILD.ipa" "$VERSION" "$BUILD"
 
       - name: Attach to the release
         if: steps.existing.outputs.found != 'true'

@@ -30,6 +30,7 @@ ci: setup lint test desktop-test $(if $(filter file,$(origin PY)),python-image) 
 	./gradlew :androidApp:compileDebugKotlin :composeApp:compileKotlinIosArm64
 	$(PY) scripts/check_strings.py
 	./scripts/check-desktop-patterns.sh
+	./scripts/tests/test_verify_aab.sh
 	$(PY) -m unittest discover -s scripts/tests -v
 
 python-image: ## Build the Docker image that runs the script checks
