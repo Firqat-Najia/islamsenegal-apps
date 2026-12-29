@@ -3,6 +3,7 @@ package com.islamsenegal.player
 import android.content.Intent
 import android.os.Bundle
 import androidx.annotation.OptIn
+import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.session.CommandButton
 import androidx.media3.session.MediaSession
@@ -56,8 +57,11 @@ class PlaybackService : MediaSessionService() {
         override fun onConnect(
             session: MediaSession,
             controller: MediaSession.ControllerInfo,
-        ): MediaSession.ConnectionResult =
-            MediaSession.ConnectionResult
+        ): MediaSession.ConnectionResult {
+            // Trusted: this app, the system (notification, lock screen, Bluetooth, media keys) and
+            // apps the user gave notification access, such as a watch companion.
+            if (!controller.isTrusted) return MediaSession.ConnectionResult.reject()
+            return MediaSession.ConnectionResult
                 .AcceptedResultBuilder(session)
                 .setAvailableSessionCommands(
                     MediaSession.ConnectionResult.DEFAULT_SESSION_COMMANDS
@@ -65,7 +69,14 @@ class PlaybackService : MediaSessionService() {
                         .add(seekBack)
                         .add(seekForward)
                         .build(),
+                ).setAvailablePlayerCommands(
+                    // The app fills the queue itself, from its catalogue and downloads.
+                    MediaSession.ConnectionResult.DEFAULT_PLAYER_COMMANDS
+                        .buildUpon()
+                        .removeAll(Player.COMMAND_SET_MEDIA_ITEM, Player.COMMAND_CHANGE_MEDIA_ITEMS)
+                        .build(),
                 ).build()
+        }
 
         override fun onCustomCommand(
             session: MediaSession,
