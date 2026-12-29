@@ -62,7 +62,8 @@ jobs:
         with:
           python-version: '3.15'
       - name: Install Play delivery test dependencies
-        run: python -m pip install -r scripts/requirements-play.txt
+        run: |
+          python -m pip install --require-hashes --only-binary :all: -r scripts/requirements-play.txt
       - name: Preview the release's Play notes
         if: startsWith(github.head_ref, 'release-please--branches--main')
         run: |

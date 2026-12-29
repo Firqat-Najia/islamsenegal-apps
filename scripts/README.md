@@ -14,8 +14,17 @@ Setup, testers, release notes, recovery and production promotion:
 Run the fake-store tests from the repository root, with Python 3.11+ in a virtual environment:
 
 ```bash
-python -m pip install -r scripts/requirements-play.txt
+python -m pip install --require-hashes --only-binary :all: -r scripts/requirements-play.txt
 python -m unittest discover -s scripts/tests -v
+```
+
+`requirements-play.txt` is the lock: every package with its version and hashes, compiled from
+`requirements-play.in`. pip refuses a package that is missing from it or whose file changed. To
+change a version, edit the `.in` file, then compile the lock with
+[uv](https://docs.astral.sh/uv/) from `scripts/` (add `--upgrade` to refresh the other packages):
+
+```bash
+uv pip compile --generate-hashes --output-file=requirements-play.txt --python-version=3.12 requirements-play.in
 ```
 
 `mobile-play.yml` uses the pinned `r0adkll/upload-google-play` action for uploads.
