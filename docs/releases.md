@@ -42,8 +42,8 @@ release PR runs [`desktop-release.yml`](../.github/workflows/desktop-release.yml
 
 How the pieces fit: [`desktopApp/packaging/README.md`](../desktopApp/packaging/README.md). Retry
 with `gh workflow run desktop-release.yml -f tag=desktop-vX.Y.Z`, for the latest release only: the
-site and the cask follow the tag you run. Retry only the Store submission with
-`gh workflow run desktop-store.yml -f tag=desktop-vX.Y.Z`. Unsigned installers for every platform
+site and the cask follow the tag you run. Retry only the Store submission by re-running its failed
+job ([`microsoft-store.md`](microsoft-store.md)). Unsigned installers for every platform
 are built on desktop pull requests by
 [`desktop-packages.yml`](../.github/workflows/desktop-packages.yml).
 

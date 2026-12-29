@@ -2,7 +2,8 @@ name: desktop Microsoft Store submission
 
 # Uploads the release MSIX to Partner Center and submits it for certification, set to publish as
 # soon as it passes (docs/microsoft-store.md). Called by desktop-release.yml once the assets are
-# on the release; re-run it for an existing desktop-vX.Y.Z release with workflow_dispatch.
+# on the release; re-run it for an existing desktop-vX.Y.Z release with workflow_dispatch. The
+# package must have the SHA-256 that the build job of the release run reported.
 # Submitting replaces any pending draft in Partner Center with a copy of the last published
 # submission plus this package.
 on:
@@ -11,10 +12,17 @@ on:
       tag:
         type: string
         required: true
+      sha256:
+        type: string
+        required: true
   workflow_dispatch:
     inputs:
       tag:
         description: Existing desktop release tag (desktop-vX.Y.Z) whose MSIX to submit
+        type: string
+        required: true
+      sha256:
+        description: SHA-256 of the MSIX, from the summary of the release run that built it
         type: string
         required: true
 
@@ -33,6 +41,7 @@ jobs:
     timeout-minutes: 30
     env:
       TAG: ${{ inputs.tag }}
+      SHA256: ${{ inputs.sha256 }}
       PRODUCT_ID: 9PDFHLHFG8V0
     steps:
       - name: Download the release MSIX
@@ -42,10 +51,11 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           [[ $TAG =~ ^desktop-v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::Not a desktop release tag: $TAG"; exit 1; }
+          [[ $SHA256 =~ ^[0-9a-f]{64}$ ]] || { echo "::error::Not a SHA-256 in lowercase hex: $SHA256"; exit 1; }
           msix="islam-senegal-${TAG#desktop-v}-windows-x64-store.msix"
           cd "$RUNNER_TEMP"
-          gh release download "$TAG" --pattern "$msix" --pattern SHA256SUMS
-          grep -F "  $msix" SHA256SUMS | sha256sum --check
+          gh release download "$TAG" --pattern "$msix"
+          echo "$SHA256  $msix" | sha256sum --check
           echo "MSIX=$RUNNER_TEMP/$msix" >> "$GITHUB_ENV"
 
       - uses: microsoft/microsoft-store-apppublisher@cc9910a8d59f2eb55cbb83df0a3800cf3b5300e0 # v1.4

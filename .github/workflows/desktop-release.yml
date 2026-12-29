@@ -100,6 +100,8 @@ jobs:
     needs: [release, version]
     runs-on: windows-2022
     timeout-minutes: 30
+    outputs:
+      msix-sha256: ${{ steps.msix.outputs.sha256 }}
     env:
       VERSION: ${{ needs.version.outputs.version }}
     steps:
@@ -128,6 +130,13 @@ jobs:
           path: ${{ runner.temp }}/islam-senegal-*-windows-x64-store.msix
           if-no-files-found: error
           retention-days: 7
+      - name: Report the SHA-256 for the Store submission
+        id: msix
+        shell: pwsh
+        run: |
+          $sha256 = (Get-FileHash "$env:RUNNER_TEMP/islam-senegal-$env:VERSION-windows-x64-store.msix" -Algorithm SHA256).Hash.ToLower()
+          "sha256=$sha256" >> $env:GITHUB_OUTPUT
+          "MSIX SHA-256: ``$sha256``" >> $env:GITHUB_STEP_SUMMARY
 
   macos:
     name: macOS DMG
@@ -264,10 +273,11 @@ jobs:
 
   # Goes live in the Store once certification passes (docs/microsoft-store.md).
   store:
-    needs: [publish]
+    needs: [publish, windows]
     uses: ./.github/workflows/desktop-store.yml
     with:
       tag: ${{ inputs.tag }}
+      sha256: ${{ needs.windows.outputs.msix-sha256 }}
     secrets: inherit
 
   # The installers stay on the GitHub release; downloads.islamsenegal.com (an assets-only Worker)
