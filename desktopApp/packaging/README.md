@@ -10,6 +10,9 @@ MSIX, which it submits to the Microsoft Store for certification ([`docs/microsof
   It serves the page, `SHA256SUMS`, the APT key and a signed APT index for `noble`. Its
   `_redirects` sends `/download/macos`, `/download/ubuntu` and the APT pool path to the release
   assets, so apt and browsers download from GitHub. Only the latest version is in the index.
+  Its `_headers` sends `Strict-Transport-Security`, so browsers stay on HTTPS after their first
+  visit. Redirecting a first `http://` visit is a setting of the Cloudflare zone (SSL/TLS > Edge
+  Certificates > Always Use HTTPS), not of the Worker.
   The page's Windows card links the [Microsoft Store listing](https://apps.microsoft.com/detail/9PDFHLHFG8V0);
   nothing for Windows is served from the Worker.
 - **Homebrew**: the tap [`Firqat-Najia/homebrew-islam-senegal`](https://github.com/Firqat-Najia/homebrew-islam-senegal)
