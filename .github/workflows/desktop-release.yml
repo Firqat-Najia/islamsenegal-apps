@@ -62,6 +62,8 @@ jobs:
     needs: [release, version]
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    outputs:
+      artifact-id: ${{ steps.upload.outputs.artifact-id }}
     env:
       VERSION: ${{ needs.version.outputs.version }}
     steps:
@@ -88,6 +90,7 @@ jobs:
              $(dpkg-deb -f "$deb" Architecture) == amd64 ]]
           cp "$deb" "$RUNNER_TEMP/islam-senegal_${VERSION}_amd64.deb"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        id: upload
         with:
           name: desktop-linux
           path: ${{ runner.temp }}/islam-senegal_*_amd64.deb
@@ -101,6 +104,7 @@ jobs:
     runs-on: windows-2022
     timeout-minutes: 30
     outputs:
+      artifact-id: ${{ steps.upload.outputs.artifact-id }}
       msix-sha256: ${{ steps.msix.outputs.sha256 }}
     env:
       VERSION: ${{ needs.version.outputs.version }}
@@ -125,6 +129,7 @@ jobs:
           desktopApp/packaging/msix/build-msix.ps1 -Out $msix
           desktopApp/packaging/msix/smoke-test.ps1 -Msix $msix
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        id: upload
         with:
           name: desktop-windows
           path: ${{ runner.temp }}/islam-senegal-*-windows-x64-store.msix
@@ -144,6 +149,8 @@ jobs:
     runs-on: macos-15
     environment: release
     timeout-minutes: 60
+    outputs:
+      artifact-id: ${{ steps.upload.outputs.artifact-id }}
     env:
       VERSION: ${{ needs.version.outputs.version }}
     steps:
@@ -236,6 +243,7 @@ jobs:
           hdiutil detach "$RUNNER_TEMP/dmg"
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        id: upload
         with:
           name: desktop-macos
           path: ${{ runner.temp }}/islam-senegal-*-macos-arm64.dmg
@@ -259,7 +267,7 @@ jobs:
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           path: assets
-          pattern: desktop-*
+          artifact-ids: ${{ needs.linux.outputs.artifact-id }},${{ needs.macos.outputs.artifact-id }},${{ needs.windows.outputs.artifact-id }}
           merge-multiple: true
       - name: Checksums and upload
         env:
@@ -285,7 +293,7 @@ jobs:
   # Homebrew cask is pushed to the tap. Runs after the upload so every link already resolves.
   distribute:
     name: Downloads site and Homebrew cask
-    needs: [release, version, publish]
+    needs: [release, version, linux, macos, publish]
     runs-on: ubuntu-24.04
     environment: release
     timeout-minutes: 15
@@ -301,7 +309,7 @@ jobs:
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           path: ${{ runner.temp }}/assets
-          pattern: desktop-*
+          artifact-ids: ${{ needs.linux.outputs.artifact-id }},${{ needs.macos.outputs.artifact-id }}
           merge-multiple: true
 
       - name: Import the APT signing key
