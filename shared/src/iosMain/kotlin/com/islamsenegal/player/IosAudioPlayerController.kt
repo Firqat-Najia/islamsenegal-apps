@@ -10,6 +10,7 @@ import io.ktor.client.HttpClient
 import kotlinx.cinterop.addressOf
 import kotlinx.cinterop.useContents
 import kotlinx.cinterop.usePinned
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -426,8 +427,13 @@ class IosAudioPlayerController(
                         updateNowPlayingInfo()
                     }
                 }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
             } catch (_: Exception) {
-                // Artwork loading failed, skip silently
+                // Allow a later call for this track to try fetching the cover again.
+                launch(Dispatchers.Main) {
+                    if (cachedArtworkUrl == address) cachedArtworkUrl = null
+                }
             }
         }
     }
