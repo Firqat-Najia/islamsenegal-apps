@@ -25,8 +25,13 @@ installers. It needs `apt-utils`, `gnupg`, and the APT signing key in the curren
 ```bash
 APT_SIGNING_KEY_FINGERPRINT=9A9C3AD9D798A03094D8AFFBE3383256746317DB \
   ./stage-downloads.sh app.dmg app.deb ./staged
-npx wrangler dev --config downloads/wrangler.jsonc --assets ./staged/site
+npm ci --prefix downloads --ignore-scripts
+downloads/node_modules/.bin/wrangler dev --config downloads/wrangler.jsonc --assets ./staged/site
 ```
+
+[`downloads/package-lock.json`](downloads/package-lock.json) fixes the Wrangler version and every
+package it needs, for this preview and for the deployment. To change the version, edit
+`downloads/package.json` and run `npm install --package-lock-only --ignore-scripts` in `downloads`.
 
 `_redirects` accepts only HTTPS or relative targets.
 

@@ -1,0 +1,67 @@
+name: Submit the dependency graph
+
+# The build job evaluates Gradle with a read-only token; the submit job holds the write token and
+# runs no repository code. Called for main and for pull requests.
+on:
+  workflow_call:
+    inputs:
+      correlator:
+        description: >-
+          Key under which GitHub keeps the latest snapshot. Changing the one used for main leaves
+          its last snapshot counted forever.
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build the dependency graph
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      artifact-id: ${{ steps.graph.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4.9.1
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/dependency-submission@ed408507eac070d1f99cc633dbcf757c94c7933a # v4.4.3
+        with:
+          dependency-graph: generate-and-upload
+      # The action does not return the id of its own artifact.
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        id: graph
+        with:
+          name: dependency-graph
+          path: dependency-graph-reports/*.json
+          if-no-files-found: error
+          retention-days: 1
+
+  submit:
+    name: Submit the dependency graph
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          artifact-ids: ${{ needs.build.outputs.artifact-id }}
+          merge-multiple: true
+          path: graph
+      - name: Submit the snapshot
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CORRELATOR: ${{ inputs.correlator }}
+          SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          REF: ${{ github.ref }}
+        run: |
+          jq --arg correlator "$CORRELATOR" --arg sha "$SHA" --arg ref "$REF" \
+            '.job.correlator = $correlator | .sha = $sha | .ref = $ref' graph/*.json |
+            gh api --method POST "repos/$GITHUB_REPOSITORY/dependency-graph/snapshots" --input -

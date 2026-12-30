@@ -41,3 +41,4 @@ __pycache__/
 *service-account*.json
 AuthKey_*.p8
 .wrangler/
+/desktopApp/packaging/downloads/node_modules/
