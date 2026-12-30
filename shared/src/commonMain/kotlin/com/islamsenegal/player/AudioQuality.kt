@@ -63,6 +63,6 @@ fun queuedSourceUpdates(
     currentIndex: Int,
     quality: AudioQuality,
     findDownload: (Int) -> String?,
-    fileExists: (String) -> Boolean = { true },
+    fileExists: (String) -> Boolean,
 ): Map<Int, AudioSource> =
     tracks.indices.filter { it != currentIndex }.associateWith { tracks[it].audioSource(quality, findDownload, fileExists) }
