@@ -37,5 +37,53 @@ for text in '[Release notes](https://example.org/)' '[x](!channel)' '[x](https:/
 done
 expect '<!channel> <https://example.org/|x>' '&lt;!channel&gt; &lt;https://example.org/|x&gt;'
 
+# Long body with characters that expand when escaped must stay within Slack's 3000-character section cap.
+footer=$'\n\n<https://github.com/owner/apps.kmp/releases/tag/mobile-v1.2.3|Release notes>'
+check_long() { # label, markdown body, [expected text of each kept line]
+    local label=$1 body=$2 expected_line=${3:-} sent body_part line
+    checked=$((checked + 1))
+    jq -n --arg body "$body" '{body: $body, url: "https://github.com/owner/apps.kmp/releases/tag/mobile-v1.2.3"}' > "$work/release.json"
+    rm -f "$work/sent.json"
+    PATH="$work/bin:$PATH" SLACK_WEBHOOK_URL=https://slack.invalid TAG=mobile-v1.2.3 RESULTS='Android build=success' \
+        RUN_URL=https://github.com/owner/apps.kmp/actions/runs/1 GH_TOKEN=none GH_REPO=owner/apps.kmp bash "$script"
+    if [[ ! -f "$work/sent.json" ]]; then
+        printf '%s: post was not sent\n' "$label" >&2
+        failed=1
+        return
+    fi
+    sent=$(jq -r '.blocks[1].text | select(.verbatim) | .text' "$work/sent.json")
+    if (( ${#sent} > 3000 )) || [[ $sent != *"$footer" ]]; then
+        printf '%s: length %d exceeds 3000 or footer missing\n' "$label" "${#sent}" >&2
+        failed=1
+        return
+    fi
+    body_part=${sent%"$footer"}
+    if [[ -z $body_part ]]; then
+        printf '%s: body was empty\n' "$label" >&2
+        failed=1
+        return
+    fi
+    if [[ $body_part =~ (&[a-z]*|<[^>]*)$ ]]; then
+        printf '%s: truncated inside an entity or link\n' "$label" >&2
+        failed=1
+    fi
+    if [[ -n $expected_line ]]; then
+        while IFS= read -r line; do
+            if [[ $line != "$expected_line" ]]; then
+                printf '%s: line cut mid-line: %s\n' "$label" "$line" >&2
+                failed=1
+                break
+            fi
+        done <<< "$body_part"
+    fi
+}
+check_long '2500 escaped chars' "$(printf '%*s' 2500 '' | tr ' ' '<')"
+check_long '30000 escaped chars' "$(printf '%*s' 30000 '' | tr ' ' '&')"
+check_long 'multi-line links' \
+    "$(for _ in $(seq 1 40); do printf '%s\n' '* **mobile:** fix item ([#5](https://github.com/owner/apps.kmp/issues/5)) ([abc](https://github.com/owner/apps.kmp/commit/abc))'; done)" \
+    '• *mobile:* fix item (<https://github.com/owner/apps.kmp/issues/5|#5>) (<https://github.com/owner/apps.kmp/commit/abc|abc>)'
+check_long 'single-line links' "$(for _ in $(seq 1 80); do printf '%s' '[#5](https://github.com/owner/apps.kmp/issues/5)'; done)"
+check_long 'one char over limit' "$(printf '%*s' $((3001 - ${#footer})) '' | tr ' ' 'a')"
+
 [[ $failed -eq 0 ]] && echo "slack-release.sh: $checked release bodies checked"
 exit $failed

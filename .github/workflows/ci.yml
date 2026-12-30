@@ -25,6 +25,7 @@ jobs:
     outputs:
       code: ${{ steps.all.outputs.all == 'true' || steps.filter.outputs.code == 'true' }}
       mobile: ${{ steps.all.outputs.all == 'true' || steps.filter.outputs.mobile == 'true' }}
+      downloads: ${{ steps.all.outputs.all == 'true' || steps.filter.outputs.downloads == 'true' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -88,6 +89,32 @@ jobs:
             **/build/reports/ktlint/
             **/build/reports/lint-results-*.html
             shared/build/reports/tests/
+
+  downloads:
+    name: Downloads site lock
+    needs: changes
+    if: needs.changes.outputs.downloads == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      WRANGLER_SEND_METRICS: "false"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: desktopApp/packaging/downloads
+      - name: Install Wrangler from lockfile
+        run: npm ci --prefix desktopApp/packaging/downloads --ignore-scripts --no-audit --no-fund
+      - name: Check Wrangler dry-run deploy
+        run: |
+          site="$RUNNER_TEMP/site"
+          mkdir -p "$site"
+          printf '<!doctype html><title>test</title>\n' > "$site/index.html"
+          printf '/*\n  Strict-Transport-Security: max-age=31536000\n' > "$site/_headers"
+          printf '/download/ubuntu https://example.invalid/app.deb 302\n' > "$site/_redirects"
+          desktopApp/packaging/downloads/node_modules/.bin/wrangler --version
+          desktopApp/packaging/downloads/node_modules/.bin/wrangler deploy \
+            --config desktopApp/packaging/downloads/wrangler.jsonc --assets "$site" --dry-run
 
   android-release:
     name: Android release build
@@ -154,7 +181,7 @@ jobs:
   ci-gate:
     name: ci-gate
     if: always()
-    needs: [changes, checks, android-release, test-ios, ios-release]
+    needs: [changes, checks, downloads, android-release, test-ios, ios-release]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
