@@ -140,6 +140,7 @@ class IosAudioPlayerController(
     private var timeObserver: Any? = null
     private var cachedArtworkUrl: String? = null
     private var cachedArtwork: MPMediaItemArtwork? = null
+    private var artworkJob: Job? = null
 
     // Where a reloaded item resumes once it is ready; an item can't seek before then.
     private var pendingSeekMs: Long? = null
@@ -401,41 +402,44 @@ class IosAudioPlayerController(
 
     private fun loadArtwork(urlString: String?) {
         val address = webAddress(urlString)
+        if (address != null && address == cachedArtworkUrl) return
+        // A late failure of an earlier download must not clear the address when the same cover is loaded again.
+        artworkJob?.cancel()
         if (address == null) {
             cachedArtworkUrl = null
             cachedArtwork = null
             updateNowPlayingInfo()
             return
         }
-        if (address == cachedArtworkUrl) return
         cachedArtworkUrl = address
         cachedArtwork = null
 
-        scope.launch(Dispatchers.Default) {
-            try {
-                val bytes = httpClient.getAtMost(address, ARTWORK_MAX_BYTES, ARTWORK_TIMEOUT_MS)
-                if (bytes == null || bytes.isEmpty()) return@launch
-                val data = bytes.usePinned { NSData.dataWithBytes(it.addressOf(0), bytes.size.toULong()) }
-                val image = UIImage.imageWithData(data) ?: return@launch
-                // The size comes from the image header, so an oversized picture is dropped before it is decoded.
-                if (image.size.useContents { width > ARTWORK_MAX_SIDE || height > ARTWORK_MAX_SIDE }) return@launch
-                val artwork = MPMediaItemArtwork(boundsSize = image.size) { _ -> image }
-                // Update now playing info only if the track has not changed while the image was downloading.
-                launch(Dispatchers.Main) {
-                    if (cachedArtworkUrl == address) {
-                        cachedArtwork = artwork
-                        updateNowPlayingInfo()
+        artworkJob =
+            scope.launch(Dispatchers.Default) {
+                try {
+                    val bytes = httpClient.getAtMost(address, ARTWORK_MAX_BYTES, ARTWORK_TIMEOUT_MS)
+                    if (bytes == null || bytes.isEmpty()) return@launch
+                    val data = bytes.usePinned { NSData.dataWithBytes(it.addressOf(0), bytes.size.toULong()) }
+                    val image = UIImage.imageWithData(data) ?: return@launch
+                    // The size comes from the image header, so an oversized picture is dropped before it is decoded.
+                    if (image.size.useContents { width > ARTWORK_MAX_SIDE || height > ARTWORK_MAX_SIDE }) return@launch
+                    val artwork = MPMediaItemArtwork(boundsSize = image.size) { _ -> image }
+                    // Update now playing info only if the track has not changed while the image was downloading.
+                    launch(Dispatchers.Main) {
+                        if (cachedArtworkUrl == address) {
+                            cachedArtwork = artwork
+                            updateNowPlayingInfo()
+                        }
+                    }
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (_: Exception) {
+                    // Allow a later call for this track to try fetching the cover again.
+                    launch(Dispatchers.Main) {
+                        if (cachedArtworkUrl == address) cachedArtworkUrl = null
                     }
                 }
-            } catch (cancelled: CancellationException) {
-                throw cancelled
-            } catch (_: Exception) {
-                // Allow a later call for this track to try fetching the cover again.
-                launch(Dispatchers.Main) {
-                    if (cachedArtworkUrl == address) cachedArtworkUrl = null
-                }
             }
-        }
     }
 
     override fun loadTrack(
