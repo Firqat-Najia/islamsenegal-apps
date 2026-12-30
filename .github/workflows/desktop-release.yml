@@ -154,6 +154,18 @@ jobs:
     env:
       VERSION: ${{ needs.version.outputs.version }}
     steps:
+      # Check presence only; the secret values stay scoped to the notarization step below.
+      - name: Check notarization secrets are configured
+        env:
+          HAS_ASC_KEY_BASE64: ${{ secrets.APP_STORE_CONNECT_API_KEY_BASE64 != '' }}
+          HAS_ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID != '' }}
+          HAS_ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID != '' }}
+        run: |
+          for name in ASC_KEY_BASE64 ASC_KEY_ID ASC_ISSUER_ID; do
+            var="HAS_$name"
+            [[ ${!var} == true ]] || { echo "::error::Secret for $name is not set (see docs/releases.md)"; missing=1; }
+          done
+          [[ -z ${missing:-} ]]
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ needs.release.outputs.sha }}
