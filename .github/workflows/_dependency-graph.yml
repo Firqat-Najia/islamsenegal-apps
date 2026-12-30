@@ -62,6 +62,12 @@ jobs:
           SHA: ${{ github.event.pull_request.head.sha || github.sha }}
           REF: ${{ github.ref }}
         run: |
+          shopt -s nullglob
+          files=(graph/*.json)
+          if [[ ${#files[@]} -ne 1 ]]; then
+            echo "::error::Expected 1 dependency graph report in graph/, found ${#files[@]}"
+            exit 1
+          fi
           jq --arg correlator "$CORRELATOR" --arg sha "$SHA" --arg ref "$REF" \
-            '.job.correlator = $correlator | .sha = $sha | .ref = $ref' graph/*.json |
+            '.job.correlator = $correlator | .sha = $sha | .ref = $ref' "${files[0]}" |
             gh api --method POST "repos/$GITHUB_REPOSITORY/dependency-graph/snapshots" --input -
