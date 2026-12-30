@@ -20,6 +20,8 @@ failed=0
 expected=$(<"$(dirname "$0")/android-upload-certificate.sha256")
 status=0
 signature=$(jarsigner -verify -strict "$aab" 2>&1) || status=$?
+# Expects a single self-signed upload certificate: a certificate with a chain prints the issuer's
+# fingerprint too and fails the match below. Revisit this check if the upload key changes.
 signers=$(keytool -printcert -jarfile "$aab" 2>/dev/null | sed -n 's/^[[:space:]]*SHA256: //p' | sort -u || true)
 if ! grep -q '^jar verified' <<<"$signature"; then
     echo "::error::$aab is not signed"
