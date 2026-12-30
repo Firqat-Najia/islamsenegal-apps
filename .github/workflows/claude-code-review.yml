@@ -19,7 +19,7 @@ concurrency:
 jobs:
   claude-review:
     name: Claude review
-    # claude-code-action also refuses bot actors in its own code (Renovate and other bot PRs).
+    # claude-code-action also refuses bot actors in its own code (Dependabot and other bot PRs).
     if: >-
       github.event.pull_request.user.type != 'Bot' &&
       github.event.pull_request.head.repo.full_name == github.repository &&
