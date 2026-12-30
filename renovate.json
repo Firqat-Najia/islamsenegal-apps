@@ -25,6 +25,11 @@
       "* * * * 6,0"
     ]
   },
+  "pip-compile": {
+    "managerFilePatterns": [
+      "/^scripts/requirements-play\\.txt$/"
+    ]
+  },
   "vulnerabilityAlerts": {
     "enabled": true,
     "schedule": [
@@ -146,6 +151,16 @@
       "matchPackageNames": [
         "io.coil-kt.coil3:**"
       ]
+    },
+    {
+      "description": "requirements-play.txt is the lock uv compiles from requirements-play.in: pip-compile updates both",
+      "matchFileNames": [
+        "scripts/requirements-play.txt"
+      ],
+      "matchManagers": [
+        "pip_requirements"
+      ],
+      "enabled": false
     },
     {
       "description": "The script-check image runs CI's Python 3.12 (ci.yml); move both together",

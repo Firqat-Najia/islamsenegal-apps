@@ -14,25 +14,26 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  review:
+  graph:
     # Submitting a snapshot needs a write token, which fork pull requests do not get.
     if: github.event.pull_request.head.repo.full_name == github.repository
+    name: Dependency graph
+    permissions:
+      contents: write
+    uses: ./.github/workflows/_dependency-graph.yml
+    with:
+      correlator: dependency_review-review
+
+  review:
+    needs: graph
     name: Dependency review
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
-      contents: write
+      contents: read
       pull-requests: write
     steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 17
-      - uses: gradle/actions/dependency-submission@v4
-      - uses: actions/dependency-review-action@v5
+      - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
         with:
           fail-on-severity: high
           retry-on-snapshot-warnings: true
