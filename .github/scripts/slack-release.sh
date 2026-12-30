@@ -36,14 +36,15 @@ fi
 release=$(gh release view "$TAG" --json body,url 2>/dev/null || echo '{}')
 url=$(jq -r --arg fallback "https://github.com/${GH_REPO}/releases/tag/${TAG}" '.url // $fallback' <<< "$release")
 
-# Escape &, < and > and convert GitHub markdown -> mrkdwn before truncating in jq so the final
-# section stays within Slack's 3000-character limit without cutting inside an entity or a link.
+# Cut the raw body first so the escaped text stays within one command argument, then escape &, <
+# and > and convert GitHub markdown -> mrkdwn before truncating in jq so the final section stays
+# within Slack's 3000-character limit without cutting inside an entity or a link.
 # Only the links release-please writes, to a comparison, commit, issue or pull request of this
 # repository, become Slack links. Any other link from a commit title stays plain text, and
 # `verbatim` below keeps Slack from turning plain text into links or mentions.
 # Link in text, not a button: a button click posts an interaction event and the webhook app has no interactivity URL.
 repo=${GH_REPO//./\\.}
-notes=$(jq -r '.body // ""' <<< "$release" \
+notes=$(jq -r '(.body // "")[0:20000]' <<< "$release" \
   | sed -E 's/&/\&amp;/g; s/</\&lt;/g; s/>/\&gt;/g' \
   | sed -E 's/^#+ +(.*)$/*\1*/; s/^[*-] +/• /; s/\*\*/*/g' \
   | sed -E "s#\[([^]]+)\]\((https://github\.com/$repo/(compare|commit|issues|pull)/[A-Za-z0-9._-]+)\)#<\2|\1>#g")

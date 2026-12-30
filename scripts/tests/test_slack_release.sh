@@ -63,6 +63,7 @@ check_long() { # label, markdown body
     fi
 }
 check_long '2500 escaped chars' "$(printf '%*s' 2500 '' | tr ' ' '<')"
+check_long '30000 escaped chars' "$(printf '%*s' 30000 '' | tr ' ' '&')"
 check_long 'multi-line links' "$(for _ in $(seq 1 40); do printf '%s\n' '* **mobile:** fix item ([#5](https://github.com/owner/apps.kmp/issues/5)) ([abc](https://github.com/owner/apps.kmp/commit/abc))'; done)"
 
 [[ $failed -eq 0 ]] && echo "slack-release.sh: $checked release bodies checked"
