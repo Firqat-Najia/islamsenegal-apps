@@ -287,6 +287,7 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           cd assets
+          ls -- *.deb *.dmg *.msix > /dev/null || { echo "::error::Expected .deb, .dmg and .msix installers in assets/"; exit 1; }
           sha256sum -- * > SHA256SUMS
           cat SHA256SUMS
           gh release upload "$TAG" --clobber -- *
