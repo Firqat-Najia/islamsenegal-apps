@@ -102,7 +102,12 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun clearNavigationDeepLinkExtras(intent: Intent) {
-        NAV_DEEP_LINK_EXTRAS.forEach(intent::removeExtra)
+        try {
+            NAV_DEEP_LINK_EXTRAS.forEach(intent::removeExtra)
+        } catch (_: RuntimeException) {
+            // Before Android 13, one extra of a class this app does not have makes them all unreadable.
+            intent.replaceExtras(null as Bundle?)
+        }
     }
 
     private companion object {
