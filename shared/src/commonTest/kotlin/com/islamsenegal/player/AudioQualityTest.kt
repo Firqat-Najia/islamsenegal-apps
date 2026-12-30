@@ -80,6 +80,24 @@ class AudioQualityTest {
     }
 
     @Test
+    fun missingDownloadFileFallsBackToStream() {
+        val local = "/downloads/1.mp3"
+        val track = AudioTrack(id = 1, audioUrl = original, sdAudioUrl = sd).toPlayerTrack(localFilePath = local)
+
+        val standard = track.audioSource(AudioQuality.STANDARD, fileExists = { false })
+        assertEquals(sd, standard.url)
+        assertFalse(standard.isLocal)
+
+        val high = track.audioSource(AudioQuality.HIGH, fileExists = { false })
+        assertEquals(original, high.url)
+        assertFalse(high.isLocal)
+
+        val present = track.audioSource(AudioQuality.STANDARD, fileExists = { it == local })
+        assertEquals(local, present.url)
+        assertTrue(present.isLocal)
+    }
+
+    @Test
     fun qualityChangeUpdatesQueuedItemsWithoutReplacingCurrentItem() {
         val tracks = List(3) { AudioTrack(id = it, audioUrl = original, sdAudioUrl = sd).toPlayerTrack() }
         val local = "/downloads/track_2.mp3"

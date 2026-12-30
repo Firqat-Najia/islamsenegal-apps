@@ -257,8 +257,8 @@ class ApiAddressesTest {
             AudioQuality.entries.forEach { quality ->
                 assertEquals(download, fromDownloads.audioSource(quality).url)
                 assertTrue(fromDownloads.audioSource(quality).isLocal)
-                assertEquals(download, fromCatalogue.audioSource(quality) { download }.url)
-                assertTrue(fromCatalogue.audioSource(quality) { download }.isLocal)
+                assertEquals(download, fromCatalogue.audioSource(quality, findDownload = { download }).url)
+                assertTrue(fromCatalogue.audioSource(quality, findDownload = { download }).isLocal)
             }
         }
     }

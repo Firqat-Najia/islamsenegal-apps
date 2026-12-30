@@ -72,6 +72,7 @@ class IosAudioPlayerController(
     private val qualitySettings: AudioQualitySettings,
     private val findDownload: (Int) -> String?,
     private val httpClient: HttpClient,
+    private val fileExists: (String) -> Boolean,
 ) : AudioPlayerController {
     private val scope = CoroutineScope(Dispatchers.Main + SupervisorJob())
     private var progressJob: Job? = null
@@ -312,7 +313,7 @@ class IosAudioPlayerController(
         _error.value = null
         _playerState.value = PlayerState.LOADING
 
-        val source = track.audioSource(qualitySettings.quality.value, findDownload)
+        val source = track.audioSource(qualitySettings.quality.value, findDownload, fileExists)
         // A download is the only source read as a file; a stream is always an http(s) address.
         val url =
             if (source.isLocal) {
