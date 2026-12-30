@@ -51,8 +51,7 @@ notes=$(jq -r '(.body // "")[0:20000]' <<< "$release" \
 
 jq -n --arg header "$header" --arg lines "$lines" --arg notes "$notes" --arg url "$url" '
   def fit($s; $max):
-    if $max <= 0 then ""
-    elif ($s | length) <= $max then $s
+    if ($s | length) <= $max then $s
     else
       ($s | split("\n") | reduce .[] as $line (
         {out: "", full: false, any: false};
