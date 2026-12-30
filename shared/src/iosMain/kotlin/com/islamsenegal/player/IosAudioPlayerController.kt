@@ -316,11 +316,23 @@ class IosAudioPlayerController(
         val source = track.audioSource(qualitySettings.quality.value, findDownload, fileExists)
         // A download is the only source read as a file; a stream is always an http(s) address.
         val url =
-            if (source.isLocal) {
+            if (source.url.isEmpty()) {
+                null
+            } else if (source.isLocal) {
                 NSURL.fileURLWithPath(source.url)
             } else {
                 NSURL.URLWithString(source.url)
-            } ?: return
+            }
+        if (url == null) {
+            avPlayer.pause()
+            avPlayer.replaceCurrentItemWithPlayerItem(null)
+            _isPlaying.value = false
+            _playerState.value = PlayerState.ERROR
+            _error.value = PlayerError(message = "Playback failed")
+            loadArtwork(track.artworkUrl)
+            updateNowPlayingInfo()
+            return
+        }
         val playerItem = AVPlayerItem(uRL = url)
         playerItem.audioTimePitchAlgorithm = AVAudioTimePitchAlgorithmTimeDomain
         avPlayer.replaceCurrentItemWithPlayerItem(playerItem)
@@ -433,7 +445,9 @@ class IosAudioPlayerController(
         if (_playerState.value == PlayerState.ERROR) {
             // A failed item can't play again: load it anew and return to where it stopped.
             loadItemAtIndex(_currentIndex.value, startPositionMs = _progressMs.value, newOccurrence = false)
-            _isPlaying.value = true
+            if (_playerState.value != PlayerState.ERROR) {
+                _isPlaying.value = true
+            }
             return
         }
         avPlayer.play()
