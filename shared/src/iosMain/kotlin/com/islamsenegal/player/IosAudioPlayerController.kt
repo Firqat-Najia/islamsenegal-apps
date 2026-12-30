@@ -416,7 +416,7 @@ class IosAudioPlayerController(
                 val bytes = httpClient.getAtMost(address, ARTWORK_MAX_BYTES, ARTWORK_TIMEOUT_MS)
                 if (bytes == null || bytes.isEmpty()) return@launch
                 val data = bytes.usePinned { NSData.dataWithBytes(it.addressOf(0), bytes.size.toULong()) }
-                val image = UIImage(data = data) ?: return@launch
+                val image = UIImage.imageWithData(data) ?: return@launch
                 // The size comes from the image header, so an oversized picture is dropped before it is decoded.
                 if (image.size.useContents { width > ARTWORK_MAX_SIDE || height > ARTWORK_MAX_SIDE }) return@launch
                 val artwork = MPMediaItemArtwork(boundsSize = image.size) { _ -> image }
