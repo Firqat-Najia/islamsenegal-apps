@@ -47,6 +47,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import com.islamsenegal.data.models.webAddress
 import com.islamsenegal.player.AudioPlayerController
 import com.islamsenegal.player.PlayerState
 import com.islamsenegal.player.PlayerTrack
@@ -177,7 +178,7 @@ private fun QueueTrackRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         AsyncImage(
-            model = track.artworkUrl,
+            model = webAddress(track.artworkUrl),
             contentDescription = null,
             modifier = Modifier.size(44.dp).clip(RoundedCornerShape(8.dp)).background(colors.surfaceVariant),
             contentScale = ContentScale.Crop,

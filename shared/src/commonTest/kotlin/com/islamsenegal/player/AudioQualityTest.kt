@@ -30,12 +30,24 @@ class AudioQualityTest {
     }
 
     @Test
-    fun localFileWinsForBothQualityChoices() {
+    fun downloadedFileWinsForBothQualityChoices() {
+        val local = "/downloads/1.mp3"
+        val track = AudioTrack(id = 1, audioUrl = original, sdAudioUrl = sd).toPlayerTrack(localFilePath = local)
+
         AudioQuality.entries.forEach { quality ->
-            listOf("/downloads/1.mp3", "file:///downloads/1.mp3").forEach { local ->
-                val source = selectAudioSource(local, sd, quality)
-                assertEquals(local, source.url)
-                assertTrue(source.isLocal)
+            val source = track.audioSource(quality)
+            assertEquals(local, source.url)
+            assertTrue(source.isLocal)
+        }
+    }
+
+    @Test
+    fun onlyADownloadIsAnOfflineSource() {
+        AudioQuality.entries.forEach { quality ->
+            listOf("/downloads/1.mp3", "file:///downloads/1.mp3").forEach { path ->
+                val source = selectAudioSource(path, path, quality)
+                assertEquals("", source.url)
+                assertFalse(source.isLocal)
             }
         }
     }
@@ -62,7 +74,7 @@ class AudioQualityTest {
         assertEquals(sd, audio.audioSource(AudioQuality.STANDARD).url)
         assertEquals(sd, playlist.audioSource(AudioQuality.STANDARD).url)
         assertEquals(original, playlist.audioSource(AudioQuality.HIGH).url)
-        assertTrue(audio.copy(audioUrl = "/downloads/1.mp3").audioSource(AudioQuality.STANDARD).isLocal)
+        assertTrue(audio.copy(localFilePath = "/downloads/1.mp3").audioSource(AudioQuality.STANDARD).isLocal)
         assertEquals(null, Json.decodeFromString<AudioTrack>("{}").sdAudioUrl)
         assertEquals(null, Json.decodeFromString<Track>("""{"sd_audio_url":null}""").sdAudioUrl)
     }

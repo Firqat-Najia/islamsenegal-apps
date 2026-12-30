@@ -7,6 +7,7 @@ import kotlinx.serialization.Serializable
 data class PlaylistSummary(
     val id: Int,
     val title: String,
+    @Serializable(with = WebAddressSerializer::class)
     @SerialName("cover_url") val coverUrl: String? = null,
     @SerialName("track_count") val trackCount: Int,
     @SerialName("duration_ms") val durationMs: Long? = null,
@@ -16,6 +17,7 @@ data class PlaylistSummary(
 data class PlayablePlaylist(
     val title: String,
     val description: String? = null,
+    @Serializable(with = WebAddressSerializer::class)
     @SerialName("cover_url") val coverUrl: String? = null,
     @SerialName("track_count") val trackCount: Int,
     @SerialName("duration_ms") val durationMs: Long? = null,

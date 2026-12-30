@@ -148,7 +148,7 @@ fun PostDetailScreen(
                 ) {
                     // Header image with rounded bottom
                     AsyncImage(
-                        model = track.imageUrl ?: track.author?.photo,
+                        model = track.artworkUrl,
                         contentDescription = track.title,
                         modifier =
                             Modifier

@@ -2,6 +2,7 @@ package com.islamsenegal.history
 
 import app.cash.sqldelight.db.SqlDriver
 import com.islamsenegal.data.remote.IslamSenegalApi
+import com.islamsenegal.data.repository.FavoriteRepository
 import com.islamsenegal.data.repository.TrackRepository
 import com.islamsenegal.db.IslamSenegalDatabase
 import com.islamsenegal.player.PlaybackObservation
@@ -222,12 +223,12 @@ class ListeningHistoryTest {
                 advance(6000, 10_000)
                 start()
                 advance(10_000, 10_000)
-                start(track(2).copy(title = "Updated", artist = "New speaker", artworkUrl = "new.jpg"))
+                start(track(2).copy(title = "Updated", artist = "New speaker", artworkUrl = "https://cdn.example/new.jpg"))
                 advance(10_000, 10_000)
                 assertEquals(listOf(2L, 1L), rows().map { it.trackId })
                 assertEquals("Updated", rows().first().title)
                 assertEquals("New speaker", rows().first().speaker)
-                assertEquals("new.jpg", rows().first().artworkUrl)
+                assertEquals("https://cdn.example/new.jpg", rows().first().artworkUrl)
                 val listenedAt = rows().first().listenedAt
                 start(track(2))
                 advance(10_000, 10_000)
@@ -242,7 +243,7 @@ class ListeningHistoryTest {
                 start(track(0))
                 advance(10_000, 10_000)
                 assertTrue(rows().isEmpty())
-                start(track(4).copy(audioUrl = "/private/download.mp3"))
+                start(track(4).copy(localFilePath = "/private/download.mp3"))
                 advance(10_000, 10_000)
                 assertEquals(listOf(4L), rows().map { it.trackId })
             }
@@ -647,6 +648,30 @@ class ListeningHistoryTest {
             }
         }
 
+    @Test
+    fun pictureAddressesSavedByAnEarlierVersionAreCheckedWhenHistoryAndFavouritePlaylistsAreRead() =
+        runTest {
+            val driver = historyTestDriver()
+            try {
+                val database = IslamSenegalDatabase(driver)
+                database.islamSenegalQueries.upsertHistory(1, "Old", "Speaker", "file:///sdcard/Pictures/a.jpg", 1)
+                database.islamSenegalQueries.upsertHistory(2, "New", "Speaker", "https://cdn.example/b.jpg", 2)
+                database.islamSenegalQueries.insertFavoritePlaylist(3, "Old", "/sdcard/Pictures/c.jpg")
+                database.islamSenegalQueries.insertFavoritePlaylist(4, "New", "https://cdn.example/d.jpg")
+
+                assertEquals(
+                    mapOf(1L to null, 2L to "https://cdn.example/b.jpg"),
+                    ListeningHistoryRepository(database).observe().first().associate { it.trackId to it.artworkUrl },
+                )
+                assertEquals(
+                    mapOf(3L to null, 4L to "https://cdn.example/d.jpg"),
+                    FavoriteRepository(database).getFavoritePlaylists().first().associate { it.id to it.coverUrl },
+                )
+            } finally {
+                driver.close()
+            }
+        }
+
     private suspend fun TestScope.scenario(block: suspend Harness.() -> Unit) {
         val driver = historyTestDriver()
         try {
@@ -661,7 +686,7 @@ class ListeningHistoryTest {
         runTest {
             scenario {
                 repository.record(track(1), 123)
-                download = track(1).copy(audioUrl = "/downloads/1.mp3")
+                download = track(1).copy(localFilePath = "/downloads/1.mp3")
                 offline = true
                 assertNull(replay())
                 assertEquals(0, lookups)
@@ -674,7 +699,7 @@ class ListeningHistoryTest {
     fun missingLocalFileFallsBackToCatalogueAndSingleTrackPlayback() =
         runTest {
             scenario {
-                download = track(1).copy(audioUrl = "/missing.mp3")
+                download = track(1).copy(localFilePath = "/missing.mp3")
                 localFileExists = false
                 assertNull(replay())
                 assertEquals(1, lookups)

@@ -2,19 +2,25 @@ package com.islamsenegal.history
 
 import app.cash.sqldelight.coroutines.asFlow
 import app.cash.sqldelight.coroutines.mapToList
+import com.islamsenegal.data.models.webAddress
 import com.islamsenegal.db.IslamSenegalDatabase
 import com.islamsenegal.db.ListeningHistory
 import com.islamsenegal.player.PlayerTrack
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 
 class ListeningHistoryRepository(
     private val database: IslamSenegalDatabase,
 ) {
     private val queries get() = database.islamSenegalQueries
 
-    fun observe(): Flow<List<ListeningHistory>> = queries.selectHistory().asFlow().mapToList(Dispatchers.IO)
+    /** The history, newest first. A picture address saved by an earlier version is checked like one from the API. */
+    fun observe(): Flow<List<ListeningHistory>> =
+        queries.selectHistory().asFlow().mapToList(Dispatchers.IO).map { rows ->
+            rows.map { it.copy(artworkUrl = webAddress(it.artworkUrl)) }
+        }
 
     fun record(
         track: PlayerTrack,

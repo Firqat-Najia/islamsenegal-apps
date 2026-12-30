@@ -84,7 +84,7 @@ fun TrackListItem(
     ) {
         // Rounded square avatar
         AsyncImage(
-            model = track.imageUrl ?: track.author?.photo,
+            model = track.artworkUrl,
             contentDescription = null,
             modifier =
                 Modifier
