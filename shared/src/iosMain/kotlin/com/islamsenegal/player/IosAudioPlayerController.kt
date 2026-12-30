@@ -400,8 +400,15 @@ class IosAudioPlayerController(
 
     private fun loadArtwork(urlString: String?) {
         val address = webAddress(urlString)
-        if (address == null || address == cachedArtworkUrl) return
+        if (address == null) {
+            cachedArtworkUrl = null
+            cachedArtwork = null
+            updateNowPlayingInfo()
+            return
+        }
+        if (address == cachedArtworkUrl) return
         cachedArtworkUrl = address
+        cachedArtwork = null
 
         scope.launch(Dispatchers.Default) {
             try {
@@ -412,9 +419,13 @@ class IosAudioPlayerController(
                 // The size comes from the image header, so an oversized picture is dropped before it is decoded.
                 if (image.size.useContents { width > ARTWORK_MAX_SIDE || height > ARTWORK_MAX_SIDE }) return@launch
                 val artwork = MPMediaItemArtwork(boundsSize = image.size) { _ -> image }
-                cachedArtwork = artwork
-                // Update now playing info with the new artwork
-                launch(Dispatchers.Main) { updateNowPlayingInfo() }
+                // Update now playing info only if the track has not changed while the image was downloading.
+                launch(Dispatchers.Main) {
+                    if (cachedArtworkUrl == address) {
+                        cachedArtwork = artwork
+                        updateNowPlayingInfo()
+                    }
+                }
             } catch (_: Exception) {
                 // Artwork loading failed, skip silently
             }
