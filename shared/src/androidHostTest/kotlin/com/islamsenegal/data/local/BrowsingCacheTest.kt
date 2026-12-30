@@ -74,6 +74,32 @@ class BrowsingCacheTest {
         }
 
     @Test
+    fun contentCachedBeforeAddressesWereCheckedIsCheckedWhenRead() =
+        runTest {
+            JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY).use { driver ->
+                IslamSenegalDatabase.Schema.create(driver)
+                val database = IslamSenegalDatabase(driver)
+                val track = """{"id":7,"audio_url":"file:///sdcard/a.mp3","sd_audio_url":"/sdcard/a.mp3","image_url":"content://media/1"}"""
+                database.islamSenegalQueries.saveContent("latest", "[$track]")
+                database.islamSenegalQueries.saveContent(
+                    "promotions",
+                    """[{"id":1,"title":"t","track_count":1,"cover_url":"file:///sdcard/a.jpg"}]""",
+                )
+                database.islamSenegalQueries.saveContent(
+                    "playlist/1",
+                    """{"title":"t","track_count":1,"cover_url":"//server/share/a.jpg","tracks":[$track]}""",
+                )
+                val cache = BrowsingCache(database)
+
+                val restored = cache.latestTracks() + cache.playlist(1)!!.tracks
+                assertEquals(listOf(7, 7), restored.map { it.id })
+                assertEquals(emptyList(), restored.mapNotNull { it.audioUrl ?: it.sdAudioUrl ?: it.imageUrl })
+                assertNull(cache.promotions().single().coverUrl)
+                assertNull(cache.playlist(1)!!.coverUrl)
+            }
+        }
+
+    @Test
     fun keepsTwentyMostRecentPlaylistsAndReplacesEmptyHomeResults() =
         runTest {
             JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY).use { driver ->

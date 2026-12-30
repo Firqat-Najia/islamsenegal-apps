@@ -38,11 +38,14 @@ still running after 30 seconds. It needs an elevated session and leaves nothing 
 
 [`desktop-store.yml`](../.github/workflows/desktop-store.yml) runs after every desktop release
 (approve its `release` environment deployment with the downloads job). It checks the release MSIX
-against `SHA256SUMS` and runs the [Microsoft Store Developer CLI](https://learn.microsoft.com/windows/apps/publish/msstore-dev-cli/overview)
+against the SHA-256 reported by the job that built it and runs the [Microsoft Store Developer CLI](https://learn.microsoft.com/windows/apps/publish/msstore-dev-cli/overview)
 `msstore publish --noCommit`, which copies the last published submission into a draft and replaces
 the package. It sets the draft to publish as soon as it passes certification (`TargetPublishMode`
 `Immediate`, through `msstore submission update`) and submits it. Any pending draft in Partner
-Center is discarded, so finish listing edits by hand before a release. Retry with `gh workflow run desktop-store.yml -f tag=desktop-vX.Y.Z`; the
+Center is discarded, so finish listing edits by hand before a release. Retry by re-running
+the failed job of the release run, or with
+`gh workflow run desktop-store.yml -f tag=desktop-vX.Y.Z -f sha256=<MSIX SHA-256>`: the digest is in
+the summary of the release run (for releases before it was there, in the log of their "Attach to the release" job). The
 version must be higher than the last published one. It signs in as the Entra app
 `islam-senegal-release` (tenant `islamsenegal.onmicrosoft.com`, Partner Center role Developer;
 secrets in [`releases.md`](releases.md)). Its client secret expires on 2028-12-12: create a new one

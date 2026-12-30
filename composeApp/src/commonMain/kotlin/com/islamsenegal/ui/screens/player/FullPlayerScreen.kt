@@ -90,6 +90,7 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.islamsenegal.data.download.DownloadState
 import com.islamsenegal.data.models.AudioTrack
+import com.islamsenegal.data.models.webAddress
 import com.islamsenegal.data.repository.DownloadRepository
 import com.islamsenegal.data.repository.FavoriteRepository
 import com.islamsenegal.links.TrackShareFormatter
@@ -304,7 +305,7 @@ fun FullPlayerScreen(
                                         ).clip(RoundedCornerShape(24.dp))
                                         .background(extended.tealSurface),
                             ) {
-                                track?.artworkUrl?.let { url ->
+                                track?.artworkUrl?.let(::webAddress)?.let { url ->
                                     AsyncImage(
                                         model = url,
                                         contentDescription = track.title,

@@ -42,13 +42,21 @@ release PR runs [`desktop-release.yml`](../.github/workflows/desktop-release.yml
 
 How the pieces fit: [`desktopApp/packaging/README.md`](../desktopApp/packaging/README.md). Retry
 with `gh workflow run desktop-release.yml -f tag=desktop-vX.Y.Z`, for the latest release only: the
-site and the cask follow the tag you run. Retry only the Store submission with
-`gh workflow run desktop-store.yml -f tag=desktop-vX.Y.Z`. Unsigned installers for every platform
+site and the cask follow the tag you run. Retry only the Store submission by re-running its failed
+job ([`microsoft-store.md`](microsoft-store.md)). Unsigned installers for every platform
 are built on desktop pull requests by
 [`desktop-packages.yml`](../.github/workflows/desktop-packages.yml).
 
 The first release uses `release-as: 1.0.0` in `release-please-config.json`; remove it once
 `desktop-v1.0.0` exists.
+
+## Actions and caches
+
+Actions are pinned to full commit ids, with the version in a comment, so a release runs the
+code that was reviewed. Dependabot updates the id and the comment together. Jobs that build or
+deliver a release do not restore the shared Actions cache (`cache-disabled` for Gradle, no `cache`
+for Python), so a release takes nothing from an earlier run. They download their dependencies again,
+which adds a few minutes.
 
 ## The `release` environment
 
@@ -59,7 +67,8 @@ reviewers, the same people as in [`CODEOWNERS`](../.github/CODEOWNERS), and allo
 
 The `release tags` ruleset stops anyone but an admin from moving or deleting a `mobile-v*` or
 `desktop-v*` tag. Creating one stays open because release-please tags with the workflow token;
-the environment approval still gates the secrets.
+the environment approval still gates the secrets, and every release or delivery run stops when the
+tag's commit is not on `main`.
 
 | Secret | What it holds |
 |---|---|
@@ -88,6 +97,12 @@ Repository level:
 | `TESTFLIGHT_INTERNAL_GROUP_ID` | variable | internal TestFlight group that receives builds |
 
 Maintainers keep every value in 1Password. GitHub cannot show a stored secret again.
+
+## Job tokens
+
+A job that runs Gradle or other repository code has a read-only `GITHUB_TOKEN`. It hands its result
+over as a workflow artifact, and a separate job with `contents: write` and no checkout attaches it
+to the release (`attach-android`, `attach-ios`, `publish`) or submits it (`_dependency-graph.yml`).
 
 ## Xcode version
 

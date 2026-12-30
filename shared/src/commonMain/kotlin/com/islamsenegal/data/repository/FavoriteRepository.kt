@@ -4,6 +4,7 @@ import app.cash.sqldelight.coroutines.asFlow
 import app.cash.sqldelight.coroutines.mapToList
 import app.cash.sqldelight.coroutines.mapToOneOrNull
 import com.islamsenegal.data.models.AudioTrack
+import com.islamsenegal.data.models.webAddress
 import com.islamsenegal.db.FavoritePlaylist
 import com.islamsenegal.db.FavoriteTrack
 import com.islamsenegal.db.IslamSenegalDatabase
@@ -63,7 +64,11 @@ class FavoriteRepository(
         }
     }
 
-    fun getFavoritePlaylists(): Flow<List<FavoritePlaylist>> = queries.selectFavoritePlaylists().asFlow().mapToList(Dispatchers.IO)
+    /** A cover address saved by an earlier version is checked like one from the API. */
+    fun getFavoritePlaylists(): Flow<List<FavoritePlaylist>> =
+        queries.selectFavoritePlaylists().asFlow().mapToList(Dispatchers.IO).map { rows ->
+            rows.map { it.copy(coverUrl = webAddress(it.coverUrl)) }
+        }
 
     fun isFavoritePlaylist(id: Int): Flow<Boolean> =
         queries

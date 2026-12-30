@@ -245,7 +245,7 @@ private fun FeaturedHeaderItem(
     ) {
         // Background image
         AsyncImage(
-            model = track.imageUrl ?: track.author?.photo,
+            model = track.artworkUrl,
             contentDescription = null,
             modifier = Modifier.matchParentSize(),
             contentScale = ContentScale.Crop,

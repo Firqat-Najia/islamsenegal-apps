@@ -1,0 +1,82 @@
+# Weekly version updates. Security updates (a repository setting) come at any time, without the
+# waiting time and the limits below; actions pinned to a commit get only the weekly update.
+# Not covered, update by hand:
+# - ships in the apps: the Swift packages of the Xcode project (iosApp/project.yml), JavaFX in
+#   desktopApp/build.gradle.kts, the SDK levels in the version catalog, the bundled fonts
+# - build tools: patchedVersions in settings.gradle.kts, ktlint-cli in the version catalog
+# - workflows: the Java and Python versions, the runner images, actionlint (ci.yml), bundletool
+#   (mobile-release.yml and mobile-play.yml), the App Store Connect CLI (mobile-testflight.yml) and
+#   the Store CLI (desktop-store.yml)
+# - the Python version of scripts/Dockerfile, the compatibility date in wrangler.jsonc
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: saturday
+    cooldown:
+      default-days: 3
+    commit-message:
+      prefix: "chore(ci)"
+    groups:
+      github-actions:
+        patterns: ["*"]
+
+  # The version catalog, the build files and the Gradle wrapper. `fix`, so that release-please
+  # proposes a release: most of these libraries ship in the apps. Change the title to
+  # `chore(mobile)` when a PR has only build tools.
+  - package-ecosystem: gradle
+    directory: /
+    schedule:
+      interval: weekly
+      day: saturday
+    cooldown:
+      default-days: 3
+    commit-message:
+      prefix: "fix(mobile)"
+    open-pull-requests-limit: 3
+    groups: # a dependency goes to the first group it matches; other major updates come alone
+      # Kotlin, its compiler plugins and Compose Multiplatform must move together.
+      kotlin-and-compose:
+        patterns:
+          - "org.jetbrains.kotlin:*"
+          - "org.jetbrains.kotlin.*"
+          - "org.jetbrains.compose*"
+          - "org.jetbrains.androidx.*"
+          - "org.jetbrains.kotlinx:kotlinx-serialization*"
+      android-gradle-plugin:
+        patterns:
+          - "com.android.application*"
+          - "com.android.kotlin.multiplatform.library*"
+      gradle-non-major:
+        patterns: ["*"]
+        update-types: [minor, patch]
+
+  # The Play delivery client: requirements-play.in and its lock, requirements-play.txt. `uv`, not
+  # `pip`, because uv compiles the lock (scripts/README.md).
+  - package-ecosystem: uv
+    directory: /scripts
+    schedule:
+      interval: weekly
+      day: saturday
+    cooldown:
+      default-days: 3
+    commit-message:
+      prefix: "chore(mobile)"
+    allow:
+      - dependency-type: all # also the packages that only the lock names
+    groups:
+      play-client:
+        patterns: ["*"]
+
+  # Wrangler, which deploys downloads.islamsenegal.com.
+  - package-ecosystem: npm
+    directory: /desktopApp/packaging/downloads
+    schedule:
+      interval: weekly
+      day: saturday
+    cooldown:
+      default-days: 3
+    commit-message:
+      prefix: "chore(desktop)"

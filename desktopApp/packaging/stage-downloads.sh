@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Stages a desktop release for distribution (docs: desktopApp/packaging/README.md):
 #   <output>/site   assets for the downloads.islamsenegal.com Worker: page, SHA256SUMS, APT key,
-#                   signed APT index for noble, and _redirects to the GitHub release installers
+#                   signed APT index for noble, _redirects to the GitHub release installers and _headers
 #   <output>/Casks  the Homebrew cask for the homebrew-islam-senegal tap
 # The installers themselves are not copied: they stay on the GitHub release.
 set -euo pipefail
@@ -76,6 +76,12 @@ cat > "$site/_redirects" <<REDIRECTS
 /download/ubuntu $release_url/$deb_asset 302
 /apt/$pool/$deb_asset $release_url/$deb_asset 302
 REDIRECTS
+
+# A browser that has opened the site once uses HTTPS from then on, also for a typed host name.
+cat > "$site/_headers" <<HEADERS
+/*
+  Strict-Transport-Security: max-age=31536000
+HEADERS
 
 cp -- "$script_dir/icons/islam-senegal.png" "$site/icon.png"
 cp -R -- "$script_dir/downloads/fonts" "$site/"

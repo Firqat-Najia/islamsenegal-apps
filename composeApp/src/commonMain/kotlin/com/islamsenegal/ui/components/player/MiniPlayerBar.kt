@@ -53,6 +53,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import com.islamsenegal.data.models.webAddress
 import com.islamsenegal.player.AudioPlayerController
 import com.islamsenegal.player.PlayerState
 import com.islamsenegal.shared.Res
@@ -180,7 +181,7 @@ fun MiniPlayerBar(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         // Artwork — rounded square
-                        track?.artworkUrl?.let { url ->
+                        track?.artworkUrl?.let(::webAddress)?.let { url ->
                             AsyncImage(
                                 model = url,
                                 contentDescription = null,

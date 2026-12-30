@@ -1,5 +1,6 @@
 package com.islamsenegal.player
 
+import com.islamsenegal.data.models.webAddress
 import com.islamsenegal.platform.AppPreferences
 import com.islamsenegal.platform.PrefsKeys
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -33,26 +34,27 @@ data class AudioSource(
     val isLocal: Boolean get() = actualQuality == "offline"
 }
 
+/** The stream for [quality]. Its url is empty when the track has no http(s) address to play. */
 fun selectAudioSource(
-    audioUrl: String,
+    audioUrl: String?,
     sdAudioUrl: String?,
     quality: AudioQuality,
-): AudioSource =
-    when {
-        audioUrl.startsWith("/") || audioUrl.startsWith("file:") -> AudioSource(audioUrl, quality, "offline")
-        quality == AudioQuality.STANDARD && !sdAudioUrl.isNullOrBlank() -> AudioSource(sdAudioUrl, quality, "standard")
-        else -> AudioSource(audioUrl, quality, "original")
+): AudioSource {
+    val standard = if (quality == AudioQuality.STANDARD) webAddress(sdAudioUrl) else null
+    return if (standard != null) {
+        AudioSource(standard, quality, "standard")
+    } else {
+        AudioSource(webAddress(audioUrl).orEmpty(), quality, "original")
     }
+}
 
+/** What a player opens: the file of a download, else the stream. Only a download is an offline source. */
 fun PlayerTrack.audioSource(
     quality: AudioQuality,
     findDownload: (Int) -> String? = { null },
 ): AudioSource {
-    val source = selectAudioSource(audioUrl, sdAudioUrl, quality)
-    if (source.isLocal) return source
-
-    val localFilePath = findDownload(id) ?: return source
-    return selectAudioSource(localFilePath, null, quality)
+    val file = localFilePath ?: findDownload(id) ?: return selectAudioSource(audioUrl, sdAudioUrl, quality)
+    return AudioSource(file, quality, "offline")
 }
 
 fun queuedSourceUpdates(
