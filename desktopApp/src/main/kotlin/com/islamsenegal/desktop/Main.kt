@@ -69,6 +69,8 @@ import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
 import coil3.compose.AsyncImage
 import com.islamsenegal.data.models.PlayablePlaylist
+import com.islamsenegal.data.models.allowPlainHttpFixture
+import com.islamsenegal.data.models.isPlainHttpFixtureAddress
 import com.islamsenegal.data.models.webAddress
 import com.islamsenegal.data.remote.IslamSenegalApi
 import com.islamsenegal.data.remote.createPlatformHttpClient
@@ -112,6 +114,7 @@ fun main() {
     val apiBaseUrl =
         System.getenv("ISLAMSENEGAL_DESKTOP_API_URL")?.trimEnd('/')?.plus("/")
             ?: IslamSenegalApi.DEFAULT_BASE_URL
+    if (isPlainHttpFixtureAddress(apiBaseUrl)) allowPlainHttpFixture()
     val player = DesktopAudioPlayerController()
     // A test run names its own node so it never touches the listener's resume point or settings.
     val preferencesNode = System.getenv("ISLAMSENEGAL_DESKTOP_PREFS_NODE")?.takeIf(String::isNotBlank)

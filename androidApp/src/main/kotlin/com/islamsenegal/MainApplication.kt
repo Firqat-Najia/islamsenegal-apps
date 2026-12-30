@@ -4,6 +4,7 @@ import android.app.Application
 import co.touchlab.kermit.Logger
 import com.google.firebase.messaging.FirebaseMessaging
 import com.islamsenegal.app.BuildConfig
+import com.islamsenegal.data.models.allowPlainHttpFixture
 import com.islamsenegal.data.remote.IslamSenegalApi
 import com.islamsenegal.di.initKoin
 import com.islamsenegal.ui.app.viewModelModule
@@ -22,6 +23,7 @@ class MainApplication :
 
     override fun onCreate() {
         super.onCreate()
+        if (BuildConfig.DEBUG) allowPlainHttpFixture()
         initKoin(
             additionalModules = listOf(viewModelModule),
         ) {
