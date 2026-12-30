@@ -67,8 +67,10 @@ reviewers, the same people as in [`CODEOWNERS`](../.github/CODEOWNERS), and allo
 
 The `release tags` ruleset stops anyone but an admin from moving or deleting a `mobile-v*` or
 `desktop-v*` tag. Creating one stays open because release-please tags with the workflow token;
-the environment approval still gates the secrets, and every release or delivery run stops when the
-tag's commit is not on `main`.
+the environment approval still gates the secrets, and the mobile and desktop builds, the Play and
+TestFlight deliveries and their retries stop when the tag's commit is not on `main`. A manual
+Store submission takes the package from an existing release and compares it with the SHA-256 given
+to the run; the Play listing run publishes only from `main`.
 
 | Secret | What it holds |
 |---|---|

@@ -14,7 +14,7 @@ reassigning an existing bundle. Ordinary code merges do not deliver builds.
 Once this workflow is on `main`, run:
 
 ```bash
-gh workflow run mobile-play.yml -R Firqat-Najia/islamsenegal -f tag=mobile-v2.1.3
+gh workflow run mobile-play.yml -R Firqat-Najia/islamsenegal-apps -f tag=mobile-v2.1.3
 ```
 
 In GitHub Actions, choose **mobile Play internal testing**, then **Run workflow** and enter
@@ -135,13 +135,13 @@ Once merged, choose **mobile Play listing → Run workflow** in GitHub Actions. 
 enabled to validate only. From the CLI:
 
 ```bash
-gh workflow run mobile-play-listing.yml -R Firqat-Najia/islamsenegal -f dry-run=true
+gh workflow run mobile-play-listing.yml -R Firqat-Najia/islamsenegal-apps -f dry-run=true
 ```
 
 After text review and the permission step above, explicitly publish from `main`:
 
 ```bash
-gh workflow run mobile-play-listing.yml -R Firqat-Najia/islamsenegal --ref main -f dry-run=false
+gh workflow run mobile-play-listing.yml -R Firqat-Najia/islamsenegal-apps --ref main -f dry-run=false
 ```
 
 This workflow runs only on manual dispatch, never on push, merge or release. It validates every
