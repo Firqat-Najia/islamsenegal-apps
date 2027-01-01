@@ -112,6 +112,10 @@ kotlin {
             implementation(libs.sqldelight.native)
         }
 
+        iosTest.dependencies {
+            implementation(libs.coil.compose)
+        }
+
         named("desktopMain") {
             dependencies {
                 implementation(libs.ktor.client.okhttp)
