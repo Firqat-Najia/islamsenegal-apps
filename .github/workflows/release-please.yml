@@ -7,9 +7,7 @@ on:
     branches: [main]
   workflow_dispatch:
 
-permissions:
-  contents: write
-  pull-requests: write
+permissions: {}
 
 jobs:
   release-please:
@@ -19,13 +17,16 @@ jobs:
       cancel-in-progress: false
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
     outputs:
       release: ${{ steps.release.outputs.release_created }}
       tag: ${{ steps.release.outputs.tag_name }}
       desktop-release: ${{ steps.release.outputs['desktopApp--release_created'] }}
       desktop-tag: ${{ steps.release.outputs['desktopApp--tag_name'] }}
     steps:
-      - uses: googleapis/release-please-action@v5
+      - uses: googleapis/release-please-action@27f1e904f8f8f51ba798e71484ab92895a74d0dc # v5.0.4
         id: release
         with:
           config-file: release-please-config.json
@@ -34,6 +35,9 @@ jobs:
   mobile:
     needs: release-please
     if: needs.release-please.outputs.release == 'true'
+    # The most a job of the called workflow can have; only the jobs that attach files take it.
+    permissions:
+      contents: write
     uses: ./.github/workflows/mobile-release.yml
     with:
       tag: ${{ needs.release-please.outputs.tag }}
@@ -42,6 +46,8 @@ jobs:
   desktop:
     needs: release-please
     if: needs.release-please.outputs.desktop-release == 'true'
+    permissions:
+      contents: write
     uses: ./.github/workflows/desktop-release.yml
     with:
       tag: ${{ needs.release-please.outputs.desktop-tag }}

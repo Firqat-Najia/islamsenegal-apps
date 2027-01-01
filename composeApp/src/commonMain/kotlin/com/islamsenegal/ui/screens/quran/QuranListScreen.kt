@@ -36,6 +36,7 @@ import org.koin.core.parameter.parametersOf
 
 @Composable
 fun QuranListScreen(
+    onDownloadsClick: () -> Unit,
     onPlaylistClick: (Int) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: QuranListViewModel = koinViewModel(),
@@ -50,7 +51,7 @@ fun QuranListScreen(
         list = { listModifier, onItemClick -> QuranReciterList(viewModel, selectedId, onItemClick, listModifier) },
         detail = { id ->
             val detail: PlaylistDetailViewModel = koinViewModel(key = "quran-playlist-$id") { parametersOf(id, true) }
-            PlaylistDetailContent(id, detail, Modifier.fillMaxSize())
+            PlaylistDetailContent(id, detail, onDownloadsClick, Modifier.fillMaxSize())
         },
     )
 }

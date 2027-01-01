@@ -43,6 +43,7 @@ import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.School
 import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.material.icons.outlined.Stars
+import androidx.compose.material.icons.outlined.Storefront
 import androidx.compose.material.icons.outlined.TheaterComedy
 import androidx.compose.material.icons.outlined.TipsAndUpdates
 import androidx.compose.material.icons.outlined.Today
@@ -51,7 +52,10 @@ import androidx.compose.material.icons.outlined.VolunteerActivism
 import androidx.compose.material.icons.outlined.WaterDrop
 import androidx.compose.material.icons.outlined.Wc
 import androidx.compose.material.icons.outlined.Woman
+import androidx.compose.material.icons.outlined.Work
 import androidx.compose.ui.graphics.vector.ImageVector
+import com.islamsenegal.data.models.WrittenFatwaThemeCard
+import com.islamsenegal.fatawa.ThemeIconKind
 
 // Keyed by backend id (GET tag/category/10): ids survive renames in the admin.
 // Tags added later fall back to the Fatawa tab icon until they are mapped here.
@@ -123,5 +127,37 @@ private val categoryIcons: Map<Int, ImageVector> =
     )
 
 fun fatawaTagIcon(tagId: Int?): ImageVector = fatawaTagIcons[tagId] ?: Icons.Outlined.QuestionAnswer
+
+// Published written themes use the same local symbols as their closest audio topics.
+// Slugs identify the themes even if their display titles are edited.
+fun writtenFatwaThemeIcon(theme: WrittenFatwaThemeCard): ImageVector =
+    when (theme.slug) {
+        "adhan-et-acte-de-priere" -> fatawaTagIcon(33)
+        "coran-recitation-exegese" -> fatawaTagIcon(1)
+        "delits-et-compensations" -> fatawaTagIcon(9)
+        "doctrine-methode-et-predication" -> fatawaTagIcon(43)
+        "droits-devoirs-interdictions" -> Icons.Outlined.Balance
+        "ethique-vetement-nourriture" -> fatawaTagIcon(47)
+        "famille-mariage-divorce-heritage" -> fatawaTagIcon(21)
+        "le-jeune" -> fatawaTagIcon(17)
+        "purete-rituelle-tahara" -> fatawaTagIcon(12)
+        "recherche-et-valeur-du-savoir" -> fatawaTagIcon(42)
+        "transactions-et-baux" -> Icons.Outlined.Storefront
+        "vie-du-prophete-expeditions" -> fatawaTagIcon(39)
+        "zakat-et-dons-charitables" -> fatawaTagIcon(3)
+        else ->
+            when (ThemeIconKind.forThemeName(theme.name)) {
+                ThemeIconKind.Prayer -> fatawaTagIcon(33)
+                ThemeIconKind.Fasting -> fatawaTagIcon(17)
+                ThemeIconKind.Marriage -> fatawaTagIcon(10)
+                ThemeIconKind.Zakat -> fatawaTagIcon(3)
+                ThemeIconKind.Creed -> fatawaTagIcon(43)
+                ThemeIconKind.Family -> fatawaTagIcon(21)
+                ThemeIconKind.Commerce -> Icons.Outlined.Storefront
+                ThemeIconKind.Purification -> fatawaTagIcon(12)
+                ThemeIconKind.Work -> Icons.Outlined.Work
+                ThemeIconKind.Book -> Icons.Outlined.AutoStories
+            }
+    }
 
 fun categoryIcon(categoryId: Int?): ImageVector = categoryIcons[categoryId] ?: Icons.Outlined.Headphones

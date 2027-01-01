@@ -3,6 +3,8 @@ package com.islamsenegal.data.repository
 import com.islamsenegal.data.download.AudioDownloadManager
 import com.islamsenegal.data.download.DownloadState
 import com.islamsenegal.data.models.AudioTrack
+import com.islamsenegal.data.models.webAddress
+import com.islamsenegal.db.DownloadedTrack
 import com.islamsenegal.db.IslamSenegalDatabase
 import com.islamsenegal.platform.FileStorage
 import com.islamsenegal.player.AudioQualitySettings
@@ -68,22 +70,11 @@ class DownloadRepository(
         return queries.getLocalFilePath(id.toLong()).executeAsOneOrNull()?.takeIf(fileStorage::fileExists)
     }
 
-    fun getDownloadedTrack(id: Int): PlayerTrack? =
-        queries.selectDownloadById(id.toLong()).executeAsOneOrNull()?.let {
-            PlayerTrack(
-                id = id,
-                title = it.title.orEmpty(),
-                artist = it.authorName.orEmpty(),
-                audioUrl = it.localFilePath,
-                artworkUrl = it.imageUrl ?: it.authorPhoto,
-                durationMs = it.duration ?: 0L,
-                description = plainDescription(it.description),
-            )
-        }
+    fun getDownloadedTrack(id: Int): PlayerTrack? = queries.selectDownloadById(id.toLong()).executeAsOneOrNull()?.toPlayerTrack()
 
     fun downloadTrack(track: AudioTrack) {
         val trackId = track.id ?: return
-        val audioUrl = selectAudioSource(track.audioUrl ?: return, track.sdAudioUrl, qualitySettings.quality.value).url
+        val audioUrl = selectAudioSource(track.audioUrl, track.sdAudioUrl, qualitySettings.quality.value).url.ifEmpty { return }
         val fileName = "track_$trackId.mp3"
 
         _activeDownloads.value = _activeDownloads.value + (trackId to DownloadState.Downloading(0f))
@@ -131,3 +122,16 @@ class DownloadRepository(
         }
     }
 }
+
+/** A saved download: it plays from its file, and its stored addresses are checked like those of the API. */
+internal fun DownloadedTrack.toPlayerTrack(): PlayerTrack =
+    PlayerTrack(
+        id = id.toInt(),
+        title = title.orEmpty(),
+        artist = authorName.orEmpty(),
+        audioUrl = webAddress(audioUrl).orEmpty(),
+        artworkUrl = webAddress(imageUrl) ?: webAddress(authorPhoto),
+        durationMs = duration ?: 0L,
+        description = plainDescription(description),
+        localFilePath = localFilePath,
+    )

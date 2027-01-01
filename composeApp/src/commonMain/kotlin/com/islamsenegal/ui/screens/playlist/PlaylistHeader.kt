@@ -56,6 +56,7 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.islamsenegal.data.models.AudioTrack
 import com.islamsenegal.data.models.PlayablePlaylist
+import com.islamsenegal.data.models.webAddress
 import com.islamsenegal.shared.Res
 import com.islamsenegal.shared.add_to_favorites
 import com.islamsenegal.shared.pause
@@ -79,10 +80,12 @@ internal fun PlaylistHeader(
     continuation: AudioTrack?,
     onFavorite: () -> Unit,
     onShare: () -> Unit,
+    canListen: Boolean = true,
 ) {
     val background = MaterialTheme.colorScheme.background
+    val cover = webAddress(playlist.coverUrl)
     Box {
-        if (playlist.coverUrl != null) {
+        if (cover != null) {
             // The cover, blurred, tinted and faded out at the bottom, sets the tone behind the header.
             Box(
                 Modifier
@@ -97,7 +100,7 @@ internal fun PlaylistHeader(
                     },
             ) {
                 AsyncImage(
-                    model = playlist.coverUrl,
+                    model = cover,
                     contentDescription = null,
                     contentScale = ContentScale.Crop,
                     modifier = Modifier.matchParentSize().blur(32.dp),
@@ -141,6 +144,7 @@ internal fun PlaylistHeader(
             ) {
                 Button(
                     onClick = onListen,
+                    enabled = canListen,
                     modifier = Modifier.weight(1f, fill = false).widthIn(min = 160.dp).heightIn(min = 52.dp),
                     contentPadding = ButtonDefaults.ButtonWithIconContentPadding,
                 ) {

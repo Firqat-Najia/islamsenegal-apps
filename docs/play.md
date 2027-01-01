@@ -14,7 +14,7 @@ reassigning an existing bundle. Ordinary code merges do not deliver builds.
 Once this workflow is on `main`, run:
 
 ```bash
-gh workflow run mobile-play.yml -R Firqat-Najia/islamsenegal -f tag=mobile-v2.1.3
+gh workflow run mobile-play.yml -R Firqat-Najia/islamsenegal-apps -f tag=mobile-v2.1.3
 ```
 
 In GitHub Actions, choose **mobile Play internal testing**, then **Run workflow** and enter
@@ -24,7 +24,8 @@ runs Android delivery alone, with no Gradle build or iOS job. Use the same actio
 
 The workflow resolves the tag to a commit and checks the tagged app version and release
 manifest. It downloads `islamsenegal-X.Y.Z-BUILD.aab` from that GitHub release and checks
-GitHub's asset digest, the signature, package, version name and version code. Missing or
+GitHub's asset digest, that every entry is signed with the upload certificate in
+`scripts/android-upload-certificate.sha256`, the package, version name and version code. Missing or
 invalid assets fail; the delivery workflow never rebuilds them. The build workflow also
 reuses an existing AAB instead of replacing it. A changed binary needs a new release version.
 
@@ -134,13 +135,13 @@ Once merged, choose **mobile Play listing → Run workflow** in GitHub Actions. 
 enabled to validate only. From the CLI:
 
 ```bash
-gh workflow run mobile-play-listing.yml -R Firqat-Najia/islamsenegal -f dry-run=true
+gh workflow run mobile-play-listing.yml -R Firqat-Najia/islamsenegal-apps -f dry-run=true
 ```
 
 After text review and the permission step above, explicitly publish from `main`:
 
 ```bash
-gh workflow run mobile-play-listing.yml -R Firqat-Najia/islamsenegal --ref main -f dry-run=false
+gh workflow run mobile-play-listing.yml -R Firqat-Najia/islamsenegal-apps --ref main -f dry-run=false
 ```
 
 This workflow runs only on manual dispatch, never on push, merge or release. It validates every
@@ -215,7 +216,7 @@ Before promoting:
 from the repository root, using Python 3.11 or later in a virtual environment:
 
 ```bash
-python -m pip install -r scripts/requirements-play.txt
+python -m pip install --require-hashes --only-binary :all: -r scripts/requirements-play.txt
 python -m unittest discover -s scripts/tests -v
 python scripts/play_listing.py
 ```

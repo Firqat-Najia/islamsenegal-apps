@@ -10,6 +10,9 @@ MSIX, which it submits to the Microsoft Store for certification ([`docs/microsof
   It serves the page, `SHA256SUMS`, the APT key and a signed APT index for `noble`. Its
   `_redirects` sends `/download/macos`, `/download/ubuntu` and the APT pool path to the release
   assets, so apt and browsers download from GitHub. Only the latest version is in the index.
+  Its `_headers` sends `Strict-Transport-Security`, so browsers stay on HTTPS after their first
+  visit. Redirecting a first `http://` visit is a setting of the Cloudflare zone (SSL/TLS > Edge
+  Certificates > Always Use HTTPS), not of the Worker.
   The page's Windows card links the [Microsoft Store listing](https://apps.microsoft.com/detail/9PDFHLHFG8V0);
   nothing for Windows is served from the Worker.
 - **Homebrew**: the tap [`Firqat-Najia/homebrew-islam-senegal`](https://github.com/Firqat-Najia/homebrew-islam-senegal)
@@ -22,8 +25,13 @@ installers. It needs `apt-utils`, `gnupg`, and the APT signing key in the curren
 ```bash
 APT_SIGNING_KEY_FINGERPRINT=9A9C3AD9D798A03094D8AFFBE3383256746317DB \
   ./stage-downloads.sh app.dmg app.deb ./staged
-npx wrangler dev --config downloads/wrangler.jsonc --assets ./staged/site
+npm ci --prefix downloads --ignore-scripts
+downloads/node_modules/.bin/wrangler dev --config downloads/wrangler.jsonc --assets ./staged/site
 ```
+
+[`downloads/package-lock.json`](downloads/package-lock.json) fixes the Wrangler version and every
+package it needs, for this preview and for the deployment. To change the version, edit
+`downloads/package.json` and run `npm install --package-lock-only --ignore-scripts` in `downloads`.
 
 `_redirects` accepts only HTTPS or relative targets.
 

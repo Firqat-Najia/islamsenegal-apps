@@ -16,3 +16,7 @@ mobile:
   - '!**/*.md'
   - '!docs/**'
   - '!desktopApp/**'
+
+# Downloads site Wrangler lock and Worker configuration.
+downloads:
+  - 'desktopApp/packaging/downloads/**'

@@ -3,6 +3,7 @@
 import json
 import os
 import plistlib
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -289,6 +290,23 @@ class DeliveryTests(unittest.TestCase):
             self.write_ipa(**changes)
             self.assertIn("IPA bundle/version/build", self.run_delivery(expected=1))
             self.assertEqual(self.state().get("calls", []), [])
+
+    def test_ipa_signature_is_verified_or_reported_as_unchecked(self):
+        verify = ["bash", str(SCRIPTS / "verify-ipa.sh"), str(self.ipa), "2.1.3", "20103"]
+        if not shutil.which("codesign"):
+            result = subprocess.run(verify, capture_output=True, text=True, env=self.env)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn("signature NOT checked", result.stdout)
+            self.assertIn("signature NOT checked", self.run_delivery("--status"))
+        for name in ("codesign", "unzip"):
+            (self.root / name).write_text(f'#!/bin/sh\n[ {name} = unzip ] || echo "$@" && exit $FAKE_{name}\n')
+            (self.root / name).chmod(0o700)
+        for code in (0, 1):
+            env = {**self.env, "FAKE_codesign": str(code), "FAKE_unzip": "0"}
+            result = subprocess.run(verify, capture_output=True, text=True, env=env)
+            self.assertEqual(result.returncode, code, result.stderr)
+            self.assertIn('certificate leaf[subject.OU] = "FD4Q5PUHPM"', result.stdout)
+            self.assertEqual("signature of Apple team FD4Q5PUHPM verified" in result.stdout, code == 0)
 
     def test_invalid_tag_version_and_collision_guard_before_store_access(self):
         for tag in (

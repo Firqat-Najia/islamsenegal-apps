@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Verify release IPA identity and signing files on Linux/macOS. The macOS release job also
-# performs cryptographic signature verification with codesign before attaching the IPA.
+# Verify a release IPA: bundle ID, version, build number and signing files everywhere, and the
+# signature itself, by our Apple team, where codesign exists (macOS). The last line says which.
 # Usage: scripts/verify-ipa.sh <app.ipa> <version> <build number>
 set -euo pipefail
 python3 - "$@" <<'PY'
@@ -27,5 +27,19 @@ try:
 except (OSError, KeyError, ValueError, plistlib.InvalidFileException, zipfile.BadZipFile):
     print("::error::Invalid IPA: expected islam.senegal, release version/build and signing files")
     sys.exit(1)
-print(f"{ipa}: signed, {version} ({build})")
 PY
+
+ipa=$1 release="$2 ($3)" team=FD4Q5PUHPM
+if ! command -v codesign > /dev/null; then
+    echo "$ipa: $release, signing files present; signature NOT checked (codesign needs macOS)"
+    exit 0
+fi
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+unzip -q "$ipa" -d "$work"
+codesign --verify --deep --strict \
+    -R "=anchor apple generic and certificate leaf[subject.OU] = \"$team\"" "$work"/Payload/*.app || {
+    echo "::error::$ipa has no valid signature of Apple team $team"
+    exit 1
+}
+echo "$ipa: $release, signature of Apple team $team verified"

@@ -80,9 +80,10 @@ tag commit. The tag, Gradle version, release manifest and derived build-number c
 shared with Play delivery in `scripts/release_identity.py`; iOS also checks both Xcode version
 files. The workflow downloads `islamsenegal-VERSION-BUILD.ipa` and checks GitHub's SHA-256.
 The policy helper then runs the single `verify-ipa.sh` implementation for the bundle ID,
-version, build, provisioning profile and code-signature files before contacting Apple. The macOS release job
-cryptographically verifies the exported IPA before attaching it. Linux reuses those exact
-bytes. The release-build workflow also reuses and verifies an existing IPA instead of
+version, build, provisioning profile and code-signature files before contacting Apple. On macOS the
+same script verifies the signature and that it is our team's, so the release job does it before
+attaching the IPA. Linux has no `codesign`: delivery logs `signature NOT checked`, and Apple
+validates the signature at upload. The release-build workflow also reuses and verifies an existing IPA instead of
 overwriting it. A changed binary requires a new release version.
 
 Before upload, `asc builds next-build-number --platform IOS --processing-state all` scans

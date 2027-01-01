@@ -1,0 +1,73 @@
+name: Submit the dependency graph
+
+# The build job evaluates Gradle with a read-only token; the submit job holds the write token and
+# runs no repository code. Called for main and for pull requests.
+on:
+  workflow_call:
+    inputs:
+      correlator:
+        description: >-
+          Key under which GitHub keeps the latest snapshot. Changing the one used for main leaves
+          its last snapshot counted forever.
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build the dependency graph
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      artifact-id: ${{ steps.graph.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/dependency-submission@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          dependency-graph: generate-and-upload
+      # The action does not return the id of its own artifact.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        id: graph
+        with:
+          name: dependency-graph
+          path: dependency-graph-reports/*.json
+          if-no-files-found: error
+          retention-days: 1
+
+  submit:
+    name: Submit the dependency graph
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.build.outputs.artifact-id }}
+          merge-multiple: true
+          path: graph
+      - name: Submit the snapshot
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CORRELATOR: ${{ inputs.correlator }}
+          SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          REF: ${{ github.ref }}
+        run: |
+          shopt -s nullglob
+          files=(graph/*.json)
+          if [[ ${#files[@]} -ne 1 ]]; then
+            echo "::error::Expected 1 dependency graph report in graph/, found ${#files[@]}"
+            exit 1
+          fi
+          jq --arg correlator "$CORRELATOR" --arg sha "$SHA" --arg ref "$REF" \
+            '.job.correlator = $correlator | .sha = $sha | .ref = $ref' "${files[0]}" |
+            gh api --method POST "repos/$GITHUB_REPOSITORY/dependency-graph/snapshots" --input -

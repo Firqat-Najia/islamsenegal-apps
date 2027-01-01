@@ -1,8 +1,8 @@
 package com.islamsenegal.fatawa
 
 /**
- * The icon a fatwa theme gets when the editors uploaded none, picked from
- * keywords in its name as the website does (fatwa-theme-icon.tsx).
+ * The fallback icon for themes without a known native icon, picked from
+ * keywords in the published name.
  */
 enum class ThemeIconKind {
     Prayer,

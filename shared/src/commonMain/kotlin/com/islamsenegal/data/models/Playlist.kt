@@ -9,6 +9,7 @@ data class Playlist(
     val title: String? = null,
     val name: String? = null,
     val slug: String? = null,
+    @Serializable(with = WebAddressSerializer::class)
     @SerialName("cover_url") val coverUrl: String? = null,
     val description: String? = null,
     val duration: Int? = null,

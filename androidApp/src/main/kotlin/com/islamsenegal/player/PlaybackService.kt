@@ -3,6 +3,7 @@ package com.islamsenegal.player
 import android.content.Intent
 import android.os.Bundle
 import androidx.annotation.OptIn
+import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.session.CommandButton
 import androidx.media3.session.MediaSession
@@ -57,6 +58,8 @@ class PlaybackService : MediaSessionService() {
             session: MediaSession,
             controller: MediaSession.ControllerInfo,
         ): MediaSession.ConnectionResult =
+            // The service is not exported, so controllers come from this app or through the platform
+            // session, which Android opens to the system and to apps with notification access.
             MediaSession.ConnectionResult
                 .AcceptedResultBuilder(session)
                 .setAvailableSessionCommands(
@@ -64,6 +67,12 @@ class PlaybackService : MediaSessionService() {
                         .buildUpon()
                         .add(seekBack)
                         .add(seekForward)
+                        .build(),
+                ).setAvailablePlayerCommands(
+                    // The app fills the queue itself, from its catalogue and downloads.
+                    MediaSession.ConnectionResult.DEFAULT_PLAYER_COMMANDS
+                        .buildUpon()
+                        .removeAll(Player.COMMAND_SET_MEDIA_ITEM, Player.COMMAND_CHANGE_MEDIA_ITEMS)
                         .build(),
                 ).build()
 

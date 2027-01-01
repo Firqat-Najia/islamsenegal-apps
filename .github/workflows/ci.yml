@@ -25,8 +25,9 @@ jobs:
     outputs:
       code: ${{ steps.all.outputs.all == 'true' || steps.filter.outputs.code == 'true' }}
       mobile: ${{ steps.all.outputs.all == 'true' || steps.filter.outputs.mobile == 'true' }}
+      downloads: ${{ steps.all.outputs.all == 'true' || steps.filter.outputs.downloads == 'true' }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       # paths-filter lists a PR's files through the API, which stops at 3000: past that it would
@@ -36,7 +37,7 @@ jobs:
           github.event_name == 'workflow_dispatch' ||
           (github.event_name == 'pull_request' && github.event.pull_request.changed_files >= 3000)
         run: echo "all=true" >> "$GITHUB_OUTPUT"
-      - uses: dorny/paths-filter@v4
+      - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
         id: filter
         if: github.event_name == 'pull_request'
         with:
@@ -50,19 +51,20 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: 17
-      - uses: gradle/actions/setup-gradle@v4
-      - uses: actions/setup-python@v6
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.15'
       - name: Install Play delivery test dependencies
-        run: python -m pip install -r scripts/requirements-play.txt
+        run: |
+          python -m pip install --require-hashes --only-binary :all: -r scripts/requirements-play.txt
       - name: Preview the release's Play notes
         if: startsWith(github.head_ref, 'release-please--branches--main')
         run: |
@@ -80,13 +82,39 @@ jobs:
           "$RUNNER_TEMP/actionlint" -color -shellcheck= -pyflakes=
       - name: Upload reports
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: mobile-reports
           path: |
             **/build/reports/ktlint/
             **/build/reports/lint-results-*.html
             shared/build/reports/tests/
+
+  downloads:
+    name: Downloads site lock
+    needs: changes
+    if: needs.changes.outputs.downloads == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      WRANGLER_SEND_METRICS: "false"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: desktopApp/packaging/downloads
+      - name: Install Wrangler from lockfile
+        run: npm ci --prefix desktopApp/packaging/downloads --ignore-scripts --no-audit --no-fund
+      - name: Check Wrangler dry-run deploy
+        run: |
+          site="$RUNNER_TEMP/site"
+          mkdir -p "$site"
+          printf '<!doctype html><title>test</title>\n' > "$site/index.html"
+          printf '/*\n  Strict-Transport-Security: max-age=31536000\n' > "$site/_headers"
+          printf '/download/ubuntu https://example.invalid/app.deb 302\n' > "$site/_redirects"
+          desktopApp/packaging/downloads/node_modules/.bin/wrangler --version
+          desktopApp/packaging/downloads/node_modules/.bin/wrangler deploy \
+            --config desktopApp/packaging/downloads/wrangler.jsonc --assets "$site" --dry-run
 
   android-release:
     name: Android release build
@@ -95,14 +123,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: 17
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
       - name: Unsigned release App Bundle (R8 and resource shrinking)
         run: make android-release
 
@@ -113,19 +141,19 @@ jobs:
     runs-on: xcode-27   # App Store needs the iOS 27 SDK from April 2027 (ITMS-90725); macos-latest only ships Xcode 26
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: 17
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
       - name: Unit tests
         run: make ios-test
       - name: Upload test reports
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ios-test-reports
           path: shared/build/reports/tests/
@@ -137,14 +165,15 @@ jobs:
     runs-on: xcode-27   # same image as the release IPA job in mobile-release.yml
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-java@v4   # the Xcode build phase runs Gradle with this JAVA_HOME
+      # The Xcode build phase runs Gradle with this JAVA_HOME
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: 17
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
       - name: Unsigned Release build for devices
         run: make ios-release
 
@@ -152,7 +181,7 @@ jobs:
   ci-gate:
     name: ci-gate
     if: always()
-    needs: [changes, checks, android-release, test-ios, ios-release]
+    needs: [changes, checks, downloads, android-release, test-ios, ios-release]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

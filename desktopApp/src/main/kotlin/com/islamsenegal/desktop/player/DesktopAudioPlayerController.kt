@@ -22,7 +22,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import java.io.IOException
-import java.nio.file.Path
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import javax.swing.SwingUtilities
@@ -210,11 +209,10 @@ class DesktopAudioPlayerController : AudioPlayerController {
         requestedStartMs = resumeAtMs
         _playerState.value = PlayerState.LOADING
 
-        val source = track.audioSource(AudioQuality.STANDARD).url
         val active =
             try {
-                val uri = if (source.startsWith('/')) Path.of(source).toUri().toString() else source
-                MediaPlayer(Media(uri))
+                // An http(s) address or, without one, an empty string that Media refuses: never a file.
+                MediaPlayer(Media(track.audioSource(AudioQuality.STANDARD).url))
             } catch (failure: MediaException) {
                 fail(failure)
                 return

@@ -73,25 +73,36 @@ class PlaylistDetailViewModel(
         _state.value = previous?.copy(isRefreshing = true, refreshError = null) ?: PlaylistDetailState.Loading
         loadJob =
             viewModelScope.launch {
+                val visible =
+                    previous ?: playlistRepository.savedPlaylist(playlistId)?.let {
+                        PlaylistDetailState.Loaded(it, isRefreshing = true)
+                    }
+                if (previous == null && visible != null) _state.value = visible
                 _state.value =
                     try {
                         PlaylistDetailState.Loaded(playlistRepository.getPlayablePlaylist(playlistId))
                     } catch (e: CancellationException) {
                         throw e
                     } catch (e: Exception) {
-                        previous?.copy(isRefreshing = false, refreshError = e) ?: PlaylistDetailState.Failed(e)
+                        visible?.copy(isRefreshing = false, refreshError = e) ?: PlaylistDetailState.Failed(e)
                     }
             }
     }
 
-    fun playFrom(index: Int) {
+    fun playFrom(
+        index: Int,
+        downloadedIds: Set<Int>? = null,
+    ) {
         val detail = (_state.value as? PlaylistDetailState.Loaded)?.detail ?: return
-        if (index !in detail.tracks.indices) return
+        val selected = detail.tracks.getOrNull(index) ?: return
+        val tracks = downloadedIds?.let { ids -> detail.tracks.filter { it.id in ids } } ?: detail.tracks
+        val start = tracks.indexOf(selected)
+        if (start < 0) return
         val queue =
-            detail.tracks.map { track ->
+            tracks.map { track ->
                 val playerTrack = track.toPlayerTrack()
                 if (fromQuran) playerTrack.copy(artist = detail.title) else playerTrack
             }
-        player.loadQueue(queue, startIndex = index)
+        player.loadQueue(queue, startIndex = start)
     }
 }

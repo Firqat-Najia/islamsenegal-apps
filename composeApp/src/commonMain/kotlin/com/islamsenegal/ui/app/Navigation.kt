@@ -45,10 +45,6 @@ sealed class Screen(
 
     data object About : Screen("about")
 
-    data object YouTube : Screen("youtube/{videoId}") {
-        fun createRoute(videoId: String) = "youtube/$videoId"
-    }
-
     data object FullPlayer : Screen("player")
 
     data object Downloads : Screen("downloads")

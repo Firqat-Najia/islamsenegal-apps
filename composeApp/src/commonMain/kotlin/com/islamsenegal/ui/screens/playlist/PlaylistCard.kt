@@ -24,6 +24,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.islamsenegal.data.models.PlaylistSummary
+import com.islamsenegal.data.models.webAddress
 import com.islamsenegal.shared.Res
 import com.islamsenegal.shared.app_name
 import com.islamsenegal.shared.tracks_count
@@ -71,6 +72,7 @@ internal fun PlaylistArtwork(
     coverUrl: String?,
     modifier: Modifier = Modifier,
 ) {
+    val cover = webAddress(coverUrl)
     Box(
         modifier = modifier.background(MaterialTheme.colorScheme.primaryContainer),
         contentAlignment = Alignment.Center,
@@ -82,9 +84,9 @@ internal fun PlaylistArtwork(
             textAlign = TextAlign.Center,
             modifier = Modifier.padding(12.dp),
         )
-        if (coverUrl != null) {
+        if (cover != null) {
             AsyncImage(
-                model = coverUrl,
+                model = cover,
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize(),

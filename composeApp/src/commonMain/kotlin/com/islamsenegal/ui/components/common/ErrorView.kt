@@ -15,6 +15,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
@@ -24,6 +25,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import co.touchlab.kermit.Logger
 import com.islamsenegal.shared.Res
+import com.islamsenegal.shared.downloads
 import com.islamsenegal.shared.retry_text
 import com.islamsenegal.ui.app.AppTheme
 import com.islamsenegal.ui.util.errorMessageRes
@@ -38,6 +40,7 @@ fun ErrorView(
     icon: ImageVector = Icons.Outlined.WifiOff,
     hint: String? = null,
     modifier: Modifier = Modifier,
+    onDownloadsClick: (() -> Unit)? = null,
 ) {
     val extended = AppTheme.extendedColors
     LaunchedEffect(error) {
@@ -88,6 +91,11 @@ fun ErrorView(
                     text = stringResource(Res.string.retry_text),
                     style = MaterialTheme.typography.labelLarge,
                 )
+            }
+        }
+        if (onDownloadsClick != null) {
+            TextButton(onClick = onDownloadsClick) {
+                Text(stringResource(Res.string.downloads))
             }
         }
     }

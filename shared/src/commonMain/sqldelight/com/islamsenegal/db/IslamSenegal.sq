@@ -169,3 +169,20 @@ WHERE id = :id;
 
 deleteWrittenFavorite:
 DELETE FROM FavoriteWrittenFatwa WHERE id = ?;
+
+CREATE TABLE BrowsingCache (
+    screen TEXT NOT NULL PRIMARY KEY,
+    content TEXT NOT NULL
+);
+
+cachedContent:
+SELECT content FROM BrowsingCache WHERE screen = ?;
+
+saveContent:
+INSERT OR REPLACE INTO BrowsingCache (screen, content) VALUES (?, ?);
+
+trimPlaylists:
+DELETE FROM BrowsingCache
+WHERE screen LIKE 'playlist/%' AND rowid NOT IN (
+    SELECT rowid FROM BrowsingCache WHERE screen LIKE 'playlist/%' ORDER BY rowid DESC LIMIT 20
+);
