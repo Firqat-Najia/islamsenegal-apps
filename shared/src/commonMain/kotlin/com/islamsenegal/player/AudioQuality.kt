@@ -52,8 +52,9 @@ fun selectAudioSource(
 fun PlayerTrack.audioSource(
     quality: AudioQuality,
     findDownload: (Int) -> String? = { null },
+    fileExists: (String) -> Boolean = { true },
 ): AudioSource {
-    val file = localFilePath ?: findDownload(id) ?: return selectAudioSource(audioUrl, sdAudioUrl, quality)
+    val file = localFilePath?.takeIf(fileExists) ?: findDownload(id) ?: return selectAudioSource(audioUrl, sdAudioUrl, quality)
     return AudioSource(file, quality, "offline")
 }
 
@@ -62,4 +63,6 @@ fun queuedSourceUpdates(
     currentIndex: Int,
     quality: AudioQuality,
     findDownload: (Int) -> String?,
-): Map<Int, AudioSource> = tracks.indices.filter { it != currentIndex }.associateWith { tracks[it].audioSource(quality, findDownload) }
+    fileExists: (String) -> Boolean,
+): Map<Int, AudioSource> =
+    tracks.indices.filter { it != currentIndex }.associateWith { tracks[it].audioSource(quality, findDownload, fileExists) }
