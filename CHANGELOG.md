@@ -1,5 +1,17 @@
 # Changelog
 
+## [2.16.1](https://github.com/Firqat-Najia/islamsenegal-apps/compare/mobile-v2.16.0...mobile-v2.16.1) (2027-01-01)
+
+
+### Bug Fixes
+
+* **mobile:** accept plain http on 127.0.0.1 only for debug and fixture runs ([#85](https://github.com/Firqat-Najia/islamsenegal-apps/issues/85)) ([daca48c](https://github.com/Firqat-Najia/islamsenegal-apps/commit/daca48cb2e3911c4022fb3260d74788a7305a616))
+* **mobile:** bump the android-gradle-plugin group across 1 directory with 2 updates ([#80](https://github.com/Firqat-Najia/islamsenegal-apps/issues/80)) ([62b7551](https://github.com/Firqat-Najia/islamsenegal-apps/commit/62b7551a25b75d4a7780e49f597547a83bba05f1))
+* **mobile:** bump the gradle-non-major group across 1 directory with 11 updates ([#89](https://github.com/Firqat-Najia/islamsenegal-apps/issues/89)) ([8162efe](https://github.com/Firqat-Najia/islamsenegal-apps/commit/8162efe7b58e8fa94e420707151bc1e981f1d851))
+* **mobile:** limit playback control to the app, the system and trusted apps ([#82](https://github.com/Firqat-Najia/islamsenegal-apps/issues/82)) ([3c0b998](https://github.com/Firqat-Najia/islamsenegal-apps/commit/3c0b998e44b9986a44d2bca4cdc184d92a4da76a))
+* **mobile:** read links in one form and correct three player states ([#91](https://github.com/Firqat-Najia/islamsenegal-apps/issues/91)) ([6380224](https://github.com/Firqat-Najia/islamsenegal-apps/commit/6380224d2a771c8915276fd686854a0dd1e1a28a))
+* **mobile:** use only https addresses from the API for audio and images ([#73](https://github.com/Firqat-Najia/islamsenegal-apps/issues/73)) ([f1cadb5](https://github.com/Firqat-Najia/islamsenegal-apps/commit/f1cadb5f89d000cdb7bb88c377cacf6ce29e947b))
+
 ## [2.16.0](https://github.com/Firqat-Najia/islamsenegal-apps/compare/mobile-v2.15.0...mobile-v2.16.0) (2026-12-27)
 
 
