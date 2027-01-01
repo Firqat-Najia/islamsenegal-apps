@@ -10,6 +10,7 @@ import io.ktor.client.HttpClient
 import kotlinx.cinterop.addressOf
 import kotlinx.cinterop.useContents
 import kotlinx.cinterop.usePinned
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -72,6 +73,7 @@ class IosAudioPlayerController(
     private val qualitySettings: AudioQualitySettings,
     private val findDownload: (Int) -> String?,
     private val httpClient: HttpClient,
+    private val fileExists: (String) -> Boolean,
 ) : AudioPlayerController {
     private val scope = CoroutineScope(Dispatchers.Main + SupervisorJob())
     private var progressJob: Job? = null
@@ -138,6 +140,7 @@ class IosAudioPlayerController(
     private var timeObserver: Any? = null
     private var cachedArtworkUrl: String? = null
     private var cachedArtwork: MPMediaItemArtwork? = null
+    private var artworkJob: Job? = null
 
     // Where a reloaded item resumes once it is ready; an item can't seek before then.
     private var pendingSeekMs: Long? = null
@@ -312,14 +315,26 @@ class IosAudioPlayerController(
         _error.value = null
         _playerState.value = PlayerState.LOADING
 
-        val source = track.audioSource(qualitySettings.quality.value, findDownload)
+        val source = track.audioSource(qualitySettings.quality.value, findDownload, fileExists)
         // A download is the only source read as a file; a stream is always an http(s) address.
         val url =
-            if (source.isLocal) {
+            if (source.url.isEmpty()) {
+                null
+            } else if (source.isLocal) {
                 NSURL.fileURLWithPath(source.url)
             } else {
                 NSURL.URLWithString(source.url)
-            } ?: return
+            }
+        if (url == null) {
+            avPlayer.pause()
+            avPlayer.replaceCurrentItemWithPlayerItem(null)
+            _isPlaying.value = false
+            _playerState.value = PlayerState.ERROR
+            _error.value = PlayerError(message = "Playback failed")
+            loadArtwork(track.artworkUrl)
+            updateNowPlayingInfo()
+            return
+        }
         val playerItem = AVPlayerItem(uRL = url)
         playerItem.audioTimePitchAlgorithm = AVAudioTimePitchAlgorithmTimeDomain
         avPlayer.replaceCurrentItemWithPlayerItem(playerItem)
@@ -387,25 +402,44 @@ class IosAudioPlayerController(
 
     private fun loadArtwork(urlString: String?) {
         val address = webAddress(urlString)
-        if (address == null || address == cachedArtworkUrl) return
-        cachedArtworkUrl = address
-
-        scope.launch(Dispatchers.Default) {
-            try {
-                val bytes = httpClient.getAtMost(address, ARTWORK_MAX_BYTES, ARTWORK_TIMEOUT_MS)
-                if (bytes == null || bytes.isEmpty()) return@launch
-                val data = bytes.usePinned { NSData.dataWithBytes(it.addressOf(0), bytes.size.toULong()) }
-                val image = UIImage(data = data) ?: return@launch
-                // The size comes from the image header, so an oversized picture is dropped before it is decoded.
-                if (image.size.useContents { width > ARTWORK_MAX_SIDE || height > ARTWORK_MAX_SIDE }) return@launch
-                val artwork = MPMediaItemArtwork(boundsSize = image.size) { _ -> image }
-                cachedArtwork = artwork
-                // Update now playing info with the new artwork
-                launch(Dispatchers.Main) { updateNowPlayingInfo() }
-            } catch (_: Exception) {
-                // Artwork loading failed, skip silently
-            }
+        if (address != null && address == cachedArtworkUrl) return
+        // A late failure of an earlier download must not clear the address when the same cover is loaded again.
+        artworkJob?.cancel()
+        if (address == null) {
+            cachedArtworkUrl = null
+            cachedArtwork = null
+            updateNowPlayingInfo()
+            return
         }
+        cachedArtworkUrl = address
+        cachedArtwork = null
+
+        artworkJob =
+            scope.launch(Dispatchers.Default) {
+                try {
+                    val bytes = httpClient.getAtMost(address, ARTWORK_MAX_BYTES, ARTWORK_TIMEOUT_MS)
+                    if (bytes == null || bytes.isEmpty()) return@launch
+                    val data = bytes.usePinned { NSData.dataWithBytes(it.addressOf(0), bytes.size.toULong()) }
+                    val image = UIImage.imageWithData(data) ?: return@launch
+                    // The size comes from the image header, so an oversized picture is dropped before it is decoded.
+                    if (image.size.useContents { width > ARTWORK_MAX_SIDE || height > ARTWORK_MAX_SIDE }) return@launch
+                    val artwork = MPMediaItemArtwork(boundsSize = image.size) { _ -> image }
+                    // Update now playing info only if the track has not changed while the image was downloading.
+                    launch(Dispatchers.Main) {
+                        if (cachedArtworkUrl == address) {
+                            cachedArtwork = artwork
+                            updateNowPlayingInfo()
+                        }
+                    }
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (_: Exception) {
+                    // Allow a later call for this track to try fetching the cover again.
+                    launch(Dispatchers.Main) {
+                        if (cachedArtworkUrl == address) cachedArtworkUrl = null
+                    }
+                }
+            }
     }
 
     override fun loadTrack(
@@ -432,7 +466,9 @@ class IosAudioPlayerController(
         if (_playerState.value == PlayerState.ERROR) {
             // A failed item can't play again: load it anew and return to where it stopped.
             loadItemAtIndex(_currentIndex.value, startPositionMs = _progressMs.value, newOccurrence = false)
-            _isPlaying.value = true
+            if (_playerState.value != PlayerState.ERROR) {
+                _isPlaying.value = true
+            }
             return
         }
         avPlayer.play()

@@ -80,16 +80,37 @@ class AudioQualityTest {
     }
 
     @Test
+    fun missingDownloadFileFallsBackToStream() {
+        val local = "/downloads/1.mp3"
+        val track = AudioTrack(id = 1, audioUrl = original, sdAudioUrl = sd).toPlayerTrack(localFilePath = local)
+
+        val standard = track.audioSource(AudioQuality.STANDARD, fileExists = { false })
+        assertEquals(sd, standard.url)
+        assertFalse(standard.isLocal)
+
+        val high = track.audioSource(AudioQuality.HIGH, fileExists = { false })
+        assertEquals(original, high.url)
+        assertFalse(high.isLocal)
+
+        val queued = queuedSourceUpdates(listOf(track), currentIndex = -1, AudioQuality.STANDARD, { null }, fileExists = { false })
+        assertEquals(sd, queued.getValue(0).url)
+
+        val present = track.audioSource(AudioQuality.STANDARD, fileExists = { it == local })
+        assertEquals(local, present.url)
+        assertTrue(present.isLocal)
+    }
+
+    @Test
     fun qualityChangeUpdatesQueuedItemsWithoutReplacingCurrentItem() {
         val tracks = List(3) { AudioTrack(id = it, audioUrl = original, sdAudioUrl = sd).toPlayerTrack() }
         val local = "/downloads/track_2.mp3"
         val downloads = mapOf(2 to local)
-        val updates = queuedSourceUpdates(tracks, currentIndex = 1, quality = AudioQuality.HIGH, findDownload = downloads::get)
+        val updates = queuedSourceUpdates(tracks, currentIndex = 1, AudioQuality.HIGH, downloads::get, fileExists = { true })
         assertEquals(setOf(0, 2), updates.keys)
         assertFalse(1 in updates)
         assertEquals(original, updates.getValue(0).url)
         assertEquals(local, updates.getValue(2).url)
-        val standard = queuedSourceUpdates(tracks, currentIndex = 0, quality = AudioQuality.STANDARD, findDownload = downloads::get)
+        val standard = queuedSourceUpdates(tracks, currentIndex = 0, AudioQuality.STANDARD, downloads::get, fileExists = { true })
         assertEquals(sd, standard.getValue(1).url)
         assertEquals(local, standard.getValue(2).url)
     }
