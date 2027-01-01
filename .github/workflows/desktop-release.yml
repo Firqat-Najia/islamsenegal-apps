@@ -62,6 +62,8 @@ jobs:
     needs: [release, version]
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    outputs:
+      artifact-id: ${{ steps.upload.outputs.artifact-id }}
     env:
       VERSION: ${{ needs.version.outputs.version }}
     steps:
@@ -88,6 +90,7 @@ jobs:
              $(dpkg-deb -f "$deb" Architecture) == amd64 ]]
           cp "$deb" "$RUNNER_TEMP/islam-senegal_${VERSION}_amd64.deb"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        id: upload
         with:
           name: desktop-linux
           path: ${{ runner.temp }}/islam-senegal_*_amd64.deb
@@ -101,6 +104,7 @@ jobs:
     runs-on: windows-2022
     timeout-minutes: 30
     outputs:
+      artifact-id: ${{ steps.upload.outputs.artifact-id }}
       msix-sha256: ${{ steps.msix.outputs.sha256 }}
     env:
       VERSION: ${{ needs.version.outputs.version }}
@@ -125,6 +129,7 @@ jobs:
           desktopApp/packaging/msix/build-msix.ps1 -Out $msix
           desktopApp/packaging/msix/smoke-test.ps1 -Msix $msix
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        id: upload
         with:
           name: desktop-windows
           path: ${{ runner.temp }}/islam-senegal-*-windows-x64-store.msix
@@ -144,9 +149,23 @@ jobs:
     runs-on: macos-15
     environment: release
     timeout-minutes: 60
+    outputs:
+      artifact-id: ${{ steps.upload.outputs.artifact-id }}
     env:
       VERSION: ${{ needs.version.outputs.version }}
     steps:
+      # Check presence only; the secret values stay scoped to the notarization step below.
+      - name: Check notarization secrets are configured
+        env:
+          HAS_ASC_KEY_BASE64: ${{ secrets.APP_STORE_CONNECT_API_KEY_BASE64 != '' }}
+          HAS_ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID != '' }}
+          HAS_ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID != '' }}
+        run: |
+          for name in ASC_KEY_BASE64 ASC_KEY_ID ASC_ISSUER_ID; do
+            var="HAS_$name"
+            [[ ${!var} == true ]] || { echo "::error::Secret for $name is not set (see docs/releases.md)"; missing=1; }
+          done
+          [[ -z ${missing:-} ]]
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ needs.release.outputs.sha }}
@@ -236,6 +255,7 @@ jobs:
           hdiutil detach "$RUNNER_TEMP/dmg"
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        id: upload
         with:
           name: desktop-macos
           path: ${{ runner.temp }}/islam-senegal-*-macos-arm64.dmg
@@ -259,7 +279,7 @@ jobs:
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           path: assets
-          pattern: desktop-*
+          artifact-ids: ${{ needs.linux.outputs.artifact-id }},${{ needs.macos.outputs.artifact-id }},${{ needs.windows.outputs.artifact-id }}
           merge-multiple: true
       - name: Checksums and upload
         env:
@@ -267,6 +287,7 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           cd assets
+          ls -- *.deb *.dmg *.msix > /dev/null || { echo "::error::Expected .deb, .dmg and .msix installers in assets/"; exit 1; }
           sha256sum -- * > SHA256SUMS
           cat SHA256SUMS
           gh release upload "$TAG" --clobber -- *
@@ -285,7 +306,7 @@ jobs:
   # Homebrew cask is pushed to the tap. Runs after the upload so every link already resolves.
   distribute:
     name: Downloads site and Homebrew cask
-    needs: [release, version, publish]
+    needs: [release, version, linux, macos, publish]
     runs-on: ubuntu-24.04
     environment: release
     timeout-minutes: 15
@@ -301,7 +322,7 @@ jobs:
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           path: ${{ runner.temp }}/assets
-          pattern: desktop-*
+          artifact-ids: ${{ needs.linux.outputs.artifact-id }},${{ needs.macos.outputs.artifact-id }}
           merge-multiple: true
 
       - name: Import the APT signing key

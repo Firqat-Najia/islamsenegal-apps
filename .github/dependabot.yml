@@ -37,7 +37,8 @@ updates:
       prefix: "fix(mobile)"
     open-pull-requests-limit: 3
     groups: # a dependency goes to the first group it matches; other major updates come alone
-      # Kotlin, its compiler plugins and Compose Multiplatform must move together.
+      # Kotlin, its compiler plugins and Compose Multiplatform must move together. Coil is built
+      # against one Compose version and fails to compile with an older one.
       kotlin-and-compose:
         patterns:
           - "org.jetbrains.kotlin:*"
@@ -45,6 +46,7 @@ updates:
           - "org.jetbrains.compose*"
           - "org.jetbrains.androidx.*"
           - "org.jetbrains.kotlinx:kotlinx-serialization*"
+          - "io.coil-kt.coil3:*"
       android-gradle-plugin:
         patterns:
           - "com.android.application*"

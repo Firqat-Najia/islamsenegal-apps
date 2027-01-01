@@ -224,8 +224,11 @@ class ApiAddressesTest {
             image,
             json.decodeFromString<PlaylistSummary>("""{"id":1,"title":"t","track_count":0,"cover_url":"$image"}""").coverUrl,
         )
-        // The fixture API of debug builds serves plain http from the device itself.
-        assertEquals("http://127.0.0.1:18764/media/7.mp3", apiTrack("http://127.0.0.1:18764/media/7.mp3").audioUrl)
+        // Plain http on 127.0.0.1 is refused until a debug build enables the fixture switch.
+        assertNull(apiTrack("http://127.0.0.1:18764/media/7.mp3").audioUrl)
+        withPlainHttpFixture {
+            assertEquals("http://127.0.0.1:18764/media/7.mp3", apiTrack("http://127.0.0.1:18764/media/7.mp3").audioUrl)
+        }
     }
 
     @Test

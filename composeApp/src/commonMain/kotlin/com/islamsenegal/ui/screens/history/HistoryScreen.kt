@@ -54,11 +54,11 @@ import com.islamsenegal.ui.components.common.contentWidth
 import com.islamsenegal.ui.screens.favorites.FavoriteSectionTitle
 import com.islamsenegal.ui.util.formatHistoryDate
 import com.islamsenegal.ui.util.localizedDigits
-import kotlinx.datetime.Instant
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import kotlin.time.Instant
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
