@@ -23,6 +23,7 @@ class MainActivity : ComponentActivity() {
     private var browserError: AlertDialog? = null
 
     override fun onNewIntent(intent: Intent) {
+        clearNavigationDeepLinkExtras(intent)
         super.onNewIntent(intent)
         setIntent(intent)
         handleLink(intent)
@@ -86,6 +87,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        clearNavigationDeepLinkExtras(intent)
         savedInstanceState?.let {
             IncomingTrackLinks.restore(TrackLinkInbox.SavedState(it.getString("pending_track_link"), it.getBoolean("received_direct_link")))
         }
@@ -97,5 +99,23 @@ class MainActivity : ComponentActivity() {
         setContent {
             IslamSenegalApp()
         }
+    }
+
+    private fun clearNavigationDeepLinkExtras(intent: Intent) {
+        try {
+            NAV_DEEP_LINK_EXTRAS.forEach(intent::removeExtra)
+        } catch (_: RuntimeException) {
+            // Before Android 13, one extra of a class this app does not have makes them all unreadable.
+            intent.replaceExtras(null as Bundle?)
+        }
+    }
+
+    private companion object {
+        val NAV_DEEP_LINK_EXTRAS =
+            listOf(
+                "android-support-nav:controller:deepLinkIds",
+                "android-support-nav:controller:deepLinkArgs",
+                "android-support-nav:controller:deepLinkExtras",
+            )
     }
 }
