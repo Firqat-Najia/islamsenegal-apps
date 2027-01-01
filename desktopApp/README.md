@@ -33,8 +33,9 @@ listening. Record the OS version, architecture, installer and results in #11.
 
 Set `ISLAMSENEGAL_DESKTOP_PLAYLIST_ID` to open a specific playlist directly for testing. Set
 `ISLAMSENEGAL_DESKTOP_API_URL` to point at a test API. The mobile fixture API can exercise
-catalogue loading and empty states. Use a public audio URL or a fixture that serves media for
-playback and seek checks.
+catalogue loading and empty states: give its address as `http://127.0.0.1:<port>/api/`, the only
+plain http form the app accepts for covers and audio (not `localhost`). Use a public audio URL or
+a fixture that serves media for playback and seek checks.
 
 ## Prototype verification
 
