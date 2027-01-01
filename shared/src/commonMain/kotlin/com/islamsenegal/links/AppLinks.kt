@@ -42,12 +42,8 @@ object AppLinks {
             val id = web.groupValues[1].toLongOrNull()?.takeIf { it > 0 } ?: return null
             return LinkTarget.WebTrack(id, value)
         }
-        if (!Regex("/a/[0-9]+").matches(path)) return null
-        return path
-            .removePrefix("/a/")
-            .toIntOrNull()
-            ?.takeIf { it > 0 }
-            ?.let(LinkTarget::BackendTrack)
+        val backendTrack = Regex("/a/([1-9][0-9]*)").matchEntire(path) ?: return null
+        return backendTrack.groupValues[1].toIntOrNull()?.let(LinkTarget::BackendTrack)
     }
 
     fun isWebsiteUrl(value: String): Boolean = websiteUrl(value) != null

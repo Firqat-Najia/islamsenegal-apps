@@ -19,7 +19,13 @@ actual val platformModule: Module =
     module {
         single { DatabaseDriverFactory() }
         single<AudioPlayerController> {
-            IosAudioPlayerController(get(), get(), get<DownloadRepository>()::getLocalFilePath, get())
+            IosAudioPlayerController(
+                get(),
+                get(),
+                get<DownloadRepository>()::getLocalFilePath,
+                get(),
+                get<FileStorage>()::fileExists,
+            )
         }
         single { AppPreferences() }
         single { FileStorage() }
