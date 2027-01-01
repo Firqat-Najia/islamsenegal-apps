@@ -36,9 +36,16 @@ updates:
     commit-message:
       prefix: "fix(mobile)"
     open-pull-requests-limit: 3
+    # Wait for a CodeQL release that supports Kotlin 2.5. Coil 3.7 needs Kotlin 2.5.
+    ignore:
+      - dependency-name: "org.jetbrains.kotlin:*"
+        versions: [">= 2.5"]
+      - dependency-name: "org.jetbrains.kotlin.*"
+        versions: [">= 2.5"]
+      - dependency-name: "io.coil-kt.coil3:*"
+        versions: [">= 3.7"]
     groups: # a dependency goes to the first group it matches; other major updates come alone
-      # Kotlin, its compiler plugins and Compose Multiplatform must move together. Coil is built
-      # against one Compose version and fails to compile with an older one.
+      # Keep Kotlin and its compiler plugins in sync. Check Compose and Coil compatibility together.
       kotlin-and-compose:
         patterns:
           - "org.jetbrains.kotlin:*"

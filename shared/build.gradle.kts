@@ -10,10 +10,14 @@ plugins {
 kotlin {
     android {
         namespace = "com.islamsenegal.shared"
-        compileSdk =
-            libs.versions.android.compileSdk
-                .get()
-                .toInt()
+        compileSdk {
+            val (major, minor) =
+                libs.versions.android.compileSdk
+                    .get()
+                    .split(".")
+                    .map(String::toInt)
+            version = release(major) { minorApiLevel = minor }
+        }
         minSdk =
             libs.versions.android.minSdk
                 .get()
