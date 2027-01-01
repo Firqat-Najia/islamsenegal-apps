@@ -269,10 +269,12 @@ jobs:
           rm "$RUNNER_TEMP/signing.p12"
           security set-key-partition-list -S apple-tool:,apple: -s -k "$password" "$keychain" > /dev/null
           security list-keychains -d user -s "$keychain" $(security list-keychains -d user | tr -d '"')
+          # The name of an Apple Development identity ends with its member's ID; the team is in OU.
           identities=$(security find-identity -v -p codesigning "$keychain")
           for kind in 'Apple Development' 'Apple Distribution'; do
-            grep -q "\"$kind: .*(FD4Q5PUHPM)\"" <<<"$identities" ||
-              { echo "::error::IOS_SIGNING_P12_BASE64 has no $kind identity for team FD4Q5PUHPM"; exit 1; }
+            subject=$(security find-certificate -c "$kind: " -p "$keychain" | openssl x509 -noout -subject) || subject=
+            grep -q "\"$kind: " <<<"$identities" && grep -Eq 'OU ?= ?FD4Q5PUHPM' <<<"$subject" ||
+              { echo "::error::IOS_SIGNING_P12_BASE64 has no valid $kind identity for team FD4Q5PUHPM"; exit 1; }
           done
           {
             echo "ASC_KEY_PATH=$key"
