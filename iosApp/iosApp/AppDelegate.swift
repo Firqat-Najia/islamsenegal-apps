@@ -17,6 +17,9 @@ class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterD
         UNUserNotificationCenter.current().delegate = self
         Messaging.messaging().delegate = self
 
+        #if DEBUG
+        KoinHelperKt.enablePlainHttpFixture()
+        #endif
         KoinHelperKt.doInitKoinWithViewModels()
         MainViewControllerKt.observeFirstPlayback {
             self.requestPushPermission()

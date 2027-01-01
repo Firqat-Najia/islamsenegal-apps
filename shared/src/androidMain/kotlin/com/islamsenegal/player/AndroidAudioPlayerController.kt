@@ -38,6 +38,7 @@ class AndroidAudioPlayerController(
     analytics: AnalyticsTracker,
     private val findDownload: (Int) -> String?,
     private val findResumePosition: (Int) -> Long,
+    private val fileExists: (String) -> Boolean,
 ) : AudioPlayerController {
     private val scope = CoroutineScope(Dispatchers.Main + SupervisorJob())
     private var progressJob: Job? = null
@@ -220,7 +221,7 @@ class AndroidAudioPlayerController(
     }
 
     private fun updateQueuedSources(quality: AudioQuality) {
-        queuedSourceUpdates(_queue.value, exoPlayer.currentMediaItemIndex, quality, findDownload).forEach { (index, source) ->
+        queuedSourceUpdates(_queue.value, exoPlayer.currentMediaItemIndex, quality, findDownload, fileExists).forEach { (index, source) ->
             if (sources[index] != source) {
                 sources[index] = source
                 exoPlayer.replaceMediaItem(index, mediaItem(_queue.value[index], source))
@@ -269,7 +270,7 @@ class AndroidAudioPlayerController(
         playWhenReady: Boolean,
     ) {
         _queue.value = tracks
-        sources = tracks.map { it.audioSource(qualitySettings.quality.value, findDownload) }.toMutableList()
+        sources = tracks.map { it.audioSource(qualitySettings.quality.value, findDownload, fileExists) }.toMutableList()
         playbackMetrics.selectSource(null)
         _error.value = null
         startPlaybackService()
@@ -294,7 +295,7 @@ class AndroidAudioPlayerController(
         val updatedQueue = _queue.value + track
         _queue.value = updatedQueue
 
-        val source = track.audioSource(qualitySettings.quality.value, findDownload)
+        val source = track.audioSource(qualitySettings.quality.value, findDownload, fileExists)
         sources.add(source)
         exoPlayer.addMediaItem(mediaItem(track, source))
     }
