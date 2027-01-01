@@ -3,7 +3,19 @@ package com.islamsenegal.data.models
 import kotlinx.serialization.json.Json
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+internal inline fun withPlainHttpFixture(block: () -> Unit) {
+    val previous = plainHttpFixtureAllowed
+    allowPlainHttpFixture()
+    try {
+        block()
+    } finally {
+        plainHttpFixtureAllowed = previous
+    }
+}
 
 class WebAddressTest {
     @Test
@@ -24,29 +36,67 @@ class WebAddressTest {
     }
 
     @Test
+    fun refusesPlainHttpOnLoopbackByDefault() {
+        assertNull(webAddress("http://127.0.0.1:18764/a.mp3"))
+        assertNull(webAddress("http://127.0.0.1/a.mp3"))
+        assertNull(webAddress("http://127.0.0.1"))
+        assertNull(webAddress("Http://127.0.0.1:18764/a.mp3"))
+        assertEquals("https://cdn.example/a.mp3", webAddress("https://cdn.example/a.mp3"))
+        assertEquals("https://127.0.0.1/a.mp3", webAddress("https://127.0.0.1/a.mp3"))
+    }
+
+    @Test
     fun keepsPlainHttpOnlyForTheFixtureApiOfDebugBuilds() {
-        listOf(
-            "http://127.0.0.1:18764/media/7.mp3",
-            "http://127.0.0.1:18764/media/85bd0c917c85a5e1.jpg",
-            "http://127.0.0.1/a.mp3",
-            "http://127.0.0.1",
-            "http://127.0.0.1:80",
-            "http://127.0.0.1:18764?a=1",
-            "http://127.0.0.1:18764#t=10",
-        ).forEach { assertEquals(it, webAddress(it)) }
+        withPlainHttpFixture {
+            listOf(
+                "http://127.0.0.1:18764/media/7.mp3",
+                "http://127.0.0.1:18764/media/85bd0c917c85a5e1.jpg",
+                "http://127.0.0.1/a.mp3",
+                "http://127.0.0.1",
+                "http://127.0.0.1:80",
+                "http://127.0.0.1:18764?a=1",
+                "http://127.0.0.1:18764#t=10",
+            ).forEach { assertEquals(it, webAddress(it)) }
+        }
     }
 
     @Test
     fun writesTheSchemeInLowerCase() {
         assertEquals("https://CDN.example/A.mp3", webAddress("HTTPS://CDN.example/A.mp3"))
         assertEquals("https://cdn.example/a.mp3", webAddress("hTtPs://cdn.example/a.mp3"))
-        assertEquals("http://127.0.0.1:18764/a.mp3", webAddress("Http://127.0.0.1:18764/a.mp3"))
+        withPlainHttpFixture {
+            assertEquals("http://127.0.0.1:18764/a.mp3", webAddress("Http://127.0.0.1:18764/a.mp3"))
+        }
     }
 
     @Test
     fun refusesEveryOtherValue() {
         assertNull(webAddress(null))
         assertEquals(emptyList(), notWebAddresses.filter { webAddress(it) != null }.map { it.take(60) })
+        withPlainHttpFixture {
+            assertNull(webAddress(null))
+            assertEquals(emptyList(), notWebAddresses.filter { webAddress(it) != null }.map { it.take(60) })
+        }
+    }
+
+    @Test
+    fun recognizesPlainHttpFixtureAddresses() {
+        listOf(
+            "http://127.0.0.1:18764/api/",
+            "http://127.0.0.1:18764/media/7.mp3",
+            "http://127.0.0.1/api/",
+            "HTTP://127.0.0.1:18764/api/",
+        ).forEach { assertTrue(isPlainHttpFixtureAddress(it), it) }
+
+        listOf(
+            null,
+            "",
+            "https://app.islamsenegal.com/api/",
+            "https://127.0.0.1:18764/api/",
+            "http://localhost:18764/api/",
+            "http://127.0.0.1@cdn.example/api/",
+            "http://127.0.0.1:18764/api/\n",
+        ).forEach { assertFalse(isPlainHttpFixtureAddress(it), it.toString()) }
     }
 
     @Test
