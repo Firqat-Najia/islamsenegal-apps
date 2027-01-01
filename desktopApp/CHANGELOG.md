@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.3.1](https://github.com/Firqat-Najia/islamsenegal-apps/compare/desktop-v1.3.0...desktop-v1.3.1) (2027-01-01)
+
+
+### Bug Fixes
+
+* **mobile:** accept plain http on 127.0.0.1 only for debug and fixture runs ([#85](https://github.com/Firqat-Najia/islamsenegal-apps/issues/85)) ([daca48c](https://github.com/Firqat-Najia/islamsenegal-apps/commit/daca48cb2e3911c4022fb3260d74788a7305a616))
+* **mobile:** unify audio and written fatawa grids ([#55](https://github.com/Firqat-Najia/islamsenegal-apps/issues/55)) ([061d3d7](https://github.com/Firqat-Najia/islamsenegal-apps/commit/061d3d74e62d2ba40b52b51c085c40cf59ebe1da))
+* **mobile:** use only https addresses from the API for audio and images ([#73](https://github.com/Firqat-Najia/islamsenegal-apps/issues/73)) ([f1cadb5](https://github.com/Firqat-Najia/islamsenegal-apps/commit/f1cadb5f89d000cdb7bb88c377cacf6ce29e947b))
+
 ## [1.3.0](https://github.com/Firqat-Najia/islamsenegal-apps/compare/desktop-v1.2.0...desktop-v1.3.0) (2026-12-15)
 
 
