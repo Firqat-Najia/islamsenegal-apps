@@ -27,6 +27,7 @@ class TrackLinksTest {
             "https://[invalid/a/42",
             "https://islamsenegal.com/track/42",
             "https://islamsenegal.com/a/0",
+            "https://islamsenegal.com/a/042",
             "https://islamsenegal.com/a/-1",
             "https://islamsenegal.com/a/2147483648",
             "https://islamsenegal.com/a/42/extra",

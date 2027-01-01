@@ -27,6 +27,7 @@ actual val platformModule: Module =
                 get(),
                 get<DownloadRepository>()::getLocalFilePath,
                 get<ListeningHistoryRepository>()::resumePosition,
+                get<FileStorage>()::fileExists,
             )
         }
         single { AppPreferences(get()) }
