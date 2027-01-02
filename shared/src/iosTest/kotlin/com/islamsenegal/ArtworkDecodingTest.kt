@@ -2,6 +2,7 @@ package com.islamsenegal
 
 import coil3.ImageLoader
 import coil3.PlatformContext
+import coil3.annotation.ExperimentalCoilApi
 import coil3.request.ErrorResult
 import coil3.request.ImageRequest
 import kotlinx.coroutines.Dispatchers
@@ -13,6 +14,7 @@ import kotlin.test.assertEquals
 class ArtworkDecodingTest {
     // Compose decides the Skiko version. Coil built against another one still compiles and links,
     // then fails when it decodes an image.
+    @OptIn(ExperimentalCoilApi::class)
     @Test
     fun coilDecodesAnImageWithTheSkikoVersionOfCompose() =
         runTest {
