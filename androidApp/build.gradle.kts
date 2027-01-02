@@ -14,10 +14,14 @@ val appBuildNumber = project(":composeApp").extra["appBuildNumber"] as Int
 
 android {
     namespace = "com.islamsenegal.app"
-    compileSdk =
-        libs.versions.android.compileSdk
-            .get()
-            .toInt()
+    compileSdk {
+        val (major, minor) =
+            libs.versions.android.compileSdk
+                .get()
+                .split(".")
+                .map(String::toInt)
+        version = release(major) { minorApiLevel = minor }
+    }
 
     defaultConfig {
         applicationId = "com.islam.senegal"
